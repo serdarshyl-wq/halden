@@ -7,7 +7,8 @@ import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { KTX2Loader } from "three/addons/loaders/KTX2Loader.js";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 
-// Values from web/dist/hero_camera.json (camera matched to the background photo).
+// Values from web/dist/hero_camera.json. The camera frame is 2576 × 1798; the
+// background photo is its top part at the same width, so fit by width, top-aligned.
 const IMAGE = { width: 2576, height: 1798 };
 const CAMERA = {
   fov: 15.99303,
@@ -17,6 +18,9 @@ const CAMERA = {
   quaternion: [-0.0282655, 8.26e-5, -0.0029195, 0.9995962] as const,
 };
 const SHADOW_SIZE = 0.32;
+// Enlarges the roll about the pedestal centre, so it stays seated. The watch
+// goes in the same group to keep its fit on the pillow.
+const ROLL_SCALE = 1.25;
 
 function createCamera() {
   const camera = new PerspectiveCamera(
@@ -27,27 +31,17 @@ function createCamera() {
   );
   camera.position.fromArray(CAMERA.position);
   camera.quaternion.fromArray(CAMERA.quaternion);
-  // Keeps R3F from resetting the aspect; CoverFit owns the projection.
+  // Keeps R3F from resetting the aspect; FrameFit owns the projection.
   return Object.assign(camera, { manual: true });
 }
 
-// Crops the frustum the same way object-cover crops the background images.
-function CoverFit() {
+function FrameFit() {
   const camera = useThree((s) => s.camera as PerspectiveCamera);
   const { width, height } = useThree((s) => s.size);
 
   useLayoutEffect(() => {
-    const scale = Math.max(width / IMAGE.width, height / IMAGE.height);
-    const fullWidth = IMAGE.width * scale;
-    const fullHeight = IMAGE.height * scale;
-    camera.setViewOffset(
-      fullWidth,
-      fullHeight,
-      (fullWidth - width) / 2,
-      (fullHeight - height) / 2,
-      width,
-      height,
-    );
+    const fullHeight = (IMAGE.height * width) / IMAGE.width;
+    camera.setViewOffset(width, fullHeight, 0, 0, width, height);
   }, [camera, width, height]);
 
   return null;
@@ -100,10 +94,12 @@ export default function RollScene() {
   return (
     <div className="absolute inset-0">
       <Canvas camera={camera} dpr={2} frameloop="demand">
-        <CoverFit />
+        <FrameFit />
         <Suspense fallback={null}>
-          <Shadow />
-          <Roll />
+          <group scale={ROLL_SCALE}>
+            <Shadow />
+            <Roll />
+          </group>
         </Suspense>
       </Canvas>
     </div>

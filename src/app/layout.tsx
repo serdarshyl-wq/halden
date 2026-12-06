@@ -27,7 +27,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
-      className={`${chillax.variable} ${satoshi.variable} h-full antialiased`}
+      className={`${chillax.variable} ${satoshi.variable} h-full antialiased [scrollbar-width:none] [&::-webkit-scrollbar]:hidden`}
     >
       <body className="flex min-h-full flex-col font-primary">
         <LenisProvider>{children}</LenisProvider>
