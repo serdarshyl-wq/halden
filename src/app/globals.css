@@ -5,11 +5,21 @@
   --color-black: #000000;
   --color-accent: #c8a96a;
   --color-ink: #0e0c0a;
+
+  --animate-rise-in: rise-in var(--rise-duration, 0.9s) var(--rise-ease, ease-out) both;
+
+  @keyframes rise-in {
+    from {
+      opacity: 0;
+      transform: translateY(0.45em);
+    }
+  }
 }
 
 @theme inline {
   --font-primary: var(--font-chillax);
   --font-secondary: var(--font-satoshi);
+  --font-mono: var(--font-geist-mono);
 }
 
 @layer base {

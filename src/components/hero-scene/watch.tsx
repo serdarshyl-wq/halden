@@ -16,18 +16,21 @@ import {
   WebGLRenderTarget,
 } from "three";
 import { HDRLoader } from "three/addons/loaders/HDRLoader.js";
+import { HERO_ASSETS } from "@/config/hero";
 import { useGltf } from "./use-gltf";
 
 // Values from web/dist/hero_camera.json (watch, env) and site_settings.json.
 const POSITION = [0, 0.0422, 0.021042] as const;
 const QUATERNION = [0.7071068, 0, 0, 0.7071068] as const;
-const STUDIO = ["env_main", "env_mirror", "env_front", "env_full"] as const;
+const STUDIO = Object.keys(HERO_ASSETS.envStudio) as Array<
+  keyof typeof HERO_ASSETS.envStudio
+>;
 const STUDIO_WEIGHT = 0.12;
 const DAWN_WEIGHT = 1;
 const ENV_INTENSITY = 0.78;
 const HDR_URLS = [
-  "/env/env_dawn.hdr",
-  ...STUDIO.map((name) => `/env/${name}_2k.hdr`),
+  HERO_ASSETS.envDawn,
+  ...STUDIO.map((name) => HERO_ASSETS.envStudio[name]),
 ];
 
 type EnvName = (typeof STUDIO)[number] | "glass";
@@ -82,7 +85,7 @@ function heroEnvs(gl: WebGLRenderer, [dawn, ...studio]: DataTexture[]) {
 
 export function Watch() {
   const gl = useThree((s) => s.gl);
-  const { scene } = useGltf("/models/halden_one.glb");
+  const { scene } = useGltf(HERO_ASSETS.watch);
   const maps = useLoader(HDRLoader, HDR_URLS);
 
   useLayoutEffect(() => {

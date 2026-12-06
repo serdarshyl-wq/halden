@@ -11,12 +11,13 @@ import {
   TextureLoader,
 } from "three";
 import type { GLTF } from "three/addons/loaders/GLTFLoader.js";
+import { HERO_ASSETS } from "@/config/hero";
+import { getIntro, useIntro } from "@/lib/intro-store";
 import { useGltf } from "./use-gltf";
 
 // Values from web/dist/hero_camera.json (roll, shadow).
 const SHADOW_SIZE = 0.32;
 const K_MID = 0.72479;
-const OPEN_DELAY = 0.8;
 
 // Opening progress (open_fix weight) shared by the lightmaps and the shadow.
 const blend = { value: 0 };
@@ -88,8 +89,8 @@ function withAnisotropy(textures: Texture[], anisotropy: number) {
 export function Shadow() {
   const gl = useThree((s) => s.gl);
   const textures = useLoader(TextureLoader, [
-    "/textures/shadow_roll.webp",
-    "/textures/shadow_roll_open.webp",
+    HERO_ASSETS.shadowClosed,
+    HERO_ASSETS.shadowOpen,
   ]);
 
   // The pedestal is seen at a grazing angle; without anisotropy the shadow smears.
@@ -118,7 +119,7 @@ export function Shadow() {
 }
 
 export function Roll() {
-  const gltf = useGltf("/models/halden_roll.glb");
+  const gltf = useGltf(HERO_ASSETS.roll);
   const variantMaps = use(loadVariantMaps(gltf));
   const invalidate = useThree((s) => s.invalidate);
 
@@ -149,7 +150,8 @@ export function Roll() {
     }
   }, [variantMaps]);
 
-  // Reduced motion shows the open state; otherwise play once after a short hold.
+  // Reduced motion shows the open state; otherwise play once when the intro ends.
+  const introDone = useIntro((s) => s.phase === "done");
   const startedAt = useRef<number | null>(null);
   const done = useRef(false);
 
@@ -160,11 +162,15 @@ export function Roll() {
     invalidate();
   }, [opening, invalidate]);
 
+  useLayoutEffect(() => {
+    if (introDone) invalidate();
+  }, [introDone, invalidate]);
+
   useFrame(() => {
-    if (done.current) return;
+    if (done.current || getIntro().phase !== "done") return;
     const now = performance.now() / 1000;
-    startedAt.current ??= now + OPEN_DELAY;
-    const elapsed = Math.max(0, now - startedAt.current);
+    startedAt.current ??= now;
+    const elapsed = now - startedAt.current;
     const progress = Math.min(1, elapsed / opening.duration);
     opening.apply(progress);
     done.current = progress === 1;

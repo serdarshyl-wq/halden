@@ -1,9 +1,30 @@
+import { statSync } from "node:fs";
+import { join } from "node:path";
 import { Hero } from "@/components/hero";
+import { Intro } from "@/components/intro";
+import { SiteHeader } from "@/components/site-header";
+import { SCENE_URLS } from "@/config/hero";
+import bgBack from "../../public/images/halden_bg_back.webp";
+import bgFore from "../../public/images/halden_bg_fore.webp";
+
+// Byte sizes for the intro's progress, read at build time.
+const bytes = (path: string) =>
+  statSync(join(process.cwd(), "public", path)).size;
+
+const files = SCENE_URLS.map((url) => ({ url, bytes: bytes(url) }));
+const images = [
+  { url: bgBack.src, bytes: bytes("images/halden_bg_back.webp") },
+  { url: bgFore.src, bytes: bytes("images/halden_bg_fore.webp") },
+];
 
 export default function Home() {
   return (
-    <main className="flex-1">
-      <Hero />
-    </main>
+    <>
+      <Intro files={files} images={images} />
+      <SiteHeader />
+      <main className="flex-1">
+        <Hero />
+      </main>
+    </>
   );
 }

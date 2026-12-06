@@ -2,10 +2,18 @@
 
 import "./tone-mapping";
 import { Canvas, useThree } from "@react-three/fiber";
-import { Suspense, useLayoutEffect, useState } from "react";
-import { CustomToneMapping, PerspectiveCamera } from "three";
+import { Suspense, useEffect, useLayoutEffect, useState } from "react";
+import {
+  CustomToneMapping,
+  DefaultLoadingManager,
+  PerspectiveCamera,
+} from "three";
+import { resolveAsset, setIntro, useIntro } from "@/lib/intro-store";
 import { Roll, Shadow } from "./roll";
 import { Watch } from "./watch";
+
+// three's loaders read the bytes the intro already downloaded.
+DefaultLoadingManager.setURLModifier(resolveAsset);
 
 // Values from web/dist/hero_camera.json. The camera frame is 2576 × 1798; the
 // background photo is its top part at the same width, so fit by width, top-aligned.
@@ -46,8 +54,35 @@ function FrameFit() {
   return null;
 }
 
+// Shaders compiled and the first frame drawn: the intro may open.
+function Ready() {
+  const gl = useThree((s) => s.gl);
+  const scene = useThree((s) => s.scene);
+  const camera = useThree((s) => s.camera);
+  const invalidate = useThree((s) => s.invalidate);
+
+  useEffect(() => {
+    let frame = 0;
+    let live = true;
+    gl.compileAsync(scene, camera).then(() => {
+      if (!live) return;
+      invalidate();
+      frame = requestAnimationFrame(() => {
+        frame = requestAnimationFrame(() => setIntro({ sceneReady: true }));
+      });
+    });
+    return () => {
+      live = false;
+      cancelAnimationFrame(frame);
+    };
+  }, [gl, scene, camera, invalidate]);
+
+  return null;
+}
+
 export default function HeroScene() {
   const [camera] = useState(createCamera);
+  const bytesDone = useIntro((s) => s.bytesDone);
 
   return (
     <div className="absolute inset-0">
@@ -58,13 +93,16 @@ export default function HeroScene() {
         gl={{ toneMapping: CustomToneMapping }}
       >
         <FrameFit />
-        <Suspense fallback={null}>
-          <group scale={SCALE}>
-            <Shadow />
-            <Roll />
-            <Watch />
-          </group>
-        </Suspense>
+        {bytesDone && (
+          <Suspense fallback={null}>
+            <group scale={SCALE}>
+              <Shadow />
+              <Roll />
+              <Watch />
+            </group>
+            <Ready />
+          </Suspense>
+        )}
       </Canvas>
     </div>
   );

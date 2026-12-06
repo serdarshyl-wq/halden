@@ -1,0 +1,7 @@
+Geist Mono
+Copyright (c) 2023 Vercel, in collaboration with basement.studio
+
+This Font Software is licensed under the SIL Open Font License, Version 1.1.
+Full license text: https://openfontlicense.org/open-font-license-official-text/
+
+Source: the latin subset shipped with Next.js (next/dist/next-devtools/server/font/geist-mono-latin.woff2), variable weight 400-600.
