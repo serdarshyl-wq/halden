@@ -29,7 +29,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       lang="en"
       className={`${chillax.variable} ${satoshi.variable} h-full antialiased`}
     >
-      <body className="flex min-h-full flex-col bg-white font-primary text-black">
+      <body className="flex min-h-full flex-col font-primary">
         <LenisProvider>{children}</LenisProvider>
       </body>
     </html>

@@ -4,9 +4,16 @@
   --color-white: #ffffff;
   --color-black: #000000;
   --color-accent: #c8a96a;
+  --color-ink: #0e0c0a;
 }
 
 @theme inline {
   --font-primary: var(--font-chillax);
   --font-secondary: var(--font-satoshi);
+}
+
+@layer base {
+  body {
+    @apply bg-ink text-white;
+  }
 }
