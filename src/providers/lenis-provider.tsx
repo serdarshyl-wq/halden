@@ -5,6 +5,7 @@ import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { ReactLenis, useLenis } from "lenis/react";
 import type { LenisOptions } from "lenis";
+import { useReducedMotion } from "motion/react";
 import "lenis/dist/lenis.css";
 
 gsap.registerPlugin(ScrollTrigger);
@@ -17,6 +18,7 @@ const OPTIONS: LenisOptions = {
 };
 
 export function LenisProvider({ children }: { children: ReactNode }) {
+  const reducedMotion = useReducedMotion();
   const lenis = useLenis(ScrollTrigger.update);
 
   useEffect(() => {
@@ -25,6 +27,9 @@ export function LenisProvider({ children }: { children: ReactNode }) {
     gsap.ticker.add(raf);
     return () => gsap.ticker.remove(raf);
   }, [lenis]);
+
+  // Reduced motion: native scroll, no Lenis.
+  if (reducedMotion) return children;
 
   return (
     <ReactLenis root options={OPTIONS}>
