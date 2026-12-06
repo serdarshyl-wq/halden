@@ -5,7 +5,7 @@ import Image from "next/image";
 import bgBack from "../../public/images/halden_bg_back.webp";
 import bgFore from "../../public/images/halden_bg_fore.webp";
 
-const RollScene = dynamic(() => import("./roll-scene"), { ssr: false });
+const HeroScene = dynamic(() => import("./hero-scene"), { ssr: false });
 
 // One mask on the stack, so the layers never double up at the fore edge. The
 // fade ends at 86%, before the photo turns darker than the page colour.
@@ -20,7 +20,7 @@ export function Hero() {
           unoptimized
           className="h-auto w-full"
         />
-        <RollScene />
+        <HeroScene />
         <Image
           src={bgFore}
           alt=""
