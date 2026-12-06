@@ -24,7 +24,7 @@ const HAND_MAIN = THREE.MathUtils.degToRad(-120); // 4:00
 const HAND_RESERVE = THREE.MathUtils.degToRad(45); // 48 h of 72
 
 // Straight top-down from far away: the dial faces the viewer and the bracelet reads flat.
-const DISTANCE = 1;
+const DISTANCE = 0.3;
 const FILL = 0.52; // bracelet length ÷ frame height
 const SIDE_MARGIN = 1.15; // narrow screens: room around the case and crown
 // Cursor tilt: the dial turns slightly toward the pointer and eases back when it leaves the window.
