@@ -6,12 +6,13 @@
   --color-accent: #c8a96a;
   --color-ink: #0e0c0a;
 
-  --animate-rise-in: rise-in var(--rise-duration, 0.9s) var(--rise-ease, ease-out) both;
+  /* A whole word slides in from the left edge of its clipping window. */
+  --animate-slide-in: slide-in var(--reveal-duration, 0.9s)
+    var(--reveal-ease, ease) both;
 
-  @keyframes rise-in {
+  @keyframes slide-in {
     from {
-      opacity: 0;
-      transform: translateY(0.45em);
+      transform: translateX(-100%);
     }
   }
 }

@@ -1,17 +1,19 @@
 // Intro copy, title style and every timing (seconds) and ease in one place.
 export const INTRO = {
   labels: {
-    reserve: "Hand-wound · 72 h reserve",
-    launch: "Launch 2027",
-    winding: "Winding",
+    progress: "Loading",
     error: "Connection interrupted",
     retry: "Retry",
   },
   hours: 72,
+  // The counter moves in steps of this many hours.
+  counterStep: 6,
 
   title: {
     lead: "Time,",
     rest: ["without", "the", "rush."],
+    // Counter value at which each of the rest starts to reveal.
+    restAt: [24, 48, 72],
     uppercase: true,
     weight: 200,
     size: "clamp(1.25rem, 2.2vw, 2.75rem)",
@@ -27,30 +29,32 @@ export const INTRO = {
   timing: {
     minDuration: 1.8,
     stallTimeout: 20,
-    // Display smoothing rate (1/s) and the share shown before the first frame.
-    smoothing: 3,
+    // The gold line trails the real progress by about this long (seconds),
+    // and holds at loadingCap until the first frame is drawn.
+    fillLag: 0.6,
     loadingCap: 0.96,
     leadEnter: 0.9,
-    words: 0.7,
-    wordStagger: 0.08,
-    counterFinish: 0.6,
-    glowAt: 0.55,
+    words: 0.9,
+    roll: 0.5,
+    // Line and counter run to the end, starting at the line's own speed.
+    counterFinish: 1,
+    glowAt: 1,
     glow: 0.6,
-    revealAt: 0.9,
-    reveal: 1.2,
+    revealAt: 1.4,
+    reveal: 1.1,
     lineFadeDelay: 0.25,
     pause: 0.4,
-    // Same session or back/forward: assets are cached, play shorter.
-    replayScale: 0.45,
+    // Same session or back/forward: the outro plays shorter.
+    replayScale: 0.7,
     // Development: ?introSlow=1.
     slowFactor: 4,
   },
 
   ease: {
-    // CSS, for the first-paint entrance of "Time,".
-    leadEnter: "cubic-bezier(0.22, 1, 0.36, 1)",
-    words: "expo.out",
-    counter: "power2.out",
+    // CSS, for the first-paint reveal of "Time,"; matches words (power3.inOut).
+    leadEnter: "cubic-bezier(0.65, 0, 0.35, 1)",
+    words: "power3.inOut",
+    roll: "expo.out",
     glow: "sine.inOut",
     reveal: "power3.inOut",
   },

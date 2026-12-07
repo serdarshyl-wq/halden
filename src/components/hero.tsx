@@ -16,9 +16,13 @@ const TITLE_STYLE = {
   "--title-size": title.size,
   "--title-tracking": title.tracking,
   "--title-weight": title.weight,
-  "--rise-duration": `${INTRO.timing.leadEnter}s`,
-  "--rise-ease": INTRO.ease.leadEnter,
+  "--reveal-duration": `${INTRO.timing.leadEnter}s`,
+  "--reveal-ease": INTRO.ease.leadEnter,
 } as CSSProperties;
+
+// A clipping window each word slides into from the left. Padding keeps the
+// comma and the cap tops inside the clip; the negative margin keeps the line box.
+const WINDOW = "inline-block overflow-hidden py-[0.2em] -my-[0.2em] align-bottom";
 
 // One mask on the stack, so the layers never double up at the fore edge. The
 // fade ends at 86%, before the photo turns darker than the page colour.
@@ -48,22 +52,27 @@ export function Hero() {
       </div>
 
       {/* Outside the masked layer (its own stacking context) so it sits above
-          the intro. "Time," holds its place; the full line is laid out. */}
+          the intro. "Time," holds its place; the full line is laid out. The
+          rest open as the intro counter passes their hour. */}
       <h1
         style={TITLE_STYLE}
         className={`absolute inset-x-0 top-(--title-top) z-50 -translate-y-1/2 text-center text-(length:--title-size) leading-none font-(--title-weight) tracking-(--title-tracking) ${title.uppercase ? "uppercase" : ""}`}
       >
-        <span className="inline-block animate-rise-in motion-reduce:animate-none">
-          {title.lead}
+        <span className={WINDOW}>
+          <span className="inline-block animate-slide-in motion-reduce:animate-none">
+            {title.lead}
+          </span>
         </span>
         {title.rest.map((word) => (
           <Fragment key={word}>
             {" "}
-            <span
-              data-title-word
-              className="inline-block opacity-0 motion-reduce:opacity-100"
-            >
-              {word}
+            <span className={WINDOW}>
+              <span
+                data-title-word
+                className="inline-block [transform:translateX(-100%)] motion-reduce:[transform:none]"
+              >
+                {word}
+              </span>
             </span>
           </Fragment>
         ))}

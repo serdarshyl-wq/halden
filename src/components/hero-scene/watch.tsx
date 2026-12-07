@@ -1,5 +1,5 @@
 import { useLoader, useThree } from "@react-three/fiber";
-import { useLayoutEffect } from "react";
+import { use, useLayoutEffect } from "react";
 import {
   type DataTexture,
   HalfFloatType,
@@ -35,9 +35,13 @@ const HDR_URLS = [
 
 type EnvName = (typeof STUDIO)[number] | "glass";
 
+const nextFrame = () => new Promise((resolve) => requestAnimationFrame(resolve));
+
 // Each studio layer becomes STUDIO_WEIGHT · studio + DAWN_WEIGHT · dawn, then
 // PMREM. The sapphire gets dawn alone, so the dial never shows a studio panel.
-function heroEnvs(gl: WebGLRenderer, [dawn, ...studio]: DataTexture[]) {
+// One layer per frame: all five at once hold the GPU long enough to stall the
+// intro's line.
+async function heroEnvs(gl: WebGLRenderer, [dawn, ...studio]: DataTexture[]) {
   const pmrem = new PMREMGenerator(gl);
   const material = new ShaderMaterial({
     uniforms: {
@@ -72,10 +76,12 @@ function heroEnvs(gl: WebGLRenderer, [dawn, ...studio]: DataTexture[]) {
     return env;
   };
 
-  const envs = Object.fromEntries([
-    ["glass", sum(dawn, 0)],
-    ...STUDIO.map((name, i) => [name, sum(studio[i], STUDIO_WEIGHT)]),
-  ]) as Record<EnvName, Texture>;
+  const layers: [EnvName, Texture][] = [["glass", sum(dawn, 0)]];
+  for (const [i, name] of STUDIO.entries()) {
+    await nextFrame();
+    layers.push([name, sum(studio[i], STUDIO_WEIGHT)]);
+  }
+  const envs = Object.fromEntries(layers) as Record<EnvName, Texture>;
 
   pmrem.dispose();
   material.dispose();
@@ -83,13 +89,25 @@ function heroEnvs(gl: WebGLRenderer, [dawn, ...studio]: DataTexture[]) {
   return envs;
 }
 
+// Built once and kept for the page's life; the scene suspends until ready.
+const envCache = new WeakMap<DataTexture[], Promise<Record<EnvName, Texture>>>();
+
+function loadEnvs(gl: WebGLRenderer, maps: DataTexture[]) {
+  let envs = envCache.get(maps);
+  if (!envs) {
+    envs = heroEnvs(gl, maps);
+    envCache.set(maps, envs);
+  }
+  return envs;
+}
+
 export function Watch() {
   const gl = useThree((s) => s.gl);
   const { scene } = useGltf(HERO_ASSETS.watch);
   const maps = useLoader(HDRLoader, HDR_URLS);
+  const envs = use(loadEnvs(gl, maps));
 
   useLayoutEffect(() => {
-    const envs = heroEnvs(gl, maps);
     scene.traverse((object) => {
       if (!(object as Mesh).isMesh) return;
       const material = (object as Mesh).material as MeshPhysicalMaterial;
@@ -109,8 +127,7 @@ export function Watch() {
       }
       material.needsUpdate = true;
     });
-    return () => Object.values(envs).forEach((env) => env.dispose());
-  }, [gl, scene, maps]);
+  }, [scene, envs]);
 
   return (
     <group position={POSITION} quaternion={QUATERNION}>

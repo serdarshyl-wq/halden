@@ -15,7 +15,7 @@ import {
 } from "@/lib/intro-store";
 import bgBack from "../../public/images/halden_bg_back.webp";
 
-const { labels, hours, timing: t, ease } = INTRO;
+const { labels, hours, counterStep, title, timing: t, ease } = INTRO;
 const SEEN = "halden-intro-seen";
 
 // The hero photo fills the width from the top, so its horizon sits here.
@@ -25,21 +25,28 @@ const STYLE = {
 
 const pad = (n: number) => String(n).padStart(2, "0");
 
-// 1 normal; replay and no-WebGL run shorter, ?introSlow=1 slower, reduced motion 0.
-function timeScale(webgl: boolean, params: URLSearchParams) {
-  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return 0;
+// Time scales: 1 normal, ?introSlow=1 slower, reduced motion 0. Replay and
+// no-WebGL shorten only the outro; the line always fills at its own pace.
+function timeScales(webgl: boolean, params: URLSearchParams) {
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    return { fill: 0, outro: 0 };
+  }
   const [navigation] = performance.getEntriesByType(
     "navigation",
   ) as PerformanceNavigationTiming[];
   const replay =
     sessionStorage.getItem(SEEN) !== null ||
     navigation?.type === "back_forward";
-  const slow =
-    process.env.NODE_ENV === "development" && params.get("introSlow") === "1";
-  return (
-    (replay || !webgl ? t.replayScale : 1) * (slow ? t.slowFactor : 1)
-  );
+  const fill =
+    process.env.NODE_ENV === "development" && params.get("introSlow") === "1"
+      ? t.slowFactor
+      : 1;
+  return { fill, outro: fill * (replay || !webgl ? t.replayScale : 1) };
 }
+
+// Current width of the line, mid-transition included.
+const lineScale = (line: HTMLElement) =>
+  new DOMMatrixReadOnly(getComputedStyle(line).transform).a;
 
 export function Intro({ files, images }: { files: Asset[]; images: Asset[] }) {
   const phase = useIntro((s) => s.phase);
@@ -49,7 +56,7 @@ export function Intro({ files, images }: { files: Asset[]; images: Asset[] }) {
   const line = useRef<HTMLDivElement>(null);
   const glow = useRef<HTMLDivElement>(null);
   const chrome = useRef<HTMLDivElement>(null);
-  const counter = useRef<HTMLSpanElement>(null);
+  const digits = useRef<HTMLSpanElement>(null);
   const meter = useRef<HTMLDivElement>(null);
 
   // No scrolling until the scene is shown.
@@ -66,19 +73,68 @@ export function Intro({ files, images }: { files: Asset[]; images: Asset[] }) {
     const hold =
       process.env.NODE_ENV === "development" && params.get("introHold") === "1";
     const webgl = hasWebGL();
-    const scale = timeScale(webgl, params);
+    const scale = timeScales(webgl, params);
     setIntro(webgl ? { webgl } : { sceneReady: true });
     const stopLoading = preload(webgl ? files : [], images, t.stallTimeout);
 
-    const shown = { value: 0 };
-    let hour = -1;
-    const draw = () => {
-      line.current!.style.scale = `${shown.value} 1`;
-      const next = Math.floor(shown.value * hours);
-      if (next === hour) return;
-      hour = next;
-      counter.current!.textContent = pad(next);
+    // The line moves by CSS transition, on the compositor, so it keeps
+    // gliding while the main thread parses models and compiles shaders.
+    const fill = line.current!;
+    fill.style.transitionDuration = `${t.fillLag * scale.fill}s`;
+    const fillTo = (value: number) => {
+      fill.style.transform = `scaleX(${value})`;
+    };
+
+    // The old value leaves through the top of its window, the new one comes
+    // in from below. A value cut short by the next one leaves from where it is.
+    let current = digits.current!;
+    const roll = (text: string) => {
+      const leaving = current;
+      current = leaving.cloneNode() as HTMLSpanElement;
+      current.textContent = text;
+      leaving.after(current);
+      const motion = { duration: t.roll * scale.fill, ease: ease.roll };
+      gsap.killTweensOf(leaving);
+      // Past the edge: expo.out crawls through its last few percent.
+      gsap.to(leaving, {
+        ...motion,
+        yPercent: -120,
+        onComplete: () => leaving.remove(),
+      });
+      gsap.fromTo(current, { yPercent: 100 }, { ...motion, yPercent: 0 });
+    };
+
+    // Each word slides in whole from the left of its window as the counter
+    // passes its hour. x: 0 drops the CSS start offset GSAP would read as px.
+    const words = document.querySelectorAll("[data-title-word]");
+    const reveal = (word: Element) =>
+      gsap.fromTo(
+        word,
+        { x: 0, xPercent: -100 },
+        { xPercent: 0, duration: t.words * scale.fill, ease: ease.words },
+      );
+
+    let value = 0;
+    let opened = 0;
+    const draw = (shown: number) => {
+      const next = Math.floor((shown * hours) / counterStep) * counterStep;
+      if (next === value) return;
+      value = next;
+      roll(pad(next));
       meter.current!.setAttribute("aria-valuenow", String(next));
+      while (opened < words.length && value >= title.restAt[opened]) {
+        reveal(words[opened++]);
+      }
+    };
+
+    // Ease-out to the end whose first step matches the line's current speed.
+    const finish = (shown: number, speed: number) => {
+      const duration = t.counterFinish * scale.outro;
+      const slope = shown < 1 ? (speed * duration) / (1 - shown) : 0;
+      fill.style.transitionDuration = `${duration}s`;
+      const lift = Math.min(1, 0.3 * slope);
+      fill.style.transitionTimingFunction = `cubic-bezier(0.3, ${lift}, 0.3, 1)`;
+      fillTo(1);
     };
 
     const outro = gsap.timeline({
@@ -89,29 +145,6 @@ export function Intro({ files, images }: { files: Asset[]; images: Asset[] }) {
       },
     });
     outro
-      .fromTo(
-        "[data-title-word]",
-        { opacity: 0, y: "0.45em" },
-        {
-          opacity: 1,
-          y: 0,
-          duration: t.words,
-          ease: ease.words,
-          stagger: t.wordStagger,
-          immediateRender: false,
-        },
-        0,
-      )
-      .to(
-        shown,
-        {
-          value: 1,
-          duration: t.counterFinish,
-          ease: ease.counter,
-          onUpdate: draw,
-        },
-        0,
-      )
       .to(
         glow.current,
         {
@@ -150,32 +183,46 @@ export function Intro({ files, images }: { files: Asset[]; images: Asset[] }) {
       )
       .to({}, { duration: t.pause });
 
-    // Real progress, eased and never going back. It holds below the top until
-    // the first frame is drawn and cannot finish before minDuration.
+    // Real progress, never going back: held below the top until the first
+    // frame is drawn, and no faster than minDuration.
     const start = performance.now();
-    let last = start;
+    const minDuration = t.minDuration * scale.fill;
+    let goal = 0;
+    let goalAt = 0;
+    let finishing = false;
+    let last = { at: start, shown: 0 };
+    let speed = 0;
     let frame = 0;
     const tick = (now: number) => {
       const { progress, bytesDone, sceneReady, phase } = getIntro();
-      if (phase === "error") return;
+      if (phase === "error" || phase === "done") return;
       const elapsed = (now - start) / 1000;
-      const minDuration = t.minDuration * scale;
-      const ready = bytesDone && sceneReady;
-      const target = Math.min(
-        progress * (ready ? 1 : t.loadingCap),
-        minDuration ? elapsed / minDuration : 1,
-      );
-      const step = scale
-        ? 1 - Math.exp((-(now - last) / 1000) * (t.smoothing / scale))
-        : 1;
-      last = now;
-      shown.value = Math.max(shown.value, shown.value + (target - shown.value) * step);
-      draw();
+      const shown = lineScale(fill);
+      const dt = Math.max(1e-3, (now - last.at) / 1000);
+      const step = (shown - last.shown) / dt;
+      speed += (step - speed) * 0.2;
+      last = { at: now, shown };
+      draw(shown);
+      if (shown >= 1) return;
 
-      if (ready && elapsed >= minDuration && !hold) {
-        if (scale) outro.timeScale(1 / scale).play();
-        else outro.progress(1);
-        return;
+      if (!finishing) {
+        const target = Math.min(
+          progress * t.loadingCap,
+          minDuration ? elapsed / minDuration : 1,
+        );
+        // Retarget a few times a second; each restart is a new compositor animation.
+        if (target > goal && now - goalAt > 100) {
+          goal = target;
+          goalAt = now;
+          fillTo(goal);
+        }
+        if (bytesDone && sceneReady && elapsed >= minDuration) {
+          finishing = true;
+          finish(shown, speed);
+          // ?introHold=1 stays in the intro.
+          if (!hold && scale.outro) outro.timeScale(1 / scale.outro).play();
+          else if (!hold) outro.progress(1);
+        }
       }
       frame = requestAnimationFrame(tick);
     };
@@ -211,17 +258,10 @@ export function Intro({ files, images }: { files: Asset[]; images: Asset[] }) {
       />
       <div
         ref={line}
-        className="absolute inset-x-0 top-(--horizon) h-px -translate-y-1/2 scale-x-0 bg-accent"
+        className="absolute inset-x-0 top-(--horizon) h-px -translate-y-1/2 bg-accent transition-transform ease-linear [transform:scaleX(0)]"
       />
 
       <div ref={chrome}>
-        <p className="absolute top-9 right-10 leading-7 max-md:top-7 max-md:right-6 max-md:text-[0.5625rem]">
-          {labels.launch}
-        </p>
-        <p className="absolute bottom-9 left-10 max-md:hidden">
-          {labels.reserve}
-        </p>
-
         <div className="absolute right-10 bottom-9 text-right max-md:inset-x-0 max-md:bottom-7 max-md:text-center">
           {phase === "error" ? (
             <p className="flex items-center gap-4 max-md:justify-center">
@@ -235,23 +275,29 @@ export function Intro({ files, images }: { files: Asset[]; images: Asset[] }) {
               </button>
             </p>
           ) : (
-            <>
-              <p className="mb-2 max-md:text-[0.5625rem]">{labels.winding}</p>
-              <div
-                ref={meter}
-                role="progressbar"
-                aria-label={labels.winding}
-                aria-valuemin={0}
-                aria-valuemax={hours}
-                aria-valuenow={0}
-                className="text-[0.8125rem] tracking-[0.16em] tabular-nums"
+            <div
+              ref={meter}
+              role="progressbar"
+              aria-label={labels.progress}
+              aria-valuemin={0}
+              aria-valuemax={hours}
+              aria-valuenow={0}
+              className="flex items-baseline gap-[0.9em] leading-none max-md:justify-center"
+            >
+              {/* The hidden copy sizes the window; the rolling values sit on it. */}
+              <span
+                aria-hidden
+                className="relative inline-block overflow-hidden text-[clamp(3.5rem,5.2vw,6.5rem)] font-normal tracking-[-0.04em] text-white tabular-nums"
               >
-                <span ref={counter} className="text-white">
+                <span className="opacity-0">00</span>
+                <span ref={digits} className="absolute inset-0">
                   00
-                </span>{" "}
+                </span>
+              </span>
+              <span className="text-[0.8125rem] tracking-[0.2em]">
                 / {hours} H
-              </div>
-            </>
+              </span>
+            </div>
           )}
         </div>
       </div>

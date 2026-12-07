@@ -1,8 +1,8 @@
 "use client";
 
 import "./tone-mapping";
-import { Canvas, useThree } from "@react-three/fiber";
-import { Suspense, useEffect, useLayoutEffect, useState } from "react";
+import { Canvas, useFrame, useThree } from "@react-three/fiber";
+import { Suspense, useEffect, useLayoutEffect, useRef, useState } from "react";
 import {
   CustomToneMapping,
   DefaultLoadingManager,
@@ -54,18 +54,27 @@ function FrameFit() {
   return null;
 }
 
-// Shaders compiled and the first frame drawn: the intro may open.
+// Holds rendering until every shader is compiled off the main thread (a first
+// render would compile them synchronously and freeze the intro), then reports
+// the first drawn frame so the intro may open.
 function Ready() {
   const gl = useThree((s) => s.gl);
   const scene = useThree((s) => s.scene);
   const camera = useThree((s) => s.camera);
   const invalidate = useThree((s) => s.invalidate);
+  const compiled = useRef(false);
+
+  // A positive priority hands rendering to this callback.
+  useFrame((state) => {
+    if (compiled.current) state.gl.render(state.scene, state.camera);
+  }, 1);
 
   useEffect(() => {
     let frame = 0;
     let live = true;
     gl.compileAsync(scene, camera).then(() => {
       if (!live) return;
+      compiled.current = true;
       invalidate();
       frame = requestAnimationFrame(() => {
         frame = requestAnimationFrame(() => setIntro({ sceneReady: true }));
