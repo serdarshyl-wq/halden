@@ -45,8 +45,7 @@ export const INTRO = {
     lead: 1.3,
     ease: "expo.inOut",
     leadEase: "power4.inOut",
-    // The reserve button fades in as the counter fades out; the edition line
-    // once the roll is seated.
+    // The edition line fades in once the roll is seated.
     cornerFade: 0.6,
   },
 
@@ -65,8 +64,15 @@ export const INTRO = {
 
   edition: "Edition of 300",
   // Centred under the roll, in the mist at the rock's foot; y is a share of
-  // the hero image height.
-  reserve: { label: "Reserve yours", href: "#reserve", y: 0.8 },
+  // the hero image height. Once the roll is seated it rises from below the
+  // page over `rise` seconds.
+  reserve: {
+    label: "Reserve yours",
+    href: "#reserve",
+    y: 0.8,
+    rise: 1.2,
+    ease: "cubic-bezier(0.16, 1, 0.3, 1)",
+  },
 
   // The panels part from the horizon in two beats: a slow slit (each side
   // moves this share of the viewport height) while the photo pushes in from
