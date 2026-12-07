@@ -14,7 +14,7 @@ import {
 } from "three";
 import type { GLTF } from "three/addons/loaders/GLTFLoader.js";
 import { ENTRANCE, HERO_ASSETS } from "@/config/hero";
-import { useIntro } from "@/lib/intro-store";
+import { getIntro, reached, useIntro } from "@/lib/intro-store";
 import { useGltf } from "./use-gltf";
 
 // Values from web/dist/hero_camera.json (roll, shadow).
@@ -168,7 +168,7 @@ export function Roll({
   // Reduced motion shows it seated and open; otherwise it waits below the
   // frame in front of the pedestal, then rises and slides back onto it with
   // its shadow, and opens once the intro cues it.
-  const entering = useIntro((s) => s.entrance);
+  const entering = useIntro((s) => reached(s.stage, "entrance"));
   const lift = useRef<Group>(null);
 
   useLayoutEffect(() => {
@@ -196,7 +196,8 @@ export function Roll({
         state,
         { opened: 1, duration: opening.duration, ease: "none" },
         `+=${ENTRANCE.hold}`,
-      );
+      )
+      .timeScale(1 / getIntro().pace);
     return () => {
       entrance.kill();
     };

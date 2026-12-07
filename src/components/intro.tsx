@@ -6,6 +6,7 @@ import { type CSSProperties, useEffect, useRef } from "react";
 import { HORIZON_ROW } from "@/config/hero";
 import { INTRO } from "@/config/intro";
 import {
+  advanceStage,
   type Asset,
   getIntro,
   hasWebGL,
@@ -74,7 +75,10 @@ export function Intro({ files, images }: { files: Asset[]; images: Asset[] }) {
       process.env.NODE_ENV === "development" && params.get("introHold") === "1";
     const webgl = hasWebGL();
     const scale = timeScales(webgl, params);
-    setIntro(webgl ? { webgl } : { sceneReady: true });
+    setIntro({
+      ...(webgl ? { webgl } : { sceneReady: true }),
+      pace: scale.fill,
+    });
     const stopLoading = preload(webgl ? files : [], images, t.stallTimeout);
 
     // The line moves by CSS transition, on the compositor, so it keeps
@@ -197,7 +201,13 @@ export function Intro({ files, images }: { files: Asset[]; images: Asset[] }) {
         opensAt,
       )
       .to(zoom, { scale: 1, duration: t.zoom, ease: ease.zoom }, opensAt)
-      .call(() => setIntro({ entrance: true }), [], opensAt + t.entrance)
+      .call(() => advanceStage("open"), [], opensAt)
+      // Without WebGL there is no roll to wait for.
+      .call(
+        () => advanceStage(webgl ? "entrance" : "seated"),
+        [],
+        opensAt + t.entrance,
+      )
       .to(
         line.current,
         { opacity: 0, duration: t.reveal, ease: ease.reveal },

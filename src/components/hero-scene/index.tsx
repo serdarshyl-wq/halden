@@ -15,7 +15,12 @@ import {
   DefaultLoadingManager,
   PerspectiveCamera,
 } from "three";
-import { resolveAsset, setIntro, useIntro } from "@/lib/intro-store";
+import {
+  advanceStage,
+  resolveAsset,
+  setIntro,
+  useIntro,
+} from "@/lib/intro-store";
 import { Roll, Shadow } from "./roll";
 import { Watch } from "./watch";
 
@@ -101,7 +106,10 @@ export default function HeroScene() {
   const bytesDone = useIntro((s) => s.bytesDone);
   // Above the pedestal's front layer while the roll rises in front of it.
   const [seated, setSeated] = useState(false);
-  const onSeated = useCallback(() => setSeated(true), []);
+  const onSeated = useCallback(() => {
+    setSeated(true);
+    advanceStage("seated");
+  }, []);
 
   return (
     <div className={`absolute inset-0 ${seated ? "" : "z-10"}`}>

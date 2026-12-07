@@ -10,17 +10,49 @@ export const INTRO = {
   counterStep: 6,
 
   title: {
-    lead: "Time,",
+    label: "Time without the rush.",
+    lead: "Time",
     rest: ["without", "the", "rush."],
     // Counter value at which each of the rest starts to reveal.
     restAt: [24, 48, 72],
-    uppercase: true,
-    weight: 200,
-    size: "clamp(1.25rem, 2.2vw, 2.75rem)",
-    tracking: "0.22em",
-    // Vertical centre as a share of the hero image height (dark sky, clear of
-    // the open lid and the bright horizon band).
-    top: 0.19,
+    weight: 500,
+    tracking: -0.02,
+    // Chillax at this weight and tracking, in em: the whole line, and "the
+    // rush." (re-measure if either changes). The intro line fills the page
+    // between the margins, so its size is that width over lineEm.
+    lineEm: 12.45,
+    restEm: 5.044,
+    margin: "2.5rem",
+    // The hero words are this share of the intro size; the intro size is
+    // what renders, so nothing is ever scaled up.
+    heroScale: 0.92,
+    // Vertical centres as a share of the hero image height: the intro line,
+    // then the hero's "Time" (dark sky, clear of the open lid) and its second
+    // line (under the bright horizon band, beside the roll).
+    introY: 0.19,
+    leadY: 0.2,
+    restY: 0.51,
+    // The second line melts towards the mist down to this opacity.
+    melt: 0.55,
+  },
+
+  // Title move, intro line → hero (seconds), from the fast open: "without",
+  // then "the rush.", then "Time", each `step` after the one before, each in
+  // one straight move.
+  titleMove: {
+    step: 0.3,
+    rest: 1.4,
+    lead: 1.3,
+    ease: "expo.inOut",
+    leadEase: "power4.inOut",
+    // Corner copy: the reserve link fades in as the counter fades out; the
+    // edition line once the roll is seated.
+    cornerFade: 0.6,
+  },
+
+  corners: {
+    edition: "Edition of 300",
+    reserve: { label: "Reserve yours", href: "#reserve" },
   },
 
   // The panels part from the horizon in two beats: a slow slit (each side
@@ -64,7 +96,7 @@ export const INTRO = {
   },
 
   ease: {
-    // CSS, for the first-paint reveal of "Time,"; matches words (power3.inOut).
+    // CSS, for the first-paint reveal of "Time"; matches words (power3.inOut).
     leadEnter: "cubic-bezier(0.65, 0, 0.35, 1)",
     words: "power3.inOut",
     roll: "expo.out",

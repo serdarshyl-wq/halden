@@ -17,6 +17,15 @@
   }
 }
 
+/* The intro's one-line title; with reduced motion the hero layout stays. */
+@custom-variant intro {
+  @media (prefers-reduced-motion: no-preference) {
+    &:where([data-layout="intro"], [data-layout="intro"] *) {
+      @slot;
+    }
+  }
+}
+
 @theme inline {
   --font-primary: var(--font-chillax);
   --font-secondary: var(--font-satoshi);

@@ -10,9 +10,22 @@ type State = {
   bytesDone: boolean;
   sceneReady: boolean;
   webgl: boolean;
-  // The hero's roll may rise; cued by the intro as its zoom settles.
-  entrance: boolean;
+  stage: HeroStage;
+  // Duration factor for the hero's motion: 1, longer with ?introSlow=1.
+  pace: number;
 };
+
+// Hero cues, in order: the panels open fast, the roll may rise, it is seated.
+const STAGES = ["intro", "open", "entrance", "seated"] as const;
+export type HeroStage = (typeof STAGES)[number];
+
+export const reached = (stage: HeroStage, cue: HeroStage) =>
+  STAGES.indexOf(stage) >= STAGES.indexOf(cue);
+
+// Cues only move forward, whichever side reports first.
+export function advanceStage(stage: HeroStage) {
+  if (!reached(state.stage, stage)) setIntro({ stage });
+}
 
 let state: State = {
   phase: "loading",
@@ -20,7 +33,8 @@ let state: State = {
   bytesDone: false,
   sceneReady: false,
   webgl: false,
-  entrance: false,
+  stage: "intro",
+  pace: 1,
 };
 const listeners = new Set<() => void>();
 
