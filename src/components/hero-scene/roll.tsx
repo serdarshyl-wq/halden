@@ -6,6 +6,7 @@ import {
   AnimationMixer,
   type Group,
   LoopOnce,
+  type Matrix4,
   type Mesh,
   type MeshBasicMaterial,
   ShaderMaterial,
@@ -14,7 +15,7 @@ import {
 } from "three";
 import type { GLTF } from "three/addons/loaders/GLTFLoader.js";
 import { ENTRANCE, HERO_ASSETS } from "@/config/hero";
-import { getIntro, reached, useIntro } from "@/lib/intro-store";
+import { advanceStage, getIntro, reached, useIntro } from "@/lib/intro-store";
 import { useGltf } from "./use-gltf";
 
 // Values from web/dist/hero_camera.json (roll, shadow).
@@ -61,10 +62,21 @@ function loadVariantMaps(gltf: GLTF) {
   return maps;
 }
 
+// The lightmaps carry the watch's shadow on the pillow; the site takes it out.
+// On the pillow's front face (`face`, z in roll mm), across the shadow's width
+// (|x| < `side`, centred on the case), each point takes the suede `side` mm to
+// its left and right on the same row, blended across, wherever that is lighter.
+// The other point's UV comes from the surface's own UV / position gradients.
+const IMPRINT = { face: [10, 25], side: 28 };
+
+const glsl = (n: number) => n.toFixed(4);
+
 // Closed → mid (smoothstep) → open, weighted by the lid's open_fix morph.
+// With `toRoll` (mesh → roll mm), the watch's shadow is taken out too.
 function blendLightmaps(
   material: MeshBasicMaterial,
   maps: { mid: Texture; open: Texture },
+  toRoll?: Matrix4,
 ) {
   material.toneMapped = false;
   material.onBeforeCompile = (shader) => {
@@ -81,8 +93,51 @@ function blendLightmaps(
         `float wc = 1.0 - smoothstep( 0.0, kMid, uBlend ), wo = clamp( ( uBlend - kMid ) / ( 1.0 - kMid ), 0.0, 1.0 );
 diffuseColor *= wc * texture2D( map, vMapUv ) + ( 1.0 - wc - wo ) * texture2D( mapMid, vMapUv ) + wo * texture2D( mapOpen, vMapUv );`,
       );
+    if (!toRoll) return;
+
+    shader.uniforms.toRoll = { value: toRoll };
+    shader.vertexShader =
+      "uniform mat4 toRoll;\nvarying vec3 vRoll;\n" +
+      shader.vertexShader.replace(
+        "#include <begin_vertex>",
+        "#include <begin_vertex>\nvRoll = ( toRoll * vec4( transformed, 1.0 ) ).xyz;",
+      );
+    shader.fragmentShader =
+      "varying vec3 vRoll;\n" +
+      shader.fragmentShader
+        .replace(
+          "void main() {",
+          `vec3 lightmap( vec2 uv, float wc, float wo ) {
+  return wc * textureLod( map, uv, 0.0 ).rgb + ( 1.0 - wc - wo ) * textureLod( mapMid, uv, 0.0 ).rgb + wo * textureLod( mapOpen, uv, 0.0 ).rgb;
+}
+void main() {`,
+        )
+        .replace(
+          "#include <opaque_fragment>",
+          `// UV per roll mm, from screen gradients (outside the branch below).
+mat2 toUv = mat2( dFdx( vMapUv ), dFdy( vMapUv ) ) * inverse( mat2( dFdx( vRoll.xy ), dFdy( vRoll.xy ) ) );
+if ( abs( vRoll.x ) < ${glsl(IMPRINT.side)} && vRoll.z > ${glsl(IMPRINT.face[0])} && vRoll.z < ${glsl(IMPRINT.face[1])} ) {
+  vec3 left = lightmap( vMapUv + toUv * vec2( - ${glsl(IMPRINT.side)} - vRoll.x, 0.0 ), wc, wo );
+  vec3 right = lightmap( vMapUv + toUv * vec2( ${glsl(IMPRINT.side)} - vRoll.x, 0.0 ), wc, wo );
+  vec3 suede = mix( left, right, ( vRoll.x + ${glsl(IMPRINT.side)} ) / ${glsl(2 * IMPRINT.side)} );
+  vec3 luma = vec3( 0.2126, 0.7152, 0.0722 );
+  float shade = clamp( 1.0 - dot( outgoingLight, luma ) / max( dot( suede, luma ), 1e-5 ), 0.0, 1.0 );
+  outgoingLight = mix( outgoingLight, suede, shade );
+}
+#include <opaque_fragment>`,
+        );
   };
+  // Its own program: the shared lightmap material keeps the shadow.
+  if (toRoll) material.customProgramCacheKey = () => "roll-pillow";
   material.needsUpdate = true;
+}
+
+// The pillow is in the static mesh; it gets its own material.
+function withoutImprint(mesh: Mesh, maps: { mid: Texture; open: Texture }) {
+  const material = (mesh.material as MeshBasicMaterial).clone();
+  mesh.updateMatrix();
+  blendLightmaps(material, maps, mesh.matrix.clone());
+  mesh.material = material;
 }
 
 function withAnisotropy(textures: Texture[], anisotropy: number) {
@@ -161,7 +216,8 @@ export function Roll({
 
   useLayoutEffect(() => {
     for (const [mesh, maps] of variantMaps) {
-      blendLightmaps(mesh.material as MeshBasicMaterial, maps);
+      if (mesh.name === "roll_static") withoutImprint(mesh, maps);
+      else blendLightmaps(mesh.material as MeshBasicMaterial, maps);
     }
   }, [variantMaps]);
 
@@ -179,10 +235,17 @@ export function Roll({
       invalidate();
     };
     const position = lift.current!.position;
-    position.set(0, reduced ? 0 : -ENTRANCE.drop, reduced ? 0 : ENTRANCE.forward);
+    position.set(
+      0,
+      reduced ? 0 : -ENTRANCE.drop,
+      reduced ? 0 : ENTRANCE.forward,
+    );
     shadowOpacity.value = reduced ? 1 : 0;
     draw();
-    if (reduced) onSeated();
+    if (reduced) {
+      onSeated();
+      advanceStage("opened");
+    }
     if (reduced || !entering) return;
 
     const slide = { duration: ENTRANCE.slide, ease: ENTRANCE.slideEase };
@@ -197,6 +260,7 @@ export function Roll({
         { opened: 1, duration: opening.duration, ease: "none" },
         `+=${ENTRANCE.hold}`,
       )
+      .call(() => advanceStage("opened"))
       .timeScale(1 / getIntro().pace);
     return () => {
       entrance.kill();

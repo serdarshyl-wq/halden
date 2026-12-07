@@ -37,5 +37,19 @@ export const ENTRANCE = {
   hold: 0.3,
 } as const;
 
+// Over one screen of scroll the pinned hero lifts the watch out of the open
+// roll: it rises (roll units, m) and comes towards the camera while it grows.
+// The rise leads, so the watch clears the roll's front before it comes out.
+// It turns `turn` degrees about the vertical, its face going to the right,
+// and its bracelet eases from the wrist pose into a round loop.
+export const LIFT = {
+  rise: 0.036,
+  forward: 0.48,
+  scale: 1.55,
+  turn: 45,
+  riseEase: "power3.out",
+  ease: "power1.inOut",
+} as const;
+
 // Horizon row measured in halden_bg_back.webp; re-measure if the image changes.
 export const HORIZON_ROW = 574;

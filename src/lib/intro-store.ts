@@ -16,8 +16,15 @@ type State = {
 };
 
 // Hero cues, in order: the panels open fast, they are gone, the roll may
-// rise, it is seated.
-const STAGES = ["intro", "open", "revealed", "entrance", "seated"] as const;
+// rise, it is seated, it is open (the page may scroll).
+const STAGES = [
+  "intro",
+  "open",
+  "revealed",
+  "entrance",
+  "seated",
+  "opened",
+] as const;
 export type HeroStage = (typeof STAGES)[number];
 
 export const reached = (stage: HeroStage, cue: HeroStage) =>

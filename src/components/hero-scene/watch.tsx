@@ -1,22 +1,30 @@
 import { useLoader, useThree } from "@react-three/fiber";
-import { use, useLayoutEffect } from "react";
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { use, useLayoutEffect, useRef } from "react";
 import {
   type DataTexture,
+  type Group,
   HalfFloatType,
+  MathUtils,
   type Mesh,
   type MeshPhysicalMaterial,
   AdditiveBlending,
   Mesh as ThreeMesh,
+  type Object3D,
   OrthographicCamera,
   PMREMGenerator,
   PlaneGeometry,
+  Quaternion,
   ShaderMaterial,
   type Texture,
+  Vector3,
   type WebGLRenderer,
   WebGLRenderTarget,
 } from "three";
 import { HDRLoader } from "three/addons/loaders/HDRLoader.js";
-import { HERO_ASSETS } from "@/config/hero";
+import { HERO_ASSETS, LIFT } from "@/config/hero";
+import { reached, useIntro } from "@/lib/intro-store";
 import { useGltf } from "./use-gltf";
 
 // Values from web/dist/hero_camera.json (watch, env) and site_settings.json.
@@ -35,7 +43,57 @@ const HDR_URLS = [
 
 type EnvName = (typeof STUDIO)[number] | "glass";
 
-const nextFrame = () => new Promise((resolve) => requestAnimationFrame(resolve));
+// Round bracelet: every joint pivot on one circle (r 31.5 mm), solved from the
+// GLB's joint extras. Angles (rad) at the lug link, each link after it, and
+// the clasp; q(a) = pose_flat.r · Rx(a − joint_flat_rad) (export notes §7).
+const ROUND = { first: -0.8502, link: -0.06909, clasp: -0.4951 };
+const JOINT_AXIS = new Vector3(1, 0, 0);
+
+type JointExtras = {
+  pose_flat?: { r: number[] };
+  joint_flat_rad: number;
+  joint_wrist_rad: number;
+};
+
+function roundAngle(name: string) {
+  if (name === "clasp_cover_a") return ROUND.clasp;
+  if (/^bracelet_\d\d_link_00$/.test(name)) return ROUND.first;
+  if (/^bracelet_\d\d_link_\d\d$/.test(name)) return ROUND.link;
+}
+
+// Moves the bracelet from the wrist pose (0) to the round loop (1).
+function bracelet(scene: Object3D) {
+  const joints: {
+    object: Object3D;
+    base: Quaternion;
+    flat: number;
+    wrist: number;
+    round: number;
+  }[] = [];
+  scene.traverse((object) => {
+    const round = roundAngle(object.name);
+    const extras = object.userData as JointExtras;
+    if (round === undefined || !extras.pose_flat) return;
+    joints.push({
+      object,
+      base: new Quaternion().fromArray(extras.pose_flat.r),
+      flat: extras.joint_flat_rad,
+      wrist: extras.joint_wrist_rad,
+      round,
+    });
+  });
+  const bend = new Quaternion();
+  return (t: number) => {
+    for (const { object, base, flat, wrist, round } of joints) {
+      const angle = MathUtils.lerp(wrist, round, t);
+      bend.setFromAxisAngle(JOINT_AXIS, angle - flat);
+      object.quaternion.copy(base).multiply(bend);
+    }
+  };
+}
+
+const nextFrame = () =>
+  new Promise((resolve) => requestAnimationFrame(resolve));
 
 // Each studio layer becomes STUDIO_WEIGHT · studio + DAWN_WEIGHT · dawn, then
 // PMREM. The sapphire gets dawn alone, so the dial never shows a studio panel.
@@ -62,10 +120,14 @@ async function heroEnvs(gl: WebGLRenderer, [dawn, ...studio]: DataTexture[]) {
   const camera = new OrthographicCamera(-1, 1, 1, -1, 0, 1);
 
   const sum = (layer: DataTexture, weight: number) => {
-    const target = new WebGLRenderTarget(layer.image.width, layer.image.height, {
-      type: HalfFloatType,
-      depthBuffer: false,
-    });
+    const target = new WebGLRenderTarget(
+      layer.image.width,
+      layer.image.height,
+      {
+        type: HalfFloatType,
+        depthBuffer: false,
+      },
+    );
     material.uniforms.a.value = layer;
     material.uniforms.ka.value = weight;
     gl.setRenderTarget(target);
@@ -90,7 +152,10 @@ async function heroEnvs(gl: WebGLRenderer, [dawn, ...studio]: DataTexture[]) {
 }
 
 // Built once and kept for the page's life; the scene suspends until ready.
-const envCache = new WeakMap<DataTexture[], Promise<Record<EnvName, Texture>>>();
+const envCache = new WeakMap<
+  DataTexture[],
+  Promise<Record<EnvName, Texture>>
+>();
 
 function loadEnvs(gl: WebGLRenderer, maps: DataTexture[]) {
   let envs = envCache.get(maps);
@@ -103,6 +168,7 @@ function loadEnvs(gl: WebGLRenderer, maps: DataTexture[]) {
 
 export function Watch() {
   const gl = useThree((s) => s.gl);
+  const invalidate = useThree((s) => s.invalidate);
   const { scene } = useGltf(HERO_ASSETS.watch);
   const maps = useLoader(HDRLoader, HDR_URLS);
   const envs = use(loadEnvs(gl, maps));
@@ -129,9 +195,54 @@ export function Watch() {
     });
   }, [scene, envs]);
 
+  // Once the roll is open, scrolling through the pinned hero lifts the watch.
+  const opened = useIntro((s) => reached(s.stage, "opened"));
+  const lift = useRef<Group>(null);
+
+  useLayoutEffect(() => {
+    if (!opened || matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      return;
+    }
+    const { position, rotation, scale } = lift.current!;
+    const bendTo = bracelet(scene);
+    const bend = { value: 0 };
+    const motion = gsap
+      .timeline({ paused: true, onUpdate: invalidate })
+      .to(position, { y: LIFT.rise, ease: LIFT.riseEase }, 0)
+      .to(position, { z: LIFT.forward, ease: LIFT.ease }, 0)
+      .to(
+        scale,
+        { x: LIFT.scale, y: LIFT.scale, z: LIFT.scale, ease: LIFT.ease },
+        0,
+      )
+      .to(rotation, { y: MathUtils.degToRad(LIFT.turn), ease: LIFT.ease }, 0)
+      .to(
+        bend,
+        { value: 1, ease: LIFT.ease, onUpdate: () => bendTo(bend.value) },
+        0,
+      );
+    const spacer = document.querySelector<HTMLElement>("[data-hero-lift]")!;
+    const trigger = ScrollTrigger.create({
+      trigger: "[data-hero]",
+      start: "top top",
+      end: () => `+=${spacer.offsetHeight}`,
+      scrub: true,
+      animation: motion,
+      invalidateOnRefresh: true,
+    });
+    return () => {
+      trigger.kill();
+      motion.kill();
+    };
+  }, [opened, invalidate, scene]);
+
   return (
-    <group position={POSITION} quaternion={QUATERNION}>
-      <primitive object={scene} />
+    <group position={POSITION}>
+      <group ref={lift}>
+        <group quaternion={QUATERNION}>
+          <primitive object={scene} />
+        </group>
+      </group>
     </group>
   );
 }

@@ -11,6 +11,7 @@ import {
   getIntro,
   hasWebGL,
   preload,
+  reached,
   setIntro,
   useIntro,
 } from "@/lib/intro-store";
@@ -52,6 +53,7 @@ const lineScale = (line: HTMLElement) =>
 
 export function Intro({ files, images }: { files: Asset[]; images: Asset[] }) {
   const phase = useIntro((s) => s.phase);
+  const opened = useIntro((s) => reached(s.stage, "opened"));
   const lenis = useLenis();
   const top = useRef<HTMLDivElement>(null);
   const bottom = useRef<HTMLDivElement>(null);
@@ -61,11 +63,11 @@ export function Intro({ files, images }: { files: Asset[]; images: Asset[] }) {
   const digits = useRef<HTMLSpanElement>(null);
   const meter = useRef<HTMLDivElement>(null);
 
-  // No scrolling until the scene is shown.
+  // No scrolling until the roll is open: scrolling lifts the watch out of it.
   useEffect(() => {
-    if (phase === "done") lenis?.start();
+    if (phase === "done" && opened) lenis?.start();
     else lenis?.stop();
-  }, [lenis, phase]);
+  }, [lenis, phase, opened]);
 
   useEffect(() => {
     history.scrollRestoration = "manual";
@@ -222,7 +224,7 @@ export function Intro({ files, images }: { files: Asset[]; images: Asset[] }) {
       .call(() => advanceStage("revealed"), [], opensAt + t.reveal)
       // Without WebGL there is no roll to wait for.
       .call(
-        () => advanceStage(webgl ? "entrance" : "seated"),
+        () => advanceStage(webgl ? "entrance" : "opened"),
         [],
         opensAt + t.entrance,
       )
