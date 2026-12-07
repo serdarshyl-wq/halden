@@ -63,13 +63,34 @@ function loadVariantMaps(gltf: GLTF) {
 }
 
 // The lightmaps carry the watch's shadow on the pillow; the site takes it out.
-// On the pillow's front face (`face`, z in roll mm), across the shadow's width
-// (|x| < `side`, centred on the case), each point takes the suede `side` mm to
-// its left and right on the same row, blended across, wherever that is lighter.
-// The other point's UV comes from the surface's own UV / position gradients.
-const IMPRINT = { face: [10, 25], side: 28 };
+// On the pillow's front (z in roll mm from `face[0]`, faded in over `fade`),
+// across the shadow's width (|x| < `side`, centred on the case, faded out over
+// `fade`), each point takes the suede beside the shadow on its left and right,
+// blended across. Each side is a patch of taps (`reach` mm out, ±`spread` mm
+// along the pillow), weighted to their brightness so the crown's shadow drops
+// out and the suede grain does not streak. Their UVs come from the surface's
+// UV / position gradients.
+const IMPRINT = { face: [2, 25], side: 38, fade: 6, reach: 6, spread: 4 };
 
 const glsl = (n: number) => n.toFixed(4);
+
+// Tap offsets (mm) of one side's patch, outward from its edge.
+const PATCH = [0, 0.5, 1].flatMap((u) =>
+  [-1, -0.5, 0, 0.5, 1].map((v) => [u * IMPRINT.reach, v * IMPRINT.spread]),
+);
+
+const suedeSide = (sign: 1 | -1) =>
+  `vec3 suede${sign > 0 ? "Right" : "Left"}( vec2 uv, mat2 toUv, float x, float wc, float wo ) {
+  vec3 sum = vec3( 0.0 );
+  float total = 0.0;
+  for ( int i = 0; i < ${PATCH.length}; i ++ ) {
+    vec3 c = lightmap( uv + toUv * ( vec2( ${glsl(sign * IMPRINT.side)} - x, 0.0 ) + vec2( ${glsl(sign)}, 1.0 ) * PATCH[ i ] ), wc, wo );
+    float w = pow( dot( c, vec3( 0.2126, 0.7152, 0.0722 ) ) + 1e-4, 4.0 );
+    sum += w * c;
+    total += w;
+  }
+  return sum / total;
+}`;
 
 // Closed → mid (smoothstep) → open, weighted by the lid's open_fix morph.
 // With `toRoll` (mesh → roll mm), the watch's shadow is taken out too.
@@ -110,6 +131,9 @@ diffuseColor *= wc * texture2D( map, vMapUv ) + ( 1.0 - wc - wo ) * texture2D( m
           `vec3 lightmap( vec2 uv, float wc, float wo ) {
   return wc * textureLod( map, uv, 0.0 ).rgb + ( 1.0 - wc - wo ) * textureLod( mapMid, uv, 0.0 ).rgb + wo * textureLod( mapOpen, uv, 0.0 ).rgb;
 }
+const vec2 PATCH[ ${PATCH.length} ] = vec2[]( ${PATCH.map(([u, v]) => `vec2( ${glsl(u)}, ${glsl(v)} )`).join(", ")} );
+${suedeSide(-1)}
+${suedeSide(1)}
 void main() {`,
         )
         .replace(
@@ -117,12 +141,12 @@ void main() {`,
           `// UV per roll mm, from screen gradients (outside the branch below).
 mat2 toUv = mat2( dFdx( vMapUv ), dFdy( vMapUv ) ) * inverse( mat2( dFdx( vRoll.xy ), dFdy( vRoll.xy ) ) );
 if ( abs( vRoll.x ) < ${glsl(IMPRINT.side)} && vRoll.z > ${glsl(IMPRINT.face[0])} && vRoll.z < ${glsl(IMPRINT.face[1])} ) {
-  vec3 left = lightmap( vMapUv + toUv * vec2( - ${glsl(IMPRINT.side)} - vRoll.x, 0.0 ), wc, wo );
-  vec3 right = lightmap( vMapUv + toUv * vec2( ${glsl(IMPRINT.side)} - vRoll.x, 0.0 ), wc, wo );
+  vec3 left = suedeLeft( vMapUv, toUv, vRoll.x, wc, wo );
+  vec3 right = suedeRight( vMapUv, toUv, vRoll.x, wc, wo );
   vec3 suede = mix( left, right, ( vRoll.x + ${glsl(IMPRINT.side)} ) / ${glsl(2 * IMPRINT.side)} );
-  vec3 luma = vec3( 0.2126, 0.7152, 0.0722 );
-  float shade = clamp( 1.0 - dot( outgoingLight, luma ) / max( dot( suede, luma ), 1e-5 ), 0.0, 1.0 );
-  outgoingLight = mix( outgoingLight, suede, shade );
+  float band = ( 1.0 - smoothstep( ${glsl(IMPRINT.side - IMPRINT.fade)}, ${glsl(IMPRINT.side)}, abs( vRoll.x ) ) )
+    * smoothstep( ${glsl(IMPRINT.face[0])}, ${glsl(IMPRINT.face[0] + IMPRINT.fade)}, vRoll.z );
+  outgoingLight = mix( outgoingLight, suede, band );
 }
 #include <opaque_fragment>`,
         );

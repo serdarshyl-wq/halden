@@ -1,0 +1,20 @@
+{
+  "label": "01 — TIME",
+  "title": "Read the hour. Leave the seconds.",
+  "intro": "Halden One tells time with a single hand. It travels the dial once every twelve hours, slowly enough to forget and precisely enough to trust. You stop counting minutes and start reading the day.",
+  "features": [
+    {
+      "title": "THE HAND",
+      "body": "A single lacquered hand, counterweighted and tapered to a point. It moves too slowly to watch and never stops."
+    },
+    {
+      "title": "THE DIAL",
+      "body": "Fired enamel, built up layer by layer and finished by hand. Applied indices mark the hours; a fine track divides each one into five-minute steps."
+    },
+    {
+      "title": "THE RESERVE",
+      "body": "A small gauge at six o'clock shows what is left of seventy-two hours. Wind it by hand, and it tells you when to do it again."
+    }
+  ],
+  "closing": "What moves it is on the other side."
+}
