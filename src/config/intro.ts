@@ -36,6 +36,9 @@ export const INTRO = {
     leadEnter: 0.9,
     words: 0.9,
     roll: 0.5,
+    // Least time between two rolls, so a value settles before the next comes.
+    // Faster loads skip to the latest value.
+    rollGap: 0.18,
     // Line and counter run to the end, starting at the line's own speed.
     counterFinish: 1,
     glowAt: 1,

@@ -28,12 +28,13 @@ export function LenisProvider({ children }: { children: ReactNode }) {
     return () => gsap.ticker.remove(raf);
   }, [lenis]);
 
+  // Sibling, not wrapper: a context above the page would client-render it again
+  // when Lenis mounts before the page has hydrated. useLenis reads the root store.
   // Reduced motion: native scroll, no Lenis.
-  if (reducedMotion) return children;
-
   return (
-    <ReactLenis root options={OPTIONS}>
+    <>
+      {!reducedMotion && <ReactLenis root options={OPTIONS} />}
       {children}
-    </ReactLenis>
+    </>
   );
 }

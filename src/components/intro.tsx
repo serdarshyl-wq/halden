@@ -87,10 +87,13 @@ export function Intro({ files, images }: { files: Asset[]; images: Asset[] }) {
 
     // The old value leaves through the top of its window, the new one comes
     // in from below. A value cut short by the next one leaves from where it is.
+    // New values come from a clean copy: a clone of a moving span would carry
+    // its inline transform, which GSAP reads in as a pixel offset.
     let current = digits.current!;
+    const template = current.cloneNode() as HTMLSpanElement;
     const roll = (text: string) => {
       const leaving = current;
-      current = leaving.cloneNode() as HTMLSpanElement;
+      current = template.cloneNode() as HTMLSpanElement;
       current.textContent = text;
       leaving.after(current);
       const motion = { duration: t.roll * scale.fill, ease: ease.roll };
@@ -115,10 +118,14 @@ export function Intro({ files, images }: { files: Asset[]; images: Asset[] }) {
       );
 
     let value = 0;
+    let rolledAt = -Infinity;
     let opened = 0;
-    const draw = (shown: number) => {
+    const draw = (shown: number, now: number) => {
       const next = Math.floor((shown * hours) / counterStep) * counterStep;
-      if (next === value) return;
+      if (next === value || now - rolledAt < t.rollGap * scale.fill * 1000) {
+        return;
+      }
+      rolledAt = now;
       value = next;
       roll(pad(next));
       meter.current!.setAttribute("aria-valuenow", String(next));
@@ -202,8 +209,8 @@ export function Intro({ files, images }: { files: Asset[]; images: Asset[] }) {
       const step = (shown - last.shown) / dt;
       speed += (step - speed) * 0.2;
       last = { at: now, shown };
-      draw(shown);
-      if (shown >= 1) return;
+      draw(shown, now);
+      if (shown >= 1 && value === hours) return;
 
       if (!finishing) {
         const target = Math.min(
