@@ -5,8 +5,11 @@ import type { CSSProperties } from "react";
 import { HORIZON_ROW } from "@/config/hero";
 import { INTRO } from "@/config/intro";
 import { reached, useIntro } from "@/lib/intro-store";
+import { MARK_BOX } from "@/lib/mark-path";
+import { PEN_PAD } from "@/lib/pen";
 import bgBack from "../../public/images/halden_bg_back.webp";
 import { HaldenMark } from "./halden-mark";
+import { MarkPen } from "./mark-pen";
 
 const { header } = INTRO;
 
@@ -29,6 +32,8 @@ const STYLE = {
   "--mark-shrink": 1 / header.markScale,
   "--mark-drop": `calc((100vw * ${HORIZON_ROW / bgBack.width} + 100svh) / 2 - 3.5rem)`,
   "--mark-ease": header.markEase,
+  "--mark-aspect": MARK_BOX.width / MARK_BOX.height,
+  "--pen-pad": `${PEN_PAD}px`,
   "--header-ease": header.ease,
 } as CSSProperties;
 
@@ -40,9 +45,12 @@ const LINK = `text-white/70 transition-colors duration-300 hover:text-white ${FO
 // the H large under the line and the links above the page.
 const DROP =
   "transition-[translate] duration-(--header-duration) ease-(--header-ease) delay-[calc(var(--order)*var(--header-step))] motion-reduce:transition-none intro:-translate-y-28";
-// Drawn large and shrunk in place, so it is never scaled up.
-const MARK =
-  "absolute top-1/2 left-1/2 h-[calc(1.75rem*var(--mark-scale))] w-auto max-w-none -translate-1/2 scale-(--mark-shrink) transition-[translate,scale] duration-(--mark-duration) ease-(--mark-ease) motion-reduce:transition-none intro:translate-y-[calc(-50%+var(--mark-drop))] intro:scale-100";
+// Drawn large and shrunk in place, so it is never scaled up. The pen's canvas
+// sits on the mark, padded so the stroke is not clipped.
+const PLACE =
+  "absolute top-1/2 left-1/2 max-w-none -translate-1/2 scale-(--mark-shrink) transition-[translate,scale] duration-(--mark-duration) ease-(--mark-ease) motion-reduce:transition-none intro:translate-y-[calc(-50%+var(--mark-drop))] intro:scale-100";
+const MARK = `${PLACE} h-[calc(1.75rem*var(--mark-scale))] w-auto`;
+const PEN = `${PLACE} h-[calc(1.75rem*var(--mark-scale)+2*var(--pen-pad))] w-[calc(1.75rem*var(--mark-scale)*var(--mark-aspect)+2*var(--pen-pad))] opacity-0 intro:opacity-100`;
 
 const order = (n: number) => ({ "--order": n }) as CSSProperties;
 const layout = (seated: boolean) => (seated ? "hero" : "intro");
@@ -93,6 +101,7 @@ export function SiteHeader() {
           className={`absolute top-1/2 left-1/2 aspect-[603/568] h-7 -translate-1/2 text-white transition-opacity duration-300 hover:opacity-70 ${FOCUS}`}
         >
           <HaldenMark className={MARK} />
+          <MarkPen className={PEN} />
         </Link>
         <ul
           data-layout={layout(seated)}

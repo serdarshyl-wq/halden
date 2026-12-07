@@ -14,6 +14,7 @@ import {
   setIntro,
   useIntro,
 } from "@/lib/intro-store";
+import { penTo, stopPen } from "@/lib/mark-pen";
 import bgBack from "../../public/images/halden_bg_back.webp";
 
 const { labels, hours, counterStep, title, timing: t, ease } = INTRO;
@@ -83,20 +84,14 @@ export function Intro({ files, images }: { files: Asset[]; images: Asset[] }) {
 
     // The line moves by CSS transition, on the compositor, so it keeps
     // gliding while the main thread parses models and compiles shaders.
-    // The header's H is drawn in step with it.
+    // The header's pen draws the H with the same moves, off the main thread.
     const fill = line.current!;
-    const mark = document.querySelector<SVGPathElement>("[data-mark-draw]")!;
-    const pens = [fill, mark];
-    const penTiming = (duration: number, ease?: string) => {
-      for (const pen of pens) {
-        pen.style.transitionDuration = `${duration}s`;
-        if (ease) pen.style.transitionTimingFunction = ease;
-      }
-    };
-    penTiming(t.fillLag * scale.fill);
+    let stroke = { duration: t.fillLag * scale.fill, ease: "linear" };
     const fillTo = (value: number) => {
+      fill.style.transitionDuration = `${stroke.duration}s`;
+      fill.style.transitionTimingFunction = stroke.ease;
       fill.style.transform = `scaleX(${value})`;
-      mark.style.strokeDashoffset = String(1 - value);
+      penTo({ value, ...stroke });
     };
 
     // The old value leaves through the top of its window, the new one comes
@@ -153,7 +148,7 @@ export function Intro({ files, images }: { files: Asset[]; images: Asset[] }) {
       const duration = t.counterFinish * scale.outro;
       const slope = shown < 1 ? (speed * duration) / (1 - shown) : 0;
       const lift = Math.min(1, 0.3 * slope);
-      penTiming(duration, `cubic-bezier(0.3, ${lift}, 0.3, 1)`);
+      stroke = { duration, ease: `cubic-bezier(0.3, ${lift}, 0.3, 1)` };
       fillTo(1);
     };
 
@@ -179,15 +174,15 @@ export function Intro({ files, images }: { files: Asset[]; images: Asset[] }) {
         },
         t.glowAt,
       )
-      // The drawn H fills as the line glows.
+      // The drawn H fills as the line glows, and the pen's outline fades.
       .to(
-        mark,
-        {
-          fillOpacity: 1,
-          strokeOpacity: 0,
-          duration: t.glow,
-          ease: ease.glow,
-        },
+        "[data-mark-fill]",
+        { fillOpacity: 1, duration: t.glow, ease: ease.glow },
+        t.glowAt,
+      )
+      .to(
+        "[data-mark-pen]",
+        { opacity: 0, duration: t.glow, ease: ease.glow, onComplete: stopPen },
         t.glowAt,
       )
       .call(() => setIntro({ phase: "revealing" }), [], t.revealAt)
