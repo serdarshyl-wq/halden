@@ -6,13 +6,14 @@
   --color-accent: #c8a96a;
   --color-ink: #0e0c0a;
 
-  /* A whole word slides in from the left edge of its clipping window. */
+  /* A whole word slides in from the left edge of its clipping window; 105%
+     because tight tracking lets the last letter overhang its box. */
   --animate-slide-in: slide-in var(--reveal-duration, 0.9s)
     var(--reveal-ease, ease) both;
 
   @keyframes slide-in {
     from {
-      transform: translateX(-100%);
+      transform: translateX(-105%);
     }
   }
 }

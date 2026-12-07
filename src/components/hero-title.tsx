@@ -35,7 +35,7 @@ const REST =
   "top-[calc(var(--rest-y)-0.5em)] origin-right [mask-image:linear-gradient(to_bottom,black_45%,rgb(0_0_0/var(--melt)))] intro:[mask-image:none]";
 
 // A clipping window each word slides into from the left. Padding keeps the
-// comma and the cap tops inside the clip; the negative margin keeps the line box.
+// cap tops inside the clip; the negative margin keeps the line box.
 const WINDOW = "inline-block overflow-hidden py-[0.2em] -my-[0.2em] align-bottom";
 
 function Word({ children }: { children: string }) {
@@ -43,7 +43,7 @@ function Word({ children }: { children: string }) {
     <span className={WINDOW}>
       <span
         data-title-word
-        className="inline-block [transform:translateX(-100%)] motion-reduce:[transform:none]"
+        className="inline-block [transform:translateX(-105%)] motion-reduce:[transform:none]"
       >
         {children}
       </span>

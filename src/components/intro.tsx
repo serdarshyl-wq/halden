@@ -117,7 +117,7 @@ export function Intro({ files, images }: { files: Asset[]; images: Asset[] }) {
     const reveal = (word: Element) =>
       gsap.fromTo(
         word,
-        { x: 0, xPercent: -100 },
+        { x: 0, xPercent: -105 },
         { xPercent: 0, duration: t.words * scale.fill, ease: ease.words },
       );
 
