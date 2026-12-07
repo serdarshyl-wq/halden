@@ -8,6 +8,7 @@ import { reached, useIntro } from "@/lib/intro-store";
 import { MARK_BOX } from "@/lib/mark-path";
 import { PEN_PAD } from "@/lib/pen";
 import bgBack from "../../public/images/halden_bg_back.webp";
+import { Button } from "./button";
 import { HaldenMark } from "./halden-mark";
 import { MarkPen } from "./mark-pen";
 
@@ -110,12 +111,7 @@ export function SiteHeader() {
         >
           <Links items={RIGHT} />
           <li className={DROP} style={order(RESERVE.order)}>
-            <a
-              href={RESERVE.href}
-              className={`block border border-accent py-[0.95em] pr-[1.4em] pl-[1.6em] leading-none text-white transition-colors duration-300 hover:bg-accent hover:text-ink ${FOCUS}`}
-            >
-              {RESERVE.label}
-            </a>
+            <Button href={RESERVE.href}>{RESERVE.label}</Button>
           </li>
         </ul>
       </nav>
