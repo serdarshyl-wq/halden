@@ -79,32 +79,29 @@ export function HeroTitle() {
       });
     });
 
-    // In turn: "without", "the rush.", then "Time".
+    // The second line parts together, then "Time" goes to the centre.
     const pace = getIntro().pace;
     const [lead, ...rest] = parts;
-    rest.forEach((part, i) => {
-      gsap.fromTo(
-        part,
-        { "--melt": 1 },
-        {
-          x: 0,
-          y: 0,
-          scale: title.heroScale,
-          "--melt": title.melt,
-          duration: move.rest * pace,
-          ease: move.ease,
-          delay: i * move.step * pace,
-          clearProps: "transform",
-        },
-      );
-    });
+    gsap.fromTo(
+      rest,
+      { "--melt": 1 },
+      {
+        x: 0,
+        y: 0,
+        scale: title.heroScale,
+        "--melt": title.melt,
+        duration: move.rest * pace,
+        ease: move.ease,
+        clearProps: "transform",
+      },
+    );
     gsap.to(lead, {
       x: 0,
       y: 0,
       scale: title.heroScale,
       duration: move.lead * pace,
       ease: move.leadEase,
-      delay: rest.length * move.step * pace,
+      delay: move.leadAt * pace,
       clearProps: "transform",
     });
     return () => {

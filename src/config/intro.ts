@@ -36,11 +36,11 @@ export const INTRO = {
     melt: 0.55,
   },
 
-  // Title move, intro line → hero (seconds), from the fast open: "without",
-  // then "the rush.", then "Time", each `step` after the one before, each in
-  // one straight move.
+  // Title move, intro line → hero (seconds), from the fast open: "without"
+  // and "the rush." together, then "Time" leadAt later, each in one straight
+  // move.
   titleMove: {
-    step: 0.3,
+    leadAt: 0.6,
     rest: 1.4,
     lead: 1.3,
     ease: "expo.inOut",
