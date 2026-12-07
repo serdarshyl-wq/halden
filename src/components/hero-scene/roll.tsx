@@ -23,7 +23,7 @@ const K_MID = 0.72479;
 
 // Opening progress (open_fix weight) shared by the lightmaps and the shadow.
 const blend = { value: 0 };
-// The shadow shows once the roll is seated.
+// The shadow grows in as the roll settles onto the pedestal.
 const shadowOpacity = { value: 0 };
 
 type VariantMaps = Map<Mesh, { mid: Texture; open: Texture }>;
@@ -166,8 +166,8 @@ export function Roll({
   }, [variantMaps]);
 
   // Reduced motion shows it seated and open; otherwise it waits below the
-  // frame in front of the pedestal, then rises, slides back onto it, casts
-  // its shadow and opens once the intro ends.
+  // frame in front of the pedestal, then rises and slides back onto it with
+  // its shadow, and opens once the intro ends.
   const introDone = useIntro((s) => s.phase === "done");
   const lift = useRef<Group>(null);
 
@@ -185,21 +185,18 @@ export function Roll({
     if (reduced) onSeated();
     if (reduced || !introDone) return;
 
+    const slide = { duration: ENTRANCE.slide, ease: ENTRANCE.slideEase };
     const entrance = gsap
       .timeline({ onUpdate: draw })
       .to(position, { y: 0, duration: ENTRANCE.rise, ease: ENTRANCE.riseEase })
-      .to(
-        position,
-        { z: 0, duration: ENTRANCE.slide, ease: ENTRANCE.slideEase },
-        ENTRANCE.rise - ENTRANCE.slide,
-      )
+      .to(position, { z: 0, ...slide }, ENTRANCE.rise - slide.duration)
+      .to(shadowOpacity, { value: 1, ...slide }, "<")
       .call(onSeated)
-      .to(shadowOpacity, {
-        value: 1,
-        duration: ENTRANCE.shadow,
-        ease: ENTRANCE.shadowEase,
-      })
-      .to(state, { opened: 1, duration: opening.duration, ease: "none" });
+      .to(
+        state,
+        { opened: 1, duration: opening.duration, ease: "none" },
+        `+=${ENTRANCE.hold}`,
+      );
     return () => {
       entrance.kill();
     };

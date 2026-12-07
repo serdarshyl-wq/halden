@@ -25,8 +25,8 @@ export const SCENE_URLS: string[] = [
 ];
 
 // After the intro the roll rises from `drop` scene units below, `forward` in
-// front of the pedestal, slides back onto it over the last `slide` seconds,
-// its shadow settles, then it opens. Seconds.
+// front of the pedestal, and slides back onto it over the last `slide` seconds
+// as its shadow grows in; after `hold` it opens. Seconds.
 export const ENTRANCE = {
   drop: 0.3,
   forward: 0.2,
@@ -34,8 +34,7 @@ export const ENTRANCE = {
   riseEase: "power3.out",
   slide: 0.8,
   slideEase: "power2.inOut",
-  shadow: 0.5,
-  shadowEase: "sine.out",
+  hold: 0.3,
 } as const;
 
 // Horizon row measured in halden_bg_back.webp; re-measure if the image changes.

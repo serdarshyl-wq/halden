@@ -144,6 +144,9 @@ export function Intro({ files, images }: { files: Asset[]; images: Asset[] }) {
       fillTo(1);
     };
 
+    const panels = [top.current, bottom.current];
+    const zoom = document.querySelectorAll("[data-hero-zoom]");
+    const opensAt = t.revealAt + t.openAt;
     const outro = gsap.timeline({
       paused: true,
       onComplete: () => {
@@ -165,33 +168,39 @@ export function Intro({ files, images }: { files: Asset[]; images: Asset[] }) {
       )
       .call(() => setIntro({ phase: "revealing" }), [], t.revealAt)
       .to(
-        [top.current, bottom.current],
+        panels,
+        {
+          y: (i) => (i ? 1 : -1) * INTRO.slit * innerHeight,
+          duration: t.slit,
+          ease: ease.slit,
+        },
+        t.revealAt,
+      )
+      .fromTo(
+        zoom,
+        { scale: INTRO.zoomFrom },
+        { scale: INTRO.zoomPeak, duration: t.openAt, ease: ease.zoomIn },
+        t.revealAt,
+      )
+      .to(
+        chrome.current,
+        { opacity: 0, duration: t.slit / 2, ease: ease.slit },
+        t.revealAt,
+      )
+      .to(
+        panels,
         {
           yPercent: (i) => (i ? 100 : -100),
           duration: t.reveal,
           ease: ease.reveal,
         },
-        t.revealAt,
+        opensAt,
       )
-      .fromTo(
-        document.querySelectorAll("[data-hero-zoom]"),
-        { scale: INTRO.zoomFrom },
-        { scale: 1, duration: t.zoom, ease: ease.zoom },
-        t.revealAt,
-      )
-      .to(
-        chrome.current,
-        { opacity: 0, duration: t.reveal / 2, ease: ease.reveal },
-        t.revealAt,
-      )
+      .to(zoom, { scale: 1, duration: t.zoom, ease: ease.zoom }, opensAt)
       .to(
         line.current,
-        {
-          opacity: 0,
-          duration: t.reveal - t.lineFadeDelay,
-          ease: ease.reveal,
-        },
-        t.revealAt + t.lineFadeDelay,
+        { opacity: 0, duration: t.reveal, ease: ease.reveal },
+        opensAt,
       )
       .to({}, { duration: t.pause });
 

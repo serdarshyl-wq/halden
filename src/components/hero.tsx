@@ -22,7 +22,7 @@ const TITLE_STYLE = {
 } as CSSProperties;
 
 // Both photo layers fill the stage box, so one origin (the horizon centre)
-// keeps them aligned while the intro pulls them back from zoomFrom.
+// keeps them aligned while the intro zooms them.
 const ZOOM_STYLE = {
   "--zoom-from": INTRO.zoomFrom,
   "--zoom-origin": `50% ${(HORIZON_ROW / bgBack.height) * 100}%`,

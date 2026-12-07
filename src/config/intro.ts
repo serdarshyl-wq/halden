@@ -23,9 +23,12 @@ export const INTRO = {
     top: 0.19,
   },
 
-  // The hero photo starts this much closer and pulls back to its frame while
-  // the panels part from the horizon.
+  // The panels part from the horizon in two beats: a slow slit (each side
+  // moves this share of the viewport height) while the photo pushes in from
+  // zoomFrom to zoomPeak, then a fast open while it pulls back to its frame.
+  slit: 0.06,
   zoomFrom: 1.15,
+  zoomPeak: 1.25,
 
   timing: {
     minDuration: 1.8,
@@ -45,9 +48,12 @@ export const INTRO = {
     glowAt: 1,
     glow: 0.6,
     revealAt: 1.4,
-    reveal: 1.1,
-    zoom: 1.6,
-    lineFadeDelay: 0.25,
+    slit: 1.2,
+    // The fast open starts this long after revealAt, while the slit is still
+    // slowing, so the panels never come to rest between the beats.
+    openAt: 0.6,
+    reveal: 0.8,
+    zoom: 2,
     pause: 0.4,
     // Same session or back/forward: the outro plays shorter.
     replayScale: 0.7,
@@ -61,7 +67,11 @@ export const INTRO = {
     words: "power3.inOut",
     roll: "expo.out",
     glow: "sine.inOut",
-    reveal: "power3.inOut",
-    zoom: "power3.inOut",
+    // The slit slows, the open takes over and leaves at full speed as the
+    // pull-back peaks.
+    slit: "power2.out",
+    reveal: "power3.in",
+    zoomIn: "sine.out",
+    zoom: "power2.inOut",
   },
 } as const;
