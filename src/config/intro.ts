@@ -45,8 +45,8 @@ export const INTRO = {
     lead: 1.3,
     ease: "expo.inOut",
     leadEase: "power4.inOut",
-    // Corner copy: the reserve link fades in as the counter fades out; the
-    // edition line once the roll is seated.
+    // The reserve button fades in as the counter fades out; the edition line
+    // once the roll is seated.
     cornerFade: 0.6,
   },
 
@@ -63,10 +63,10 @@ export const INTRO = {
     ease: "cubic-bezier(0.16, 1, 0.3, 1)",
   },
 
-  corners: {
-    edition: "Edition of 300",
-    reserve: { label: "Reserve yours", href: "#reserve" },
-  },
+  edition: "Edition of 300",
+  // Centred under the roll, in the mist at the rock's foot; y is a share of
+  // the hero image height.
+  reserve: { label: "Reserve yours", href: "#reserve", y: 0.8 },
 
   // The panels part from the horizon in two beats: a slow slit (each side
   // moves this share of the viewport height) while the photo pushes in from
@@ -90,6 +90,9 @@ export const INTRO = {
     rollGap: 0.18,
     // Line and counter run to the end, starting at the line's own speed.
     counterFinish: 1,
+    // The glow grows with the line, its opacity line × glowFill (full from
+    // 1/glowFill on), then fades from glowAt.
+    glowFill: 1.2,
     glowAt: 1,
     glow: 0.6,
     revealAt: 1.4,

@@ -84,13 +84,18 @@ export function Intro({ files, images }: { files: Asset[]; images: Asset[] }) {
 
     // The line moves by CSS transition, on the compositor, so it keeps
     // gliding while the main thread parses models and compiles shaders.
-    // The header's pen draws the H with the same moves, off the main thread.
+    // The glow grows and brightens with it; the header's pen draws the H with
+    // the same moves, off the main thread.
     const fill = line.current!;
+    const halo = glow.current!;
     let stroke = { duration: t.fillLag * scale.fill, ease: "linear" };
     const fillTo = (value: number) => {
-      fill.style.transitionDuration = `${stroke.duration}s`;
-      fill.style.transitionTimingFunction = stroke.ease;
-      fill.style.transform = `scaleX(${value})`;
+      for (const el of [fill, halo]) {
+        el.style.transitionDuration = `${stroke.duration}s`;
+        el.style.transitionTimingFunction = stroke.ease;
+        el.style.transform = `scaleX(${value})`;
+      }
+      halo.style.opacity = String(value * t.glowFill);
       penTo({ value, ...stroke });
     };
 
@@ -162,17 +167,14 @@ export function Intro({ files, images }: { files: Asset[]; images: Asset[] }) {
         setIntro({ phase: "done" });
       },
     });
+    // GSAP takes the glow over from its CSS transition for the flare.
     outro
+      .set(halo, { transition: "none" }, t.glowAt)
+      .to(halo, { opacity: 1, duration: t.glow / 2, ease: ease.glow }, t.glowAt)
       .to(
-        glow.current,
-        {
-          opacity: 1,
-          duration: t.glow / 2,
-          ease: ease.glow,
-          yoyo: true,
-          repeat: 1,
-        },
-        t.glowAt,
+        halo,
+        { opacity: 0, duration: t.glow / 2, ease: ease.glow },
+        t.glowAt + t.glow / 2,
       )
       // The drawn H fills as the line glows, and the pen's outline fades.
       .to(
@@ -301,7 +303,7 @@ export function Intro({ files, images }: { files: Asset[]; images: Asset[] }) {
       />
       <div
         ref={glow}
-        className="absolute inset-x-0 top-(--horizon) h-px -translate-y-1/2 bg-accent opacity-0 shadow-[0_0_14px_2px_rgb(200_169_106/0.7)]"
+        className="absolute inset-x-0 top-(--horizon) h-px -translate-y-1/2 bg-accent opacity-0 shadow-[0_0_14px_2px_rgb(200_169_106/0.7)] transition-[transform,opacity] ease-linear [transform:scaleX(0)]"
       />
       <div
         ref={line}
