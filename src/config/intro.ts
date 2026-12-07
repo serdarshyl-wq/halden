@@ -54,7 +54,9 @@ export const INTRO = {
     openAt: 0.6,
     reveal: 0.8,
     zoom: 2,
-    pause: 0.4,
+    // After the open starts, the hero's roll begins to rise. Its first moments
+    // are below the frame, so it shows just as the zoom settles.
+    entrance: 1.4,
     // Same session or back/forward: the outro plays shorter.
     replayScale: 0.7,
     // Development: ?introSlow=1.

@@ -197,12 +197,12 @@ export function Intro({ files, images }: { files: Asset[]; images: Asset[] }) {
         opensAt,
       )
       .to(zoom, { scale: 1, duration: t.zoom, ease: ease.zoom }, opensAt)
+      .call(() => setIntro({ entrance: true }), [], opensAt + t.entrance)
       .to(
         line.current,
         { opacity: 0, duration: t.reveal, ease: ease.reveal },
         opensAt,
-      )
-      .to({}, { duration: t.pause });
+      );
 
     // Real progress, never going back: held below the top until the first
     // frame is drawn, and no faster than minDuration.

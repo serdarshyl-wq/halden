@@ -10,6 +10,8 @@ type State = {
   bytesDone: boolean;
   sceneReady: boolean;
   webgl: boolean;
+  // The hero's roll may rise; cued by the intro as its zoom settles.
+  entrance: boolean;
 };
 
 let state: State = {
@@ -18,6 +20,7 @@ let state: State = {
   bytesDone: false,
   sceneReady: false,
   webgl: false,
+  entrance: false,
 };
 const listeners = new Set<() => void>();
 

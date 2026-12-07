@@ -167,8 +167,8 @@ export function Roll({
 
   // Reduced motion shows it seated and open; otherwise it waits below the
   // frame in front of the pedestal, then rises and slides back onto it with
-  // its shadow, and opens once the intro ends.
-  const introDone = useIntro((s) => s.phase === "done");
+  // its shadow, and opens once the intro cues it.
+  const entering = useIntro((s) => s.entrance);
   const lift = useRef<Group>(null);
 
   useLayoutEffect(() => {
@@ -183,7 +183,7 @@ export function Roll({
     shadowOpacity.value = reduced ? 1 : 0;
     draw();
     if (reduced) onSeated();
-    if (reduced || !introDone) return;
+    if (reduced || !entering) return;
 
     const slide = { duration: ENTRANCE.slide, ease: ENTRANCE.slideEase };
     const entrance = gsap
@@ -200,7 +200,7 @@ export function Roll({
     return () => {
       entrance.kill();
     };
-  }, [opening, invalidate, introDone, onSeated]);
+  }, [opening, invalidate, entering, onSeated]);
 
   // The watch sits inside the roll and travels with it.
   return (
