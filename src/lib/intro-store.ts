@@ -15,8 +15,9 @@ type State = {
   pace: number;
 };
 
-// Hero cues, in order: the panels open fast, the roll may rise, it is seated.
-const STAGES = ["intro", "open", "entrance", "seated"] as const;
+// Hero cues, in order: the panels open fast, they are gone, the roll may
+// rise, it is seated.
+const STAGES = ["intro", "open", "revealed", "entrance", "seated"] as const;
 export type HeroStage = (typeof STAGES)[number];
 
 export const reached = (stage: HeroStage, cue: HeroStage) =>

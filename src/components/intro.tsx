@@ -83,10 +83,20 @@ export function Intro({ files, images }: { files: Asset[]; images: Asset[] }) {
 
     // The line moves by CSS transition, on the compositor, so it keeps
     // gliding while the main thread parses models and compiles shaders.
+    // The header's H is drawn in step with it.
     const fill = line.current!;
-    fill.style.transitionDuration = `${t.fillLag * scale.fill}s`;
+    const mark = document.querySelector<SVGPathElement>("[data-mark-draw]")!;
+    const pens = [fill, mark];
+    const penTiming = (duration: number, ease?: string) => {
+      for (const pen of pens) {
+        pen.style.transitionDuration = `${duration}s`;
+        if (ease) pen.style.transitionTimingFunction = ease;
+      }
+    };
+    penTiming(t.fillLag * scale.fill);
     const fillTo = (value: number) => {
       fill.style.transform = `scaleX(${value})`;
+      mark.style.strokeDashoffset = String(1 - value);
     };
 
     // The old value leaves through the top of its window, the new one comes
@@ -142,9 +152,8 @@ export function Intro({ files, images }: { files: Asset[]; images: Asset[] }) {
     const finish = (shown: number, speed: number) => {
       const duration = t.counterFinish * scale.outro;
       const slope = shown < 1 ? (speed * duration) / (1 - shown) : 0;
-      fill.style.transitionDuration = `${duration}s`;
       const lift = Math.min(1, 0.3 * slope);
-      fill.style.transitionTimingFunction = `cubic-bezier(0.3, ${lift}, 0.3, 1)`;
+      penTiming(duration, `cubic-bezier(0.3, ${lift}, 0.3, 1)`);
       fillTo(1);
     };
 
@@ -167,6 +176,17 @@ export function Intro({ files, images }: { files: Asset[]; images: Asset[] }) {
           ease: ease.glow,
           yoyo: true,
           repeat: 1,
+        },
+        t.glowAt,
+      )
+      // The drawn H fills as the line glows.
+      .to(
+        mark,
+        {
+          fillOpacity: 1,
+          strokeOpacity: 0,
+          duration: t.glow,
+          ease: ease.glow,
         },
         t.glowAt,
       )
@@ -202,6 +222,7 @@ export function Intro({ files, images }: { files: Asset[]; images: Asset[] }) {
       )
       .to(zoom, { scale: 1, duration: t.zoom, ease: ease.zoom }, opensAt)
       .call(() => advanceStage("open"), [], opensAt)
+      .call(() => advanceStage("revealed"), [], opensAt + t.reveal)
       // Without WebGL there is no roll to wait for.
       .call(
         () => advanceStage(webgl ? "entrance" : "seated"),

@@ -50,6 +50,19 @@ export const INTRO = {
     cornerFade: 0.6,
   },
 
+  // Header. The H is drawn under the line at markScale times its header size,
+  // and rises into place with the second line (titleMove.rest): it moves on
+  // expo.inOut and shrinks early (power3.out), so it clears "without".
+  // Once the panels have gone the links drop in from above the page, nearest
+  // the H first, each `step` after the one before (seconds).
+  header: {
+    markScale: 8,
+    markEase: "cubic-bezier(0.87, 0, 0.13, 1), cubic-bezier(0.33, 1, 0.68, 1)",
+    duration: 1.1,
+    step: 0.08,
+    ease: "cubic-bezier(0.16, 1, 0.3, 1)",
+  },
+
   corners: {
     edition: "Edition of 300",
     reserve: { label: "Reserve yours", href: "#reserve" },

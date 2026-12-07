@@ -1,24 +1,55 @@
+"use client";
+
 import Link from "next/link";
+import type { CSSProperties } from "react";
+import { HORIZON_ROW } from "@/config/hero";
+import { INTRO } from "@/config/intro";
+import { reached, useIntro } from "@/lib/intro-store";
+import bgBack from "../../public/images/halden_bg_back.webp";
 import { HaldenMark } from "./halden-mark";
 
+const { header } = INTRO;
+
+// `order` is each item's place in the drop, counted outward from the H.
 const LEFT = [
   { label: "Time", href: "#time" },
   { label: "Movement", href: "#movement" },
   { label: "Bracelet", href: "#bracelet" },
-];
+].map((item, i, all) => ({ ...item, order: all.length - 1 - i }));
 const RIGHT = [
   { label: "Finishes", href: "#finishes" },
   { label: "Specs", href: "#specs" },
-];
-const RESERVE = { label: "Reserve", href: "#reserve" };
+].map((item, i) => ({ ...item, order: i }));
+const RESERVE = { label: "Reserve", href: "#reserve", order: RIGHT.length };
+
+// The header row is 2.5rem tall under a 2.25rem pad, so the H's centre sits
+// 3.5rem down. Through the intro it is centred in the panel under the line.
+const STYLE = {
+  "--mark-scale": header.markScale,
+  "--mark-shrink": 1 / header.markScale,
+  "--mark-drop": `calc((100vw * ${HORIZON_ROW / bgBack.width} + 100svh) / 2 - 3.5rem)`,
+  "--mark-ease": header.markEase,
+  "--header-ease": header.ease,
+} as CSSProperties;
 
 const FOCUS =
   "focus-visible:outline-1 focus-visible:outline-offset-8 focus-visible:outline-accent";
 const LINK = `text-white/70 transition-colors duration-300 hover:text-white ${FOCUS}`;
 
+// Hero state by default (and with reduced motion); the intro variant holds
+// the H large under the line and the links above the page.
+const DROP =
+  "transition-[translate] duration-(--header-duration) ease-(--header-ease) delay-[calc(var(--order)*var(--header-step))] motion-reduce:transition-none intro:-translate-y-28";
+// Drawn large and shrunk in place, so it is never scaled up.
+const MARK =
+  "absolute top-1/2 left-1/2 h-[calc(1.75rem*var(--mark-scale))] w-auto max-w-none -translate-1/2 scale-(--mark-shrink) transition-[translate,scale] duration-(--mark-duration) ease-(--mark-ease) motion-reduce:transition-none intro:translate-y-[calc(-50%+var(--mark-drop))] intro:scale-100";
+
+const order = (n: number) => ({ "--order": n }) as CSSProperties;
+const layout = (seated: boolean) => (seated ? "hero" : "intro");
+
 function Links({ items }: { items: typeof LEFT }) {
   return items.map((item) => (
-    <li key={item.href}>
+    <li key={item.href} className={DROP} style={order(item.order)}>
       <a href={item.href} className={LINK}>
         {item.label}
       </a>
@@ -26,28 +57,50 @@ function Links({ items }: { items: typeof LEFT }) {
   ));
 }
 
-// Above the intro, so the mark stays put while the intro opens. Each link
-// group sits at the centre of its half of the page; the mark at the middle.
+// Above the intro, so the H shows over its panels. Each link group sits at
+// the centre of its half of the page; the H at the middle.
 export function SiteHeader() {
+  const risen = useIntro((s) => reached(s.stage, "open"));
+  const seated = useIntro((s) => reached(s.stage, "revealed"));
+  const pace = useIntro((s) => s.pace);
+  const style = {
+    ...STYLE,
+    "--mark-duration": `${INTRO.titleMove.rest * pace}s`,
+    "--header-duration": `${header.duration * pace}s`,
+    "--header-step": `${header.step * pace}s`,
+  } as CSSProperties;
+
   return (
-    <header className="pointer-events-none fixed inset-x-0 top-0 z-50 pt-9 font-mono text-[0.8125rem] font-[450] tracking-[0.2em] uppercase max-md:pt-7">
+    <header
+      style={style}
+      className="pointer-events-none fixed inset-x-0 top-0 z-50 pt-9 font-mono text-[0.8125rem] font-[450] tracking-[0.2em] uppercase"
+    >
       <nav
         aria-label="Primary"
-        className="relative grid grid-cols-2 items-center [&_a]:pointer-events-auto"
+        className="relative grid h-10 grid-cols-2 items-center [&_a]:pointer-events-auto"
       >
-        <ul className="flex items-center justify-center gap-12">
+        <ul
+          data-layout={layout(seated)}
+          inert={!seated}
+          className="flex items-center justify-center gap-12"
+        >
           <Links items={LEFT} />
         </ul>
         <Link
           href="/"
           aria-label="Halden"
-          className={`absolute top-1/2 left-1/2 -translate-1/2 text-white transition-opacity duration-300 hover:opacity-70 ${FOCUS}`}
+          data-layout={layout(risen)}
+          className={`absolute top-1/2 left-1/2 aspect-[603/568] h-7 -translate-1/2 text-white transition-opacity duration-300 hover:opacity-70 ${FOCUS}`}
         >
-          <HaldenMark className="h-7 w-auto max-md:h-6" />
+          <HaldenMark className={MARK} />
         </Link>
-        <ul className="flex items-center justify-center gap-12">
+        <ul
+          data-layout={layout(seated)}
+          inert={!seated}
+          className="flex items-center justify-center gap-12"
+        >
           <Links items={RIGHT} />
-          <li>
+          <li className={DROP} style={order(RESERVE.order)}>
             <a
               href={RESERVE.href}
               className={`block border border-accent py-[0.95em] pr-[1.4em] pl-[1.6em] leading-none text-white transition-colors duration-300 hover:bg-accent hover:text-ink ${FOCUS}`}
