@@ -24,5 +24,19 @@ export const SCENE_URLS: string[] = [
   ...HERO_ASSETS.transcoder,
 ];
 
+// After the intro the roll rises from `drop` scene units below, `forward` in
+// front of the pedestal, slides back onto it over the last `slide` seconds,
+// its shadow settles, then it opens. Seconds.
+export const ENTRANCE = {
+  drop: 0.3,
+  forward: 0.2,
+  rise: 1.4,
+  riseEase: "power3.out",
+  slide: 0.8,
+  slideEase: "power2.inOut",
+  shadow: 0.5,
+  shadowEase: "sine.out",
+} as const;
+
 // Horizon row measured in halden_bg_back.webp; re-measure if the image changes.
 export const HORIZON_ROW = 574;

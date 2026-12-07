@@ -1,8 +1,10 @@
-import { useFrame, useLoader, useThree } from "@react-three/fiber";
-import { use, useLayoutEffect, useMemo, useRef } from "react";
+import { useLoader, useThree } from "@react-three/fiber";
+import gsap from "gsap";
+import { type ReactNode, use, useLayoutEffect, useMemo, useRef } from "react";
 import {
   AnimationClip,
   AnimationMixer,
+  type Group,
   LoopOnce,
   type Mesh,
   type MeshBasicMaterial,
@@ -11,8 +13,8 @@ import {
   TextureLoader,
 } from "three";
 import type { GLTF } from "three/addons/loaders/GLTFLoader.js";
-import { HERO_ASSETS } from "@/config/hero";
-import { getIntro, useIntro } from "@/lib/intro-store";
+import { ENTRANCE, HERO_ASSETS } from "@/config/hero";
+import { useIntro } from "@/lib/intro-store";
 import { useGltf } from "./use-gltf";
 
 // Values from web/dist/hero_camera.json (roll, shadow).
@@ -21,6 +23,8 @@ const K_MID = 0.72479;
 
 // Opening progress (open_fix weight) shared by the lightmaps and the shadow.
 const blend = { value: 0 };
+// The shadow shows once the roll is seated.
+const shadowOpacity = { value: 0 };
 
 type VariantMaps = Map<Mesh, { mid: Texture; open: Texture }>;
 
@@ -100,12 +104,17 @@ export function Shadow() {
       gl.capabilities.getMaxAnisotropy(),
     );
     return new ShaderMaterial({
-      uniforms: { a: { value: closed }, b: { value: open }, t: blend },
+      uniforms: {
+        a: { value: closed },
+        b: { value: open },
+        t: blend,
+        o: shadowOpacity,
+      },
       vertexShader:
         "varying vec2 vUv; void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4( position, 1.0 ); }",
       fragmentShader:
-        "uniform sampler2D a, b; uniform float t; varying vec2 vUv;\n" +
-        "void main() { gl_FragColor = vec4( 0.0, 0.0, 0.0, mix( texture2D( a, vUv ).a, texture2D( b, vUv ).a, t ) ); }",
+        "uniform sampler2D a, b; uniform float t, o; varying vec2 vUv;\n" +
+        "void main() { gl_FragColor = vec4( 0.0, 0.0, 0.0, o * mix( texture2D( a, vUv ).a, texture2D( b, vUv ).a, t ) ); }",
       transparent: true,
       depthWrite: false,
     });
@@ -118,7 +127,13 @@ export function Shadow() {
   );
 }
 
-export function Roll() {
+export function Roll({
+  children,
+  onSeated,
+}: {
+  children: ReactNode;
+  onSeated: () => void;
+}) {
   const gltf = useGltf(HERO_ASSETS.roll);
   const variantMaps = use(loadVariantMaps(gltf));
   const invalidate = useThree((s) => s.invalidate);
@@ -150,32 +165,51 @@ export function Roll() {
     }
   }, [variantMaps]);
 
-  // Reduced motion shows the open state; otherwise play once when the intro ends.
+  // Reduced motion shows it seated and open; otherwise it waits below the
+  // frame in front of the pedestal, then rises, slides back onto it, casts
+  // its shadow and opens once the intro ends.
   const introDone = useIntro((s) => s.phase === "done");
-  const startedAt = useRef<number | null>(null);
-  const done = useRef(false);
+  const lift = useRef<Group>(null);
 
   useLayoutEffect(() => {
     const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
-    opening.apply(reduced ? 1 : 0);
-    done.current = reduced;
-    invalidate();
-  }, [opening, invalidate]);
+    const state = { opened: reduced ? 1 : 0 };
+    const draw = () => {
+      opening.apply(state.opened);
+      invalidate();
+    };
+    const position = lift.current!.position;
+    position.set(0, reduced ? 0 : -ENTRANCE.drop, reduced ? 0 : ENTRANCE.forward);
+    shadowOpacity.value = reduced ? 1 : 0;
+    draw();
+    if (reduced) onSeated();
+    if (reduced || !introDone) return;
 
-  useLayoutEffect(() => {
-    if (introDone) invalidate();
-  }, [introDone, invalidate]);
+    const entrance = gsap
+      .timeline({ onUpdate: draw })
+      .to(position, { y: 0, duration: ENTRANCE.rise, ease: ENTRANCE.riseEase })
+      .to(
+        position,
+        { z: 0, duration: ENTRANCE.slide, ease: ENTRANCE.slideEase },
+        ENTRANCE.rise - ENTRANCE.slide,
+      )
+      .call(onSeated)
+      .to(shadowOpacity, {
+        value: 1,
+        duration: ENTRANCE.shadow,
+        ease: ENTRANCE.shadowEase,
+      })
+      .to(state, { opened: 1, duration: opening.duration, ease: "none" });
+    return () => {
+      entrance.kill();
+    };
+  }, [opening, invalidate, introDone, onSeated]);
 
-  useFrame(() => {
-    if (done.current || getIntro().phase !== "done") return;
-    const now = performance.now() / 1000;
-    startedAt.current ??= now;
-    const elapsed = now - startedAt.current;
-    const progress = Math.min(1, elapsed / opening.duration);
-    opening.apply(progress);
-    done.current = progress === 1;
-    invalidate();
-  });
-
-  return <primitive object={gltf.scene} />;
+  // The watch sits inside the roll and travels with it.
+  return (
+    <group ref={lift}>
+      <primitive object={gltf.scene} />
+      {children}
+    </group>
+  );
 }

@@ -23,8 +23,9 @@ export const INTRO = {
     top: 0.19,
   },
 
-  // How far the intro panels travel while they fade, as a share of their height.
-  revealShift: 0.35,
+  // The hero photo starts this much closer and pulls back to its frame while
+  // the panels part from the horizon.
+  zoomFrom: 1.15,
 
   timing: {
     minDuration: 1.8,
@@ -45,6 +46,7 @@ export const INTRO = {
     glow: 0.6,
     revealAt: 1.4,
     reveal: 1.1,
+    zoom: 1.6,
     lineFadeDelay: 0.25,
     pause: 0.4,
     // Same session or back/forward: the outro plays shorter.
@@ -60,5 +62,6 @@ export const INTRO = {
     roll: "expo.out",
     glow: "sine.inOut",
     reveal: "power3.inOut",
+    zoom: "power3.inOut",
   },
 } as const;

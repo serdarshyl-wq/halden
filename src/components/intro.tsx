@@ -167,11 +167,16 @@ export function Intro({ files, images }: { files: Asset[]; images: Asset[] }) {
       .to(
         [top.current, bottom.current],
         {
-          yPercent: (i) => (i ? 1 : -1) * INTRO.revealShift * 100,
-          opacity: 0,
+          yPercent: (i) => (i ? 100 : -100),
           duration: t.reveal,
           ease: ease.reveal,
         },
+        t.revealAt,
+      )
+      .fromTo(
+        document.querySelectorAll("[data-hero-zoom]"),
+        { scale: INTRO.zoomFrom },
+        { scale: 1, duration: t.zoom, ease: ease.zoom },
         t.revealAt,
       )
       .to(

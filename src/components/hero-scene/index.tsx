@@ -2,7 +2,14 @@
 
 import "./tone-mapping";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
-import { Suspense, useEffect, useLayoutEffect, useRef, useState } from "react";
+import {
+  Suspense,
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from "react";
 import {
   CustomToneMapping,
   DefaultLoadingManager,
@@ -92,9 +99,12 @@ function Ready() {
 export default function HeroScene() {
   const [camera] = useState(createCamera);
   const bytesDone = useIntro((s) => s.bytesDone);
+  // Above the pedestal's front layer while the roll rises in front of it.
+  const [seated, setSeated] = useState(false);
+  const onSeated = useCallback(() => setSeated(true), []);
 
   return (
-    <div className="absolute inset-0">
+    <div className={`absolute inset-0 ${seated ? "" : "z-10"}`}>
       <Canvas
         camera={camera}
         dpr={2}
@@ -106,8 +116,9 @@ export default function HeroScene() {
           <Suspense fallback={null}>
             <group scale={SCALE}>
               <Shadow />
-              <Roll />
-              <Watch />
+              <Roll onSeated={onSeated}>
+                <Watch />
+              </Roll>
             </group>
             <Ready />
           </Suspense>
