@@ -122,7 +122,7 @@ export const TIME = {
   // `rise` into the camera's move, the second as the turn passes `second`
   // degrees.
   turn: 90,
-  closing: { gap: 0.06, scale: 1.5, rise: 0.85, second: 70 },
+  closing: { gap: 0.06, scale: 1.5, rise: 0.85, second: 40 },
 
   // Text: lines rise into place over `in`, each group `step` after the last,
   // and leave upwards over `out`. The settle beat's rise once the backdrop

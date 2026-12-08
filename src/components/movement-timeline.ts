@@ -31,14 +31,18 @@ export function buildMovement(rig: SceneRig, section: HTMLElement) {
   };
   rig.movement = state;
 
-  // The title follows the case: split either side of it, level with it.
+  // The title follows the case, split either side of it, level with it; so
+  // does Time's closing, held right of it as the turn widens it.
   const gap = MOVEMENT.title.gap * section.clientWidth;
+  const closingGap = TIME.closing.gap * section.clientWidth;
   const draw = () => {
     root.style.setProperty("--theme", String(state.theme));
     const [left, top, right, bottom] = rig.update();
     title.style.setProperty("--case-left", `${left - gap}px`);
     title.style.setProperty("--case-right", `${right + gap}px`);
     title.style.setProperty("--case-y", `${(top + bottom) / 2}px`);
+    closing.style.setProperty("--closing-x", `${right + closingGap}px`);
+    closing.style.setProperty("--closing-y", `${(top + bottom) / 2}px`);
   };
 
   const timeline = gsap.timeline({
@@ -53,26 +57,32 @@ export function buildMovement(rig: SceneRig, section: HTMLElement) {
     .fromTo(
       closing,
       { x: 0, opacity: 1 },
-      { x: `${exit.shift}vw`, opacity: 0, duration: exit.end, ease: exit.ease },
-      0,
+      {
+        x: `${exit.shift}vw`,
+        opacity: 0,
+        duration: exit.length,
+        ease: exit.ease,
+      },
+      exit.at,
     )
     .fromTo(
       stats,
       { yPercent: 0, opacity: 1 },
-      { yPercent: 60, opacity: 0, duration: exit.end, ease: exit.ease },
-      0,
+      { yPercent: 60, opacity: 0, duration: exit.length, ease: exit.ease },
+      exit.at,
     );
 
-  // The turn on to the back: the camera follows a little later, the bracelet
-  // opens; finish and page change through its middle third, the shadow comes
-  // in over its last.
+  // The turn on to the back: the camera follows once the closing has gone,
+  // the bracelet opens; finish and page change through its middle third, the
+  // shadow comes in over its last.
   const third = turn.end / 3;
+  const viewAt = exit.at + exit.length;
   timeline
     .to(state, { back: 1, duration: turn.end, ease: turn.ease }, 0)
     .to(
       state,
-      { view: 1, duration: turn.end - view.start, ease: view.ease },
-      view.start,
+      { view: 1, duration: turn.end - viewAt, ease: view.ease },
+      viewAt,
     )
     .to(state, { open: 1, duration: turn.end, ease: "sine.inOut" }, 0)
     .to(

@@ -12,16 +12,17 @@ export const MOVEMENT = {
   // Pinned scroll, in viewport heights.
   length: 4,
 
-  // Time's closing sentence slides right and its stats sink as the section
-  // starts.
-  exit: { end: 0.3, shift: 12, ease: "power2.in" },
+  // Time's closing sentence, whole by the section's start, is held beside
+  // the turning watch; from `at` it slides right and its stats sink, over
+  // `length`, gone before the text colour turns.
+  exit: { at: 0.6, length: 0.3, shift: 12, ease: "power2.in" },
 
-  // The watch turns on to its back while the camera comes round to the back
-  // shot. Through the middle third of the turn the finish goes from Steel to
-  // Graphite and the page from ink to paper; the contact shadow comes in over
-  // the last third.
+  // The watch turns on to its back; once the closing has gone the camera
+  // comes round to the back shot. Through the middle third of the turn the
+  // finish goes from Steel to Graphite and the page from ink to paper; the
+  // contact shadow comes in over the last third.
   turn: { end: TURN, ease: "power2.out" },
-  view: { start: 0.1, ease: "sine.inOut" },
+  view: { ease: "sine.inOut" },
 
   // The bracelet opens from its round loop this share of the way to flat:
   // just enough for the clasp to clear the case back.
