@@ -98,7 +98,16 @@ export const TIME = {
       x: 0.22,
       y: 0.24,
     },
-    close: { at: "case", polar: 0, azimuth: 6, distance: 1.15, x: 0, y: 0 },
+    // To the left: side on at the end, the bracelet's left edge on the
+    // page's content edge (8vw; measured, it scales with the width).
+    close: {
+      at: "case",
+      polar: 0,
+      azimuth: 6,
+      distance: 1.15,
+      x: -0.174,
+      y: 0,
+    },
   } satisfies Record<string, Shot>,
   // Along the dial beat the camera glides over the indices to this hour.
   glide: 3,
@@ -107,10 +116,12 @@ export const TIME = {
   reserve: { from: 10, full: 72 },
 
   // Closing: the watch turns on its vertical axis towards its back. Its
-  // sentence starts right of the case, `gap` of the page width clear of it;
-  // the second line comes in as the turn passes `second` degrees.
+  // sentence follows the case, `gap` of the page width right of it and
+  // level with it, at `scale` times its base size. Its first line rises
+  // `rise` into the camera's move, the second as the turn passes `second`
+  // degrees.
   turn: 90,
-  closing: { gap: 0.04, second: 70 },
+  closing: { gap: 0.06, scale: 1.5, rise: 0.85, second: 70 },
 
   // Text: lines rise into place over `in`, each group `step` after the last,
   // and leave upwards over `out`. The settle beat's rise once the backdrop
@@ -127,7 +138,7 @@ export const TIME = {
     meta: 0.02,
   },
   // Stats appear one after another, each counting up over `count`.
-  stats: { at: 0.9, step: 0.015, count: 0.03 },
+  stats: { at: 0.87, step: 0.015, count: 0.03 },
 } as const;
 
 // A hero exit's scroll range: `screens` long, ending where the backdrop

@@ -3,7 +3,7 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { SplitText } from "gsap/SplitText";
 import { type Shot, TIME, watchPoint } from "@/config/time";
 import content from "@/content/time.json";
-import type { CaseBox, TimeRig, TimeState } from "@/lib/time-rig";
+import type { TimeRig, TimeState } from "@/lib/time-rig";
 
 gsap.registerPlugin(SplitText);
 
@@ -94,14 +94,19 @@ export function buildTime(
     return done;
   };
 
-  let caseBox: CaseBox = [0, 0, 0, 0];
+  // The closing sentence follows the case: `gap` right of it, level with it.
+  const closing = query<HTMLElement>(stage, "[data-closing]");
+  const gap = TIME.closing.gap * stage.clientWidth;
+
   const draw = () => {
     hero.style.setProperty("--sink", String(state.sink));
     hero.style.setProperty("--fade", String(state.fade));
     hero.style.setProperty("--center", String(state.center));
     backdrop.toggleAttribute("data-clear", state.fade >= 1);
 
-    caseBox = rig.update(state);
+    const [, top, right, bottom] = rig.update(state);
+    closing.style.setProperty("--closing-x", `${right + gap}px`);
+    closing.style.setProperty("--closing-y", `${(top + bottom) / 2}px`);
 
     for (const stat of stats) {
       const value = String(Math.round(stat.count.value));
@@ -164,14 +169,14 @@ export function buildTime(
   const second =
     turnAt + (1 - turnAt) * Math.sqrt(TIME.closing.second / TIME.turn);
 
-  // Text: each beat's lines rise in once its camera has nearly arrived (the
-  // closing's once it has) and leave upwards just before the next beat moves.
+  // Text: each beat's lines rise in once its camera has nearly arrived and
+  // leave upwards just before the next beat moves.
   for (const { name } of beats) {
     const el = block(name);
     const start =
       name === "settle"
         ? away.end
-        : at(name) + (name === "close" ? move : move * 0.6);
+        : at(name) + move * (name === "close" ? TIME.closing.rise : 0.6);
     const end = next(name) - text.out;
     const parts = queryAll(el, "[data-lines]").map(split);
     const groups = parts.map((part) => part.lines);
@@ -300,24 +305,6 @@ export function buildTime(
   });
   timeline.set({}, {}, 1);
 
-  // The closing sentence starts clear of the case's right edge over the whole
-  // turn, level with its centre at the end.
-  let right = 0;
-  for (let i = 0; i <= 24; i++) {
-    timeline.progress(gsap.utils.interpolate(at("close") + move, 1, i / 24));
-    draw();
-    right = Math.max(right, caseBox[2]);
-  }
-  const closing = query<HTMLElement>(stage, "[data-closing]");
-  closing.style.setProperty(
-    "--closing-x",
-    `${right + TIME.closing.gap * stage.clientWidth}px`,
-  );
-  closing.style.setProperty(
-    "--closing-y",
-    `${(caseBox[1] + caseBox[3]) / 2}px`,
-  );
-
   const trigger = ScrollTrigger.create({
     trigger: section,
     start: "top top",
@@ -332,7 +319,6 @@ export function buildTime(
       if (clock) clock.textContent = now.label;
     },
   });
-  timeline.progress(trigger.progress);
   draw();
 
   return () => {

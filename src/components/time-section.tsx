@@ -34,7 +34,8 @@ const PLACE = {
   featureTitle: "absolute top-[15svh]",
   // Right of the case, level with it: set from its projection.
   closing: "absolute top-(--closing-y) left-(--closing-x) -translate-y-1/2",
-  stats: "absolute inset-x-0 bottom-[8svh] flex justify-center gap-[6vw]",
+  // Across the content width, from the watch's left edge.
+  stats: "absolute inset-x-[8vw] bottom-[8svh] flex justify-between",
 };
 const STACK = {
   label: "mb-8 text-center",
@@ -58,6 +59,7 @@ const META_BREAK: Record<string, number> = { dial: 2 };
 const titleRows = content.title.split(/(?<=\.)\s+/);
 
 const SECTION_STYLE = { "--time-length": TIME.length } as CSSProperties;
+const CLOSING_STYLE = { "--scale": TIME.closing.scale } as CSSProperties;
 
 const REDUCED = "(prefers-reduced-motion: reduce)";
 const onMotionChange = (change: () => void) => {
@@ -250,7 +252,8 @@ export function TimeSection() {
         <div data-beat="close" className={hidden}>
           <p
             data-closing
-            className={`text-[clamp(2.5rem,3.6vw,4.5rem)] leading-[1.1] font-[300] tracking-[-0.015em] whitespace-nowrap ${place("closing")}`}
+            style={CLOSING_STYLE}
+            className={`text-[calc(clamp(2.5rem,3.6vw,4.5rem)*var(--scale))] leading-[1.1] font-[300] tracking-[-0.015em] whitespace-nowrap ${place("closing")}`}
           >
             {content.closing.map((line) => (
               <span key={line} data-lines data-words className="block">
@@ -263,7 +266,7 @@ export function TimeSection() {
               <div
                 key={stat.label}
                 data-stat
-                className="flex flex-col-reverse items-center gap-3"
+                className="flex flex-col-reverse items-start gap-3"
               >
                 <dt className={`${LABEL} text-[0.75rem] text-white/50`}>
                   {stat.label}
