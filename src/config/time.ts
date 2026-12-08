@@ -114,13 +114,17 @@ export const TIME = {
 
   // Text: lines rise into place over `in`, each group `step` after the last,
   // and leave upwards over `out`. The settle beat's rise once the backdrop
-  // has gone.
+  // has gone. A feature's line starts at `dim` and is fully lit by `lit` of
+  // its beat; its meta items then rise in over `meta`, `stagger` apart.
   text: {
     in: 0.04,
     step: 0.012,
     out: 0.025,
     stagger: 0.008,
     ease: "power3.out",
+    dim: 0.25,
+    lit: 0.6,
+    meta: 0.02,
   },
   // Callout lines draw over `draw` as the camera arrives, and retract just
   // before the text leaves.

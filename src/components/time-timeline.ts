@@ -28,6 +28,31 @@ function localTime() {
   };
 }
 
+// Where the segment from (sx, sy) to (tx, ty) first meets a convex outline;
+// the start itself when it does not (it is already inside).
+function edge(
+  outline: [number, number][],
+  sx: number,
+  sy: number,
+  tx: number,
+  ty: number,
+): [number, number] {
+  const dx = tx - sx;
+  const dy = ty - sy;
+  let t = Infinity;
+  outline.forEach(([ax, ay], i) => {
+    const [bx, by] = outline[(i + 1) % outline.length];
+    const ex = bx - ax;
+    const ey = by - ay;
+    const den = dx * ey - dy * ex;
+    if (!den) return;
+    const s = ((ax - sx) * ey - (ay - sy) * ex) / den;
+    const u = ((ax - sx) * dy - (ay - sy) * dx) / den;
+    if (s >= 0 && s <= 1 && u >= 0 && u <= 1) t = Math.min(t, s);
+  });
+  return t === Infinity ? [sx, sy] : [sx + dx * t, sy + dy * t];
+}
+
 const query = <T extends Element>(root: Element, selector: string) =>
   root.querySelector<T>(selector)!;
 const queryAll = <T extends Element>(root: Element, selector: string) => [
@@ -93,11 +118,22 @@ export function buildTime(
     shown: "",
   }));
 
+  // Meta lines that would not fit on one line stack.
+  for (const list of queryAll<HTMLElement>(stage, "[data-meta-list]")) {
+    list.removeAttribute("data-stack");
+    list.toggleAttribute("data-stack", list.scrollWidth > list.clientWidth);
+  }
+
+  // Lines in masks; [data-words] lines are split into words too.
   const splits: SplitText[] = [];
-  const lines = (el: Element) => {
-    const split = SplitText.create(el, { type: "lines", mask: "lines" });
-    splits.push(split);
-    return split.lines;
+  const split = (el: Element) => {
+    const words = el.hasAttribute("data-words");
+    const done = SplitText.create(el, {
+      type: words ? "lines,words" : "lines",
+      mask: "lines",
+    });
+    splits.push(done);
+    return done;
   };
 
   const draw = () => {
@@ -106,16 +142,18 @@ export function buildTime(
     hero.style.setProperty("--center", String(state.center));
     backdrop.toggleAttribute("data-clear", state.fade >= 1);
 
-    const targets = rig.update(state);
+    const { targets, outline } = rig.update(state);
     callouts.forEach((callout, i) => {
       const value = callout.draw.value;
       const shown = value > 0;
       if (shown) {
+        // The line stops at the case's edge; only the dot sits on the part.
         const [x, y] = callout.from;
         const [tx, ty] = targets[i];
+        const [ex, ey] = edge(outline, x + line.elbow, y, tx, ty);
         callout.path.setAttribute(
           "d",
-          `M${x} ${y}H${x + line.elbow}L${tx} ${ty}`,
+          `M${x} ${y}H${x + line.elbow}L${ex} ${ey}`,
         );
         callout.path.setAttribute("stroke-dashoffset", String(1 - value));
         callout.dot.setAttribute(
@@ -190,8 +228,53 @@ export function buildTime(
     const el = block(name);
     const start = name === "settle" ? away.end : at(name) + move * 0.6;
     const end = next(name) - text.out;
-    const groups = queryAll(el, "[data-lines]").map(lines);
+    const parts = queryAll(el, "[data-lines]").map(split);
+    const groups = parts.map((part) => part.lines);
     timeline.set(el, { opacity: 1 }, start);
+
+    // A feature's line lights word by word through the first part of the
+    // beat; then its meta rises in, item by item, and leaves with the text.
+    const words = parts.flatMap((part) => part.words);
+    const meta = queryAll(el, "[data-meta]");
+    const lit = at(name) + (next(name) - at(name)) * text.lit;
+    if (words.length) {
+      const from = start + text.step;
+      timeline.fromTo(
+        words,
+        { opacity: text.dim },
+        {
+          opacity: 1,
+          duration: (lit - from) * 0.3,
+          stagger: { amount: (lit - from) * 0.7 },
+        },
+        from,
+      );
+    }
+    if (meta.length) {
+      timeline
+        .fromTo(
+          meta,
+          { opacity: 0, yPercent: 100 },
+          {
+            opacity: 1,
+            yPercent: 0,
+            duration: text.meta,
+            stagger: text.stagger,
+            ease: text.ease,
+          },
+          lit,
+        )
+        .to(
+          meta,
+          {
+            opacity: 0,
+            yPercent: -100,
+            duration: text.out,
+            ease: "power2.in",
+          },
+          end,
+        );
+    }
     groups.forEach((group, i) => {
       timeline.fromTo(
         group,

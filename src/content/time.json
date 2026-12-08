@@ -5,22 +5,41 @@
   "features": [
     {
       "title": "THE HAND",
-      "body": "A single blued-steel hand, counterweighted and tapered to a point. It moves too slowly to watch and never stops."
+      "line": "It moves too slowly to watch, and never stops.",
+      "meta": ["BLUED STEEL", "COUNTERWEIGHTED", "ONE TURN / 12 H"]
     },
     {
       "title": "THE DIAL",
-      "body": "Fired enamel, built up layer by layer and finished by hand. Applied indices mark the hours; a fine track divides each one into five-minute steps."
+      "line": "Fired enamel, built up layer by layer.",
+      "meta": ["APPLIED INDICES", "144 DIVISIONS", "5 MIN EACH"]
     },
     {
       "title": "THE RESERVE",
-      "body": "A small gauge at six o'clock shows what is left of seventy-two hours. Wind it by hand, and it tells you when to do it again."
+      "line": "It tells you when to wind it again.",
+      "meta": ["72 H", "HAND-WOUND", "GAUGE AT SIX"]
     }
   ],
   "closing": "What moves it is on the other side.",
   "stats": [
-    { "value": 1, "unit": "", "label": "hand" },
-    { "value": 12, "unit": "H", "label": "per revolution" },
-    { "value": 5, "unit": "MIN", "label": "smallest division" },
-    { "value": 72, "unit": "H", "label": "power reserve" }
+    {
+      "value": 1,
+      "unit": "",
+      "label": "hand"
+    },
+    {
+      "value": 12,
+      "unit": "H",
+      "label": "per revolution"
+    },
+    {
+      "value": 5,
+      "unit": "MIN",
+      "label": "smallest division"
+    },
+    {
+      "value": 72,
+      "unit": "H",
+      "label": "power reserve"
+    }
   ]
 }

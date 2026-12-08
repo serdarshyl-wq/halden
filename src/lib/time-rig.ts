@@ -28,8 +28,12 @@ export type TimeState = {
   y: number;
 };
 
-// Callout targets on screen (canvas px): hand tip, index, power reserve.
-export type Callouts = [number, number][];
+// On screen (canvas px): the callout targets (hand tip, index, power
+// reserve) and the case's outline, a convex polygon in order.
+export type Callouts = {
+  targets: [number, number][];
+  outline: [number, number][];
+};
 
 export type TimeRig = {
   // Power reserve as exported (hours), shown until the section moves it.
