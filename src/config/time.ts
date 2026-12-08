@@ -47,6 +47,11 @@ export const TIME = {
   // Hours the hand moves forward over the whole section.
   advance: 2,
 
+  // The settle title's widest part ("Leave the"), in em at Chillax 500 and
+  // -0.02em tracking: it fills its half beside the watch. Re-measure if the
+  // copy or type changes.
+  titleEm: 5.085,
+
   // Leaving the hero, gone as the backdrop starts to darken: over these
   // screens of scroll the title parts (its words slide out of their windows,
   // "without" ahead of the bracelet's swing), the reserve button and edition
@@ -65,10 +70,10 @@ export const TIME = {
   // Each beat starts `at`; the camera travels into its shot over `move`.
   beats: [
     { name: "settle", at: 0 },
-    { name: "hand", at: 0.2 },
-    { name: "dial", at: 0.4 },
-    { name: "reserve", at: 0.6 },
-    { name: "close", at: 0.8 },
+    { name: "hand", at: 0.24 },
+    { name: "dial", at: 0.43 },
+    { name: "reserve", at: 0.62 },
+    { name: "close", at: 0.81 },
   ],
   move: 0.07,
   // Through each hold the camera keeps drifting closer by this share.
@@ -107,8 +112,16 @@ export const TIME = {
   // Closing: the watch turns on its vertical axis towards its back.
   turn: 90,
 
-  // Text: lines rise into place over `textIn`, leave upwards over `textOut`.
-  text: { in: 0.04, out: 0.025, stagger: 0.008, ease: "power3.out" },
+  // Text: lines rise into place over `in`, each group `step` after the last,
+  // and leave upwards over `out`. The settle beat's rise once the backdrop
+  // has gone.
+  text: {
+    in: 0.04,
+    step: 0.012,
+    out: 0.025,
+    stagger: 0.008,
+    ease: "power3.out",
+  },
   // Callout lines draw over `draw` as the camera arrives, and retract just
   // before the text leaves.
   line: { draw: 0.03, elbow: 56, gap: 28, ease: "power2.inOut" },

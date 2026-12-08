@@ -45,7 +45,7 @@ export function buildTime(
   const backdrop = query<HTMLElement>(hero, "[data-backdrop]");
   const stage = query<HTMLElement>(section, "[data-time-stage]");
   const block = (name: Beat) =>
-    query<HTMLElement>(stage, `[data-beat="${name}"]`);
+    query<HTMLElement>(section, `[data-beat="${name}"]`);
   const at = (name: Beat) => beats.find((beat) => beat.name === name)!.at;
   const next = (name: Beat) => {
     const i = beats.findIndex((beat) => beat.name === name);
@@ -188,7 +188,7 @@ export function buildTime(
   // leave upwards just before the next beat moves.
   for (const { name } of beats) {
     const el = block(name);
-    const start = name === "settle" ? settle.end * 0.55 : at(name) + move * 0.6;
+    const start = name === "settle" ? away.end : at(name) + move * 0.6;
     const end = next(name) - text.out;
     const groups = queryAll(el, "[data-lines]").map(lines);
     timeline.set(el, { opacity: 1 }, start);
@@ -202,7 +202,7 @@ export function buildTime(
           stagger: text.stagger,
           ease: text.ease,
         },
-        start + i * text.in * 0.4,
+        start + i * text.step,
       );
       if (name !== "close") {
         timeline.to(

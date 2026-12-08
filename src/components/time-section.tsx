@@ -23,19 +23,24 @@ const BODY =
 // timeline brings its lines in. Without it (reduced motion, no WebGL) the
 // same text stacks around a still of the watch.
 const PLACE = {
-  settle: "absolute inset-x-0 top-[13svh] text-center",
+  // The page's bottom-right corner; the trailing tracking hangs past it.
+  label: "absolute right-10 bottom-9 -mr-[0.2em]",
+  settle: "absolute inset-x-10 top-1/2 -translate-y-1/2 text-center",
   intro: "absolute inset-x-0 bottom-[9svh] mx-auto max-w-[46ch] text-center",
   feature: "absolute top-1/2 left-[8vw] w-[min(30rem,34vw)] -translate-y-1/2",
   closing: "absolute inset-x-0 top-[14svh] text-center",
   stats: "absolute inset-x-0 bottom-[8svh] flex justify-center gap-[6vw]",
 };
 const STACK = {
+  label: "mb-8 text-center",
   settle: "text-center",
   intro: "mx-auto mt-10 max-w-[46ch] text-center",
   feature: "mx-auto w-full max-w-[46ch]",
   closing: "text-center",
   stats: "mt-20 grid grid-cols-4 gap-8",
 };
+
+const titleRows = content.title.split(/(?<=\.)\s+/);
 
 const SECTION_STYLE = { "--time-length": TIME.length } as CSSProperties;
 
@@ -134,6 +139,55 @@ export function TimeSection() {
           : "relative px-10 py-32"
       }
     >
+      {/* Its own pinned layer under the page (and the hero's canvas), so the
+        watch passes in front of the title. */}
+      <div
+        data-beat="settle"
+        className={
+          scene
+            ? "pointer-events-none sticky top-0 -z-10 -mb-[100svh] h-svh overflow-hidden opacity-0"
+            : "mx-auto mb-28 max-w-4xl"
+        }
+      >
+        <p
+          data-lines
+          className={`font-mono text-[2.125rem] font-[600] tracking-[0.2em] text-accent uppercase ${place("label")}`}
+        >
+          {content.label}
+        </p>
+        <div className={place("settle")}>
+          {/* One row per sentence, its last word right of the watch and the
+            rest left of it, in halves either side of a gap the watch's
+            width. */}
+          <h2
+            id="time-title"
+            aria-label={content.title}
+            style={{ "--em": TIME.titleEm } as CSSProperties}
+            className={`@container leading-[0.88] font-[500] uppercase ${scene ? "[--gap:24cqw]" : "[--gap:4cqw]"}`}
+          >
+            {titleRows.map((row) => (
+              <span
+                key={row}
+                className="grid grid-cols-[1fr_var(--gap)_1fr] text-[calc((100cqw-var(--gap))/2/var(--em))] tracking-[-0.02em] whitespace-nowrap"
+              >
+                {row.split(/ (?=\S+$)/).map((part, i) => (
+                  <span
+                    key={part}
+                    data-lines
+                    className={i ? "col-start-3 text-left" : "text-right"}
+                  >
+                    {part}
+                  </span>
+                ))}
+              </span>
+            ))}
+          </h2>
+        </div>
+        <p data-lines className={`${BODY} ${place("intro")}`}>
+          {content.intro}
+        </p>
+      </div>
+
       <div
         data-time-stage
         className={
@@ -142,24 +196,6 @@ export function TimeSection() {
             : "mx-auto flex max-w-4xl flex-col gap-28"
         }
       >
-        <div data-beat="settle" className={hidden}>
-          <div className={place("settle")}>
-            <p data-lines className={`${LABEL} text-accent`}>
-              {content.label}
-            </p>
-            <h2
-              id="time-title"
-              data-lines
-              className="mt-6 text-[clamp(2.5rem,3.9vw,4.25rem)] leading-[0.95] font-[500] tracking-[-0.02em] uppercase"
-            >
-              {content.title}
-            </h2>
-          </div>
-          <p data-lines className={`${BODY} ${place("intro")}`}>
-            {content.intro}
-          </p>
-        </div>
-
         {still && (
           <Image
             src={stillFrame}
