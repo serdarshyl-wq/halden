@@ -27,7 +27,10 @@ const PLACE = {
   label: "absolute right-10 bottom-9 -mr-[0.2em]",
   settle: "absolute inset-x-10 top-1/2 -translate-y-1/2 text-center",
   intro: "absolute inset-x-0 bottom-[9svh] mx-auto max-w-[46ch] text-center",
-  feature: "absolute top-1/2 left-[8vw] w-[min(30rem,34vw)] -translate-y-1/2",
+  // Features: the title in the top-left, the text beside the watch.
+  featureTitle: "absolute top-[15svh] left-[8vw]",
+  featureText:
+    "absolute top-1/2 left-[8vw] w-[min(40rem,38vw)] -translate-y-1/2",
   closing: "absolute inset-x-0 top-[14svh] text-center",
   stats: "absolute inset-x-0 bottom-[8svh] flex justify-center gap-[6vw]",
 };
@@ -35,7 +38,8 @@ const STACK = {
   label: "mb-8 text-center",
   settle: "text-center",
   intro: "mx-auto mt-10 max-w-[46ch] text-center",
-  feature: "mx-auto w-full max-w-[46ch]",
+  featureTitle: "",
+  featureText: "mt-8",
   closing: "text-center",
   stats: "mt-20 grid grid-cols-4 gap-8",
 };
@@ -213,25 +217,30 @@ export function TimeSection() {
           ] as const
         ).map(([name, feature]) => (
           <div key={name} data-beat={name} className={hidden}>
-            <div className={place("feature")}>
+            <div className={scene ? "" : "mx-auto w-full max-w-[46ch]"}>
               <h3
                 data-lines
-                className="w-fit text-[2.75rem] leading-none font-[500] tracking-[-0.01em] uppercase"
+                className={`w-fit text-[clamp(4rem,6.25vw,7.5rem)] leading-[0.92] font-[500] tracking-[-0.02em] uppercase ${place("featureTitle")}`}
               >
                 {feature.title}
               </h3>
-              <p data-lines className={`${BODY} mt-6 max-w-[46ch]`}>
-                {feature.body}
-              </p>
-              {name === "hand" && TIME.showLocalTime && scene && (
+              <div className={place("featureText")}>
                 <p
                   data-lines
-                  aria-hidden
-                  className={`${LABEL} mt-8 text-accent`}
+                  className="max-w-[46ch] font-secondary text-[1.375rem] leading-[1.6] font-[400] text-white/70"
                 >
-                  <span data-local-time />
+                  {feature.body}
                 </p>
-              )}
+                {name === "hand" && TIME.showLocalTime && scene && (
+                  <p
+                    data-lines
+                    aria-hidden
+                    className="mt-10 font-mono text-[1.0625rem] font-[500] tracking-[0.2em] text-accent uppercase"
+                  >
+                    <span data-local-time />
+                  </p>
+                )}
+              </div>
             </div>
           </div>
         ))}
