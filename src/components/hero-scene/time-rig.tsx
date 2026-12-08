@@ -1,7 +1,6 @@
 import { useThree } from "@react-three/fiber";
 import { useLayoutEffect, useRef } from "react";
 import {
-  Box3,
   MathUtils,
   Matrix4,
   type Mesh,
@@ -12,9 +11,9 @@ import {
   Vector3,
 } from "three";
 import { LIFT } from "@/config/hero";
-import { HAND_TIP, TIME, watchPoint } from "@/config/time";
+import { TIME, watchPoint } from "@/config/time";
 import { reached, useIntro } from "@/lib/intro-store";
-import { type Callouts, setTimeRig, type TimeState } from "@/lib/time-rig";
+import { setTimeRig, type TimeState } from "@/lib/time-rig";
 import { CAMERA, frame, framing } from "./frame";
 import { rollFade } from "./roll";
 import { ENV_INTENSITY } from "./watch";
@@ -28,27 +27,6 @@ const reserveAngle = (hours: number) =>
 const reserveHours = (angle: number) =>
   ((225 - MathUtils.radToDeg(angle)) * 72) / 270;
 
-// Points per rim of the case outline.
-const OUTLINE = 32;
-
-// Convex hull of screen points, in order (monotone chain).
-function hull(points: [number, number][]) {
-  points.sort((a, b) => a[0] - b[0] || a[1] - b[1]);
-  const cross = (o: number[], a: number[], b: number[]) =>
-    (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]);
-  const half = (list: [number, number][]) => {
-    const out: [number, number][] = [];
-    for (const p of list) {
-      while (out.length > 1 && cross(out.at(-2)!, out.at(-1)!, p) <= 0)
-        out.pop();
-      out.push(p);
-    }
-    out.pop();
-    return out;
-  };
-  return [...half(points), ...half([...points].reverse())];
-}
-
 function find(root: Object3D, name: string) {
   const object = root.getObjectByName(name);
   if (!object) throw new Error(`Missing ${name}`);
@@ -56,7 +34,7 @@ function find(root: Object3D, name: string) {
 }
 
 // Builds what the Time section's timeline drives: backdrop, watch pose,
-// hands, camera; update() returns where the callouts point on screen.
+// hands, camera.
 function createRig(
   scene: Object3D,
   camera: PerspectiveCamera,
@@ -141,54 +119,11 @@ function createRig(
   const aim = new Vector3();
   const dir = new Vector3();
   const offset = new Vector3();
-  const point = new Vector3();
-  const tip = new Vector3(0, 0, -HAND_TIP);
-  const index = new Vector3(...watchPoint("index"));
-  const reservePoint = new Vector3(...watchPoint("reserve"));
   let turn = NaN;
-
-  // The case as a cylinder in the watch frame (mm): bezel and middle.
-  watch.updateWorldMatrix(true, true);
-  const toWatch = watch.matrixWorld.clone().invert();
-  const bounds = (name: string) => {
-    const box = new Box3();
-    find(watch, name).traverse((object) => {
-      const mesh = object as Mesh;
-      if (!mesh.isMesh) return;
-      mesh.geometry.computeBoundingBox();
-      box.union(
-        mesh.geometry
-          .boundingBox!.clone()
-          .applyMatrix4(toWatch.clone().multiply(mesh.matrixWorld)),
-      );
-    });
-    return box;
-  };
-  const bezel = bounds("bezel");
-  const middle = bounds("case_middle");
-  const radius = Math.max(
-    bezel.max.x,
-    -bezel.min.x,
-    middle.max.x,
-    -middle.min.x,
-  );
-  const rim = [middle.min.y, bezel.max.y].flatMap((y) =>
-    Array.from({ length: OUTLINE }, (_, i) => {
-      const a = (i / OUTLINE) * Math.PI * 2;
-      return new Vector3(radius * Math.sin(a), y, radius * Math.cos(a));
-    }),
-  );
-
-  const project = (local: Vector3, object: Object3D): [number, number] => {
-    point.copy(local);
-    object.localToWorld(point).project(camera);
-    const { width, height } = size.current;
-    return [((point.x + 1) / 2) * width, ((1 - point.y) / 2) * height];
-  };
 
   return {
     reserve: reserveHours(reserveHand.userData.angle_in_file_rad),
-    update(s: TimeState): Callouts {
+    update(s: TimeState) {
       roll.position.y = shadow.position.y = -s.sink * drop;
       roll.visible = shadow.visible = s.fade < 1;
       rollFade.value = 1 - s.fade;
@@ -240,14 +175,6 @@ function createRig(
 
       settle.updateWorldMatrix(true, true);
       invalidate();
-      return {
-        targets: [
-          project(tip, hand),
-          project(index, watch),
-          project(reservePoint, watch),
-        ],
-        outline: hull(rim.map((p) => project(p, watch))),
-      };
     },
   };
 }

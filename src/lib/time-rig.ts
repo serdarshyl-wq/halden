@@ -28,17 +28,10 @@ export type TimeState = {
   y: number;
 };
 
-// On screen (canvas px): the callout targets (hand tip, index, power
-// reserve) and the case's outline, a convex polygon in order.
-export type Callouts = {
-  targets: [number, number][];
-  outline: [number, number][];
-};
-
 export type TimeRig = {
   // Power reserve as exported (hours), shown until the section moves it.
   reserve: number;
-  update(state: TimeState): Callouts;
+  update(state: TimeState): void;
 };
 
 let rig: TimeRig | null = null;

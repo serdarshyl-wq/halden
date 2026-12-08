@@ -7,7 +7,7 @@ import type { TimeRig, TimeState } from "@/lib/time-rig";
 
 gsap.registerPlugin(SplitText);
 
-const { beats, move, text, line } = TIME;
+const { beats, move, text } = TIME;
 type Beat = (typeof beats)[number]["name"];
 
 const shot = ({ at, ...rest }: Shot) => {
@@ -28,39 +28,14 @@ function localTime() {
   };
 }
 
-// Where the segment from (sx, sy) to (tx, ty) first meets a convex outline;
-// the start itself when it does not (it is already inside).
-function edge(
-  outline: [number, number][],
-  sx: number,
-  sy: number,
-  tx: number,
-  ty: number,
-): [number, number] {
-  const dx = tx - sx;
-  const dy = ty - sy;
-  let t = Infinity;
-  outline.forEach(([ax, ay], i) => {
-    const [bx, by] = outline[(i + 1) % outline.length];
-    const ex = bx - ax;
-    const ey = by - ay;
-    const den = dx * ey - dy * ex;
-    if (!den) return;
-    const s = ((ax - sx) * ey - (ay - sy) * ex) / den;
-    const u = ((ax - sx) * dy - (ay - sy) * dx) / den;
-    if (s >= 0 && s <= 1 && u >= 0 && u <= 1) t = Math.min(t, s);
-  });
-  return t === Infinity ? [sx, sy] : [sx + dx * t, sy + dy * t];
-}
-
 const query = <T extends Element>(root: Element, selector: string) =>
   root.querySelector<T>(selector)!;
 const queryAll = <T extends Element>(root: Element, selector: string) => [
   ...root.querySelectorAll<T>(selector),
 ];
 
-// Builds the section's one scrubbed timeline: backdrop, watch, camera, text,
-// callouts and stats. Layout is read here, once; the update writes only.
+// Builds the section's one scrubbed timeline: backdrop, watch, camera, text
+// and stats. Layout is read here, once; the update writes only.
 export function buildTime(
   rig: TimeRig,
   section: HTMLElement,
@@ -92,23 +67,6 @@ export function buildTime(
   };
   const clock = stage.querySelector<HTMLElement>("[data-local-time]");
   if (clock) clock.textContent = local.label;
-
-  // Callouts: from beside each feature title to its part of the watch.
-  const callouts = (["hand", "dial", "reserve"] as const).map((name) => {
-    const title = query<HTMLElement>(block(name), "h3");
-    const box = title.getBoundingClientRect();
-    const origin = stage.getBoundingClientRect();
-    return {
-      from: [
-        box.right - origin.left + line.gap,
-        box.top - origin.top + box.height / 2,
-      ],
-      path: query<SVGPathElement>(stage, `[data-callout="${name}"] path`),
-      dot: query<SVGGElement>(stage, `[data-callout="${name}"] g`),
-      draw: { value: 0 },
-      shown: false,
-    };
-  });
 
   const stats = queryAll<HTMLElement>(stage, "[data-stat]").map((el, i) => ({
     el,
@@ -142,30 +100,7 @@ export function buildTime(
     hero.style.setProperty("--center", String(state.center));
     backdrop.toggleAttribute("data-clear", state.fade >= 1);
 
-    const { targets, outline } = rig.update(state);
-    callouts.forEach((callout, i) => {
-      const value = callout.draw.value;
-      const shown = value > 0;
-      if (shown) {
-        // The line stops at the case's edge; only the dot sits on the part.
-        const [x, y] = callout.from;
-        const [tx, ty] = targets[i];
-        const [ex, ey] = edge(outline, x + line.elbow, y, tx, ty);
-        callout.path.setAttribute(
-          "d",
-          `M${x} ${y}H${x + line.elbow}L${ex} ${ey}`,
-        );
-        callout.path.setAttribute("stroke-dashoffset", String(1 - value));
-        callout.dot.setAttribute(
-          "transform",
-          `translate(${tx} ${ty}) scale(${gsap.utils.clamp(0, 1, (value - 0.85) / 0.15)})`,
-        );
-      }
-      if (shown !== callout.shown) {
-        callout.shown = shown;
-        callout.path.parentElement!.toggleAttribute("data-shown", shown);
-      }
-    });
+    rig.update(state);
 
     for (const stat of stats) {
       const value = String(Math.round(stat.count.value));
@@ -303,24 +238,8 @@ export function buildTime(
     if (name !== "close") timeline.set(el, { opacity: 0 }, next(name));
   }
 
-  // Callouts draw as the camera arrives and retract before the text goes.
-  callouts.forEach((callout, i) => {
-    const name = (["hand", "dial", "reserve"] as const)[i];
-    timeline
-      .to(
-        callout.draw,
-        { value: 1, duration: line.draw, ease: line.ease },
-        at(name) + move * 0.75,
-      )
-      .to(
-        callout.draw,
-        { value: 0, duration: line.draw, ease: line.ease },
-        next(name) - text.out - line.draw,
-      );
-  });
-
   // Power reserve: drops low as the camera comes in, then fills until the
-  // callout retracts.
+  // text leaves.
   timeline
     .to(
       state,
@@ -331,7 +250,7 @@ export function buildTime(
       state,
       {
         reserve: TIME.reserve.full,
-        duration: next("reserve") - text.out - line.draw - at("reserve") - move,
+        duration: next("reserve") - text.out - at("reserve") - move,
         ease: "power1.inOut",
       },
       at("reserve") + move,

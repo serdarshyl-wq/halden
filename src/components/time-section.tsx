@@ -50,6 +50,9 @@ const STACK = {
 const FEATURE_GAP = "mt-14";
 const META =
   "font-mono text-[1.0625rem] font-[500] tracking-[0.2em] text-accent uppercase";
+// The dial's watch reaches into the column: from this meta item on, a line
+// of its own; below 1600px every item on its own line.
+const META_BREAK: Record<string, number> = { dial: 2 };
 
 const titleRows = content.title.split(/(?<=\.)\s+/);
 
@@ -66,27 +69,6 @@ const noSubscribe = () => () => {};
 const debugParam = () =>
   process.env.NODE_ENV === "development" &&
   new URLSearchParams(location.search).get("debug") === "time";
-
-function Callout({ name }: { name: string }) {
-  return (
-    <g
-      data-callout={name}
-      className="opacity-0 transition-opacity duration-150 data-shown:opacity-100"
-    >
-      <path
-        pathLength={1}
-        strokeDasharray="1 1"
-        strokeDashoffset={1}
-        className="fill-none stroke-accent"
-        strokeWidth={1}
-      />
-      <g>
-        <circle r={7} className="fill-none stroke-accent/40" strokeWidth={1} />
-        <circle r={2.5} className="fill-accent" />
-      </g>
-    </g>
-  );
-}
 
 export function TimeSection() {
   const section = useRef<HTMLElement>(null);
@@ -107,7 +89,7 @@ export function TimeSection() {
   const debugging = useSyncExternalStore(noSubscribe, debugParam, () => false);
 
   // Built once the roll is open and the scene's rig is ready; rebuilt on
-  // resize, since lines and callout origins follow the layout.
+  // resize, since the split lines follow the layout.
   useEffect(() => {
     if (!scene || !opened || !rig) return;
     let cleanup = () => {};
@@ -243,13 +225,13 @@ export function TimeSection() {
               <ul
                 data-meta-list
                 data-stack={scene ? undefined : ""}
-                className={`group ${FEATURE_GAP} flex whitespace-nowrap data-stack:flex-col data-stack:gap-2 ${META}`}
+                className={`group ${FEATURE_GAP} flex whitespace-nowrap data-stack:flex-col data-stack:gap-2 ${name in META_BREAK ? "flex-wrap gap-y-2 max-[100rem]:flex-col" : ""} ${META}`}
               >
-                {feature.meta.map((item) => (
+                {feature.meta.map((item, i) => (
                   <li
                     key={item}
                     data-meta
-                    className="not-first:before:mx-3 not-first:before:content-['·'] group-data-stack:before:hidden"
+                    className={`not-first:before:mx-3 not-first:before:content-['·'] group-data-stack:before:hidden ${name in META_BREAK ? "max-[100rem]:before:hidden" : ""} ${i === META_BREAK[name] ? "basis-full before:hidden max-[100rem]:basis-auto" : ""}`}
                   >
                     {item}
                   </li>
@@ -297,13 +279,6 @@ export function TimeSection() {
           </dl>
         </div>
 
-        {scene && (
-          <svg aria-hidden className="absolute inset-0 size-full">
-            <Callout name="hand" />
-            <Callout name="dial" />
-            <Callout name="reserve" />
-          </svg>
-        )}
         {debugging && (
           <p
             ref={debug}

@@ -34,9 +34,6 @@ export function watchPoint(
   return [radius * Math.sin(angle), top, -radius * Math.cos(angle)];
 }
 
-// The hand's tip, mm from its pivot (hand_main points to -z at 12).
-export const HAND_TIP = 14.8;
-
 export const TIME = {
   // Pinned scroll of the beats, in viewport heights.
   length: 10,
@@ -126,9 +123,6 @@ export const TIME = {
     lit: 0.6,
     meta: 0.02,
   },
-  // Callout lines draw over `draw` as the camera arrives, and retract just
-  // before the text leaves.
-  line: { draw: 0.03, elbow: 56, gap: 28, ease: "power2.inOut" },
   // Stats appear one after another, each counting up over `count`.
   stats: { at: 0.9, step: 0.015, count: 0.03 },
 } as const;
