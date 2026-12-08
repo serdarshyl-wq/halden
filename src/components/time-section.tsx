@@ -11,6 +11,7 @@ import { TIME } from "@/config/time";
 import content from "@/content/time.json";
 import { reached, useIntro } from "@/lib/intro-store";
 import { useSceneRig } from "@/lib/scene-rig";
+import { META } from "./meta";
 import { buildTime } from "./time-timeline";
 import stillFrame from "../../public/images/time_still.webp";
 
@@ -50,8 +51,6 @@ const STACK = {
 // Feature text in three voices, one step apart: the title, the line (lit
 // word by word as the beat plays), the meta.
 const FEATURE_GAP = "mt-14";
-const META =
-  "font-mono text-[1.0625rem] font-[500] tracking-[0.2em] text-accent-text uppercase";
 // The dial's watch reaches into the column: from this meta item on, a line
 // of its own; below 1600px every item on its own line.
 const META_BREAK: Record<string, number> = { dial: 2 };

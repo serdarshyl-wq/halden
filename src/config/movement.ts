@@ -47,8 +47,9 @@ export const MOVEMENT = {
   balanceFrom: 0.6,
 
   // The title beat rises in once the turn is done, its title split either
-  // side of the case, `gap` (a share of the width) from it.
-  title: { at: TURN + 0.1, gap: 0.03 },
+  // side of the case, `gap` (a share of the width) from it. The intro is
+  // fully lit by `lit`; its meta rises in then.
+  title: { at: TURN + 0.1, lit: TURN + 1, gap: 0.03 },
 } as const;
 
 export const MOVEMENT_TURN = 180 - TIME.turn;

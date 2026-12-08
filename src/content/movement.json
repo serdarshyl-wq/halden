@@ -1,7 +1,13 @@
 {
   "label": "02 — MOVEMENT",
   "title": "Wound by hand.",
-  "intro": "Turn it over. Behind the sapphire, calibre H-01 does one thing: it keeps a single hand moving for three days.",
+  "intro": [
+    "Behind the sapphire,",
+    "calibre H-01 keeps",
+    "a single hand moving",
+    "for three days."
+  ],
+  "introMeta": ["CALIBRE H-01", "HAND-WOUND", "72 H"],
   "features": [
     {
       "title": "THE BRIDGES",

@@ -12,36 +12,40 @@ import { TIME } from "@/config/time";
 import content from "@/content/movement.json";
 import { reached, useIntro } from "@/lib/intro-store";
 import { useSceneRig } from "@/lib/scene-rig";
+import { META } from "./meta";
 import { buildMovement } from "./movement-timeline";
 import stillFrame from "../../public/images/movement_still.webp";
 
-// The same three voices as Time's opening: label, title, intro. The title a
-// size down (--title, on the section): its lead has to fit left of the case.
+// Time's voices: the opening's label and title, a feature's line (lit word
+// by word as the scroll goes on) and meta for the intro. The title a size
+// down (--title, on the section): its lead has to fit left of the case.
 const LABEL =
   "font-mono text-[2.125rem] font-[600] tracking-[0.2em] text-accent-text uppercase";
 const TITLE =
   "text-(length:--title) leading-[0.88] font-[500] tracking-[-0.02em] uppercase";
-const BODY =
-  "font-secondary text-[1.0625rem] leading-[1.65] font-[400] text-fg-muted";
+const LINE =
+  "text-[clamp(2rem,2.3vw,3rem)] leading-[1.15] font-[350] tracking-[-0.01em] whitespace-nowrap";
 
 // In the pinned scene the title beat waits unseen in its place: the title
 // split either side of the case, level with it (set from its projection),
-// the intro under the title's last word. Without the scene (reduced motion,
+// the intro under the title's last word, up to the page's right margin. Without the scene (reduced motion,
 // no WebGL) the text stacks on a light page.
 const PLACE = {
   label: "absolute right-10 bottom-9 -mr-[0.2em]",
   title: "",
+  meta: "",
   lead: "absolute top-(--case-y) right-[calc(100%-var(--case-left))] -translate-y-1/2 whitespace-nowrap",
   last: "absolute top-(--case-y) left-(--case-right) -translate-y-1/2 whitespace-nowrap",
   intro:
-    "absolute top-[calc(var(--case-y)+var(--title)*0.44+2.5rem)] left-(--case-right) max-w-[32ch]",
+    "absolute top-[calc(var(--case-y)+var(--title)*0.44+2.5rem)] right-10 left-(--case-right)",
 };
 const STACK = {
   label: "mb-8 text-center",
   title: "text-center",
   lead: "",
   last: "",
-  intro: "mx-auto mt-10 max-w-[46ch] text-center",
+  intro: "mt-10 text-center",
+  meta: "items-center justify-center",
 };
 
 const split = content.title.lastIndexOf(" ");
@@ -141,9 +145,30 @@ export function MovementSection() {
               {last}
             </span>
           </h2>
-          <p data-lines className={`${BODY} ${place("intro")}`}>
-            {content.intro}
-          </p>
+          <div className={`@container ${place("intro")}`}>
+            <p data-lines data-words className={LINE}>
+              {content.intro.map((line) => (
+                <span key={line} className="block">
+                  {line}
+                </span>
+              ))}
+            </p>
+            {/* One line, items apart by a dot; stacked where the intro is
+              narrower than that line (27rem). */}
+            <ul
+              className={`mt-8 flex whitespace-nowrap @max-[27rem]:flex-col @max-[27rem]:gap-2 ${place("meta")} ${META}`}
+            >
+              {content.introMeta.map((item) => (
+                <li
+                  key={item}
+                  data-meta
+                  className="not-first:before:mx-3 not-first:before:content-['·'] @max-[27rem]:before:hidden"
+                >
+                  {item}
+                </li>
+              ))}
+            </ul>
+          </div>
         </div>
         {still && (
           <Image

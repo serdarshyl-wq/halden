@@ -82,17 +82,24 @@ export function buildMovement(rig: SceneRig, section: HTMLElement) {
     )
     .to(state, { shadow: 1, duration: third, ease: "sine.out" }, third * 2);
 
+  // Placed before the split: the title on the case.
+  draw();
+
   // The title beat: label, title and intro rise out of their masks in turn,
-  // as Time's opening does; the title's parts as one.
+  // as Time's opening does; the title's parts as one. The intro then lights
+  // word by word, as a feature's line, and its meta rises in.
   const splits = [...title.querySelectorAll("[data-lines]")].map((el) => {
     const parts = el.querySelectorAll("[data-part]");
     return SplitText.create(parts.length ? parts : el, {
-      type: "lines",
+      type: el.hasAttribute("data-words") ? "lines,words" : "lines",
       mask: "lines",
     });
   });
-  timeline.set(title, { opacity: 1 }, MOVEMENT.title.at);
+  const meta = title.querySelectorAll("[data-meta]");
+  const { at, lit } = MOVEMENT.title;
+  timeline.set(title, { opacity: 1 }, at);
   splits.forEach((split, i) => {
+    const rise = at + i * screens(text.step);
     timeline.fromTo(
       split.lines,
       { yPercent: 110 },
@@ -102,9 +109,32 @@ export function buildMovement(rig: SceneRig, section: HTMLElement) {
         stagger: screens(text.stagger),
         ease: text.ease,
       },
-      MOVEMENT.title.at + i * screens(text.step),
+      rise,
+    );
+    if (!split.words.length) return;
+    timeline.fromTo(
+      split.words,
+      { opacity: text.dim },
+      {
+        opacity: 1,
+        duration: (lit - rise) * 0.3,
+        stagger: { amount: (lit - rise) * 0.7 },
+      },
+      rise,
     );
   });
+  timeline.fromTo(
+    meta,
+    { opacity: 0, yPercent: 100 },
+    {
+      opacity: 1,
+      yPercent: 0,
+      duration: screens(text.meta),
+      stagger: screens(text.stagger),
+      ease: text.ease,
+    },
+    lit,
+  );
   timeline.set({}, {}, MOVEMENT.length);
 
   const trigger = ScrollTrigger.create({
@@ -114,13 +144,12 @@ export function buildMovement(rig: SceneRig, section: HTMLElement) {
     scrub: true,
     animation: timeline,
   });
-  draw();
 
   return () => {
     trigger.kill();
     timeline.kill();
     for (const split of splits) split.revert();
-    gsap.set([closing, stats], { clearProps: "transform,opacity" });
+    gsap.set([closing, stats, ...meta], { clearProps: "transform,opacity" });
     root.style.removeProperty("--theme");
   };
 }
