@@ -4,7 +4,7 @@ import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { type CSSProperties, useLayoutEffect, useRef } from "react";
 import { INTRO } from "@/config/intro";
-import { TIME } from "@/config/time";
+import { exitRange, TIME } from "@/config/time";
 import { getIntro, reached, useIntro } from "@/lib/intro-store";
 import bgBack from "../../public/images/halden_bg_back.webp";
 
@@ -120,7 +120,7 @@ export function HeroTitle() {
     };
   }, [open]);
 
-  // As the watch starts to rise the words clear its way, each out of its
+  // As the backdrop starts to darken the words leave, each out of its
   // window: "Time" up, "without" left, "the rush." right.
   const lifting = useIntro((s) => s.webgl && reached(s.stage, "opened"));
   useLayoutEffect(() => {
@@ -142,9 +142,7 @@ export function HeroTitle() {
       );
     }
     const trigger = ScrollTrigger.create({
-      trigger: "#time",
-      start: "top bottom",
-      end: `top ${100 - TIME.exit.title * 100}%`,
+      ...exitRange(TIME.exit.title),
       scrub: true,
       animation: leave,
     });

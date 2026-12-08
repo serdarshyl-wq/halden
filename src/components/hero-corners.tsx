@@ -4,7 +4,7 @@ import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { type CSSProperties, useLayoutEffect, useRef } from "react";
 import { INTRO } from "@/config/intro";
-import { TIME } from "@/config/time";
+import { exitRange, TIME } from "@/config/time";
 import { reached, useIntro } from "@/lib/intro-store";
 import bgBack from "../../public/images/halden_bg_back.webp";
 import { Button } from "./button";
@@ -23,7 +23,7 @@ const RESERVE =
   "pointer-events-auto absolute top-(--reserve-y) left-1/2 -translate-1/2 transition-[translate] duration-(--reserve-rise) ease-(--reserve-ease) motion-reduce:transition-none intro:translate-y-[calc(100svh-var(--reserve-y))]";
 
 // Once the roll is seated: the reserve button rises under it and the edition
-// line fades in at the bottom right. Both fade as the watch starts to rise,
+// line fades in at the bottom right. Both fade as the backdrop darkens,
 // and the button leaves the tab order.
 export function HeroCorners() {
   const corners = useRef<HTMLDivElement>(null);
@@ -37,9 +37,7 @@ export function HeroCorners() {
     const el = corners.current!;
     const fade = gsap.to(el, { opacity: 0, ease: "none", paused: true });
     const trigger = ScrollTrigger.create({
-      trigger: "#time",
-      start: "top bottom",
-      end: `top ${100 - TIME.exit.corners * 100}%`,
+      ...exitRange(TIME.exit.corners),
       scrub: true,
       animation: fade,
       onUpdate: ({ progress }) => {

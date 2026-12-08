@@ -33,7 +33,10 @@ const STYLE = {
     "calc(var(--sink) * var(--drop) * var(--frame-h) - var(--center) * (var(--frame-h) - 100svh) / 2)",
 } as CSSProperties;
 const PHOTO =
-  "absolute inset-x-0 top-0 h-(--photo-h) translate-y-(--shift) opacity-[calc(1-var(--fade))]";
+  "absolute inset-x-0 top-0 h-(--photo-h) translate-y-(--shift) group-data-clear:opacity-0";
+// The photos stay opaque and darken under their own veils: the fore strip is
+// an opaque copy of the back's foot, and fading both would show its edge.
+const VEIL = "absolute inset-0 bg-ink opacity-(--fade)";
 const ZOOM =
   "origin-(--zoom-origin) [transform:scale(var(--zoom-from))] motion-reduce:[transform:none]";
 
@@ -56,7 +59,10 @@ export function Hero() {
       style={STYLE}
       className={`relative h-svh ${pinned ? "motion-safe:sticky motion-safe:top-0" : ""}`}
     >
-      <div data-backdrop className={`absolute inset-0 overflow-hidden ${MASK}`}>
+      <div
+        data-backdrop
+        className={`group absolute inset-0 overflow-hidden ${MASK}`}
+      >
         <div data-hero-zoom className={`${PHOTO} ${ZOOM}`}>
           <Image
             src={bgBack}
@@ -66,17 +72,21 @@ export function Hero() {
             onLoad={() => imageLoaded(bgBack.src)}
             className="h-auto w-full"
           />
+          <div className={VEIL} />
         </div>
         {webgl && <HeroScene />}
         <div data-hero-zoom className={`${PHOTO} ${ZOOM}`}>
-          <Image
-            src={bgFore}
-            alt=""
-            loading="eager"
-            unoptimized
-            onLoad={() => imageLoaded(bgFore.src)}
-            className="absolute bottom-0 left-0 h-auto w-full"
-          />
+          <div className="absolute inset-x-0 bottom-0">
+            <Image
+              src={bgFore}
+              alt=""
+              loading="eager"
+              unoptimized
+              onLoad={() => imageLoaded(bgFore.src)}
+              className="block h-auto w-full"
+            />
+            <div className={VEIL} />
+          </div>
         </div>
       </div>
 

@@ -47,10 +47,11 @@ export const TIME = {
   // Hours the hand moves forward over the whole section.
   advance: 2,
 
-  // Leaving the hero, over shares of the lift's screen of scroll: the title
-  // parts and leaves (its words slide out of their windows), the reserve
-  // button and edition line fade.
-  exit: { title: 0.35, corners: 0.25, ease: "power2.in" },
+  // Leaving the hero, gone as the backdrop starts to darken: over these
+  // screens of scroll the title parts (its words slide out of their windows,
+  // "without" ahead of the bracelet's swing), the reserve button and edition
+  // line fade.
+  exit: { title: 0.5, corners: 0.3, ease: "power2.in" },
 
   // The hero's backdrop (photos, roll, shadow) sinks by `drop` of the camera
   // frame's height and fades to the page colour; the canvas centres on the
@@ -114,3 +115,11 @@ export const TIME = {
   // Stats appear one after another, each counting up over `count`.
   stats: { at: 0.9, step: 0.015, count: 0.03 },
 } as const;
+
+// A hero exit's scroll range: `screens` long, ending where the backdrop
+// starts to darken (screens past the lift's start).
+export function exitRange(screens: number) {
+  const darkens = 1 + TIME.length * (TIME.backdrop.end - TIME.backdrop.fade);
+  const at = (s: number) => () => `top+=${innerHeight * s} bottom`;
+  return { trigger: "#time", start: at(darkens - screens), end: at(darkens) };
+}
