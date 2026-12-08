@@ -3,7 +3,7 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { SplitText } from "gsap/SplitText";
 import { type Shot, TIME, watchPoint } from "@/config/time";
 import content from "@/content/time.json";
-import type { TimeRig, TimeState } from "@/lib/time-rig";
+import type { CaseBox, TimeRig, TimeState } from "@/lib/time-rig";
 
 gsap.registerPlugin(SplitText);
 
@@ -94,13 +94,14 @@ export function buildTime(
     return done;
   };
 
+  let caseBox: CaseBox = [0, 0, 0, 0];
   const draw = () => {
     hero.style.setProperty("--sink", String(state.sink));
     hero.style.setProperty("--fade", String(state.fade));
     hero.style.setProperty("--center", String(state.center));
     backdrop.toggleAttribute("data-clear", state.fade >= 1);
 
-    rig.update(state);
+    caseBox = rig.update(state);
 
     for (const stat of stats) {
       const value = String(Math.round(stat.count.value));
@@ -157,34 +158,49 @@ export function buildTime(
     );
   }
 
-  // Text: each beat's lines rise in once its camera has nearly arrived and
-  // leave upwards just before the next beat moves.
+  // Closing: the turn starts as the camera settles (power1.in); the second
+  // line of its sentence comes in as the turn passes `closing.second`.
+  const turnAt = at("close") + move * 0.8;
+  const second =
+    turnAt + (1 - turnAt) * Math.sqrt(TIME.closing.second / TIME.turn);
+
+  // Text: each beat's lines rise in once its camera has nearly arrived (the
+  // closing's once it has) and leave upwards just before the next beat moves.
   for (const { name } of beats) {
     const el = block(name);
-    const start = name === "settle" ? away.end : at(name) + move * 0.6;
+    const start =
+      name === "settle"
+        ? away.end
+        : at(name) + (name === "close" ? move : move * 0.6);
     const end = next(name) - text.out;
     const parts = queryAll(el, "[data-lines]").map(split);
     const groups = parts.map((part) => part.lines);
+    const rise = (i: number) =>
+      name === "close" ? [start, second][i] : start + i * text.step;
     timeline.set(el, { opacity: 1 }, start);
 
-    // A feature's line lights word by word through the first part of the
-    // beat; then its meta rises in, item by item, and leaves with the text.
-    const words = parts.flatMap((part) => part.words);
+    // A line with words lights word by word: a feature's through the first
+    // part of its beat, the closing's each from its rise to the next or the
+    // end. Then a feature's meta rises in, item by item, and leaves with the
+    // text.
     const meta = queryAll(el, "[data-meta]");
     const lit = at(name) + (next(name) - at(name)) * text.lit;
-    if (words.length) {
-      const from = start + text.step;
-      timeline.fromTo(
-        words,
-        { opacity: text.dim },
-        {
-          opacity: 1,
-          duration: (lit - from) * 0.3,
-          stagger: { amount: (lit - from) * 0.7 },
-        },
-        from,
-      );
-    }
+    parts
+      .filter((part) => part.words.length)
+      .forEach((part, i) => {
+        const from = name === "close" ? rise(i) : start + text.step;
+        const to = name === "close" ? (rise(i + 1) ?? 1) : lit;
+        timeline.fromTo(
+          part.words,
+          { opacity: text.dim },
+          {
+            opacity: 1,
+            duration: (to - from) * 0.3,
+            stagger: { amount: (to - from) * 0.7 },
+          },
+          from,
+        );
+      });
     if (meta.length) {
       timeline
         .fromTo(
@@ -216,11 +232,11 @@ export function buildTime(
         { yPercent: 110 },
         {
           yPercent: 0,
-          duration: text.in,
+          duration: Math.min(text.in, 1 - rise(i)),
           stagger: text.stagger,
           ease: text.ease,
         },
-        start + i * text.step,
+        rise(i),
       );
       if (name !== "close") {
         timeline.to(
@@ -257,7 +273,6 @@ export function buildTime(
     );
 
   // Closing: the watch starts to turn towards its back; the stats count up.
-  const turnAt = at("close") + move * 0.8;
   timeline.to(
     state,
     { turn: TIME.turn, duration: 1 - turnAt, ease: "power1.in" },
@@ -285,6 +300,24 @@ export function buildTime(
   });
   timeline.set({}, {}, 1);
 
+  // The closing sentence starts clear of the case's right edge over the whole
+  // turn, level with its centre at the end.
+  let right = 0;
+  for (let i = 0; i <= 24; i++) {
+    timeline.progress(gsap.utils.interpolate(at("close") + move, 1, i / 24));
+    draw();
+    right = Math.max(right, caseBox[2]);
+  }
+  const closing = query<HTMLElement>(stage, "[data-closing]");
+  closing.style.setProperty(
+    "--closing-x",
+    `${right + TIME.closing.gap * stage.clientWidth}px`,
+  );
+  closing.style.setProperty(
+    "--closing-y",
+    `${(caseBox[1] + caseBox[3]) / 2}px`,
+  );
+
   const trigger = ScrollTrigger.create({
     trigger: section,
     start: "top top",
@@ -299,6 +332,7 @@ export function buildTime(
       if (clock) clock.textContent = now.label;
     },
   });
+  timeline.progress(trigger.progress);
   draw();
 
   return () => {

@@ -28,10 +28,13 @@ export type TimeState = {
   y: number;
 };
 
+// The case on screen (canvas px): left, top, right, bottom.
+export type CaseBox = [number, number, number, number];
+
 export type TimeRig = {
   // Power reserve as exported (hours), shown until the section moves it.
   reserve: number;
-  update(state: TimeState): void;
+  update(state: TimeState): CaseBox;
 };
 
 let rig: TimeRig | null = null;

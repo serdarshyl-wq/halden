@@ -1,6 +1,7 @@
 import { useThree } from "@react-three/fiber";
 import { useLayoutEffect, useRef } from "react";
 import {
+  Box3,
   MathUtils,
   Matrix4,
   type Mesh,
@@ -13,7 +14,7 @@ import {
 import { LIFT } from "@/config/hero";
 import { TIME, watchPoint } from "@/config/time";
 import { reached, useIntro } from "@/lib/intro-store";
-import { setTimeRig, type TimeState } from "@/lib/time-rig";
+import { type CaseBox, setTimeRig, type TimeState } from "@/lib/time-rig";
 import { CAMERA, frame, framing } from "./frame";
 import { rollFade } from "./roll";
 import { ENV_INTENSITY } from "./watch";
@@ -27,6 +28,9 @@ const reserveAngle = (hours: number) =>
 const reserveHours = (angle: number) =>
   ((225 - MathUtils.radToDeg(angle)) * 72) / 270;
 
+// Points per rim of the case.
+const RIM = 32;
+
 function find(root: Object3D, name: string) {
   const object = root.getObjectByName(name);
   if (!object) throw new Error(`Missing ${name}`);
@@ -34,7 +38,7 @@ function find(root: Object3D, name: string) {
 }
 
 // Builds what the Time section's timeline drives: backdrop, watch pose,
-// hands, camera.
+// hands, camera; update() returns the case's box on screen.
 function createRig(
   scene: Object3D,
   camera: PerspectiveCamera,
@@ -87,6 +91,7 @@ function createRig(
     scale: new Vector3(),
   };
   lifted
+    .clone()
     .invert()
     .multiply(settled)
     .decompose(to.position, to.quaternion, to.scale);
@@ -119,11 +124,53 @@ function createRig(
   const aim = new Vector3();
   const dir = new Vector3();
   const offset = new Vector3();
+  const point = new Vector3();
+  const toScreen = new Matrix4();
   let turn = NaN;
+
+  // The case in the watch frame (mm, y along the dial's normal): a cylinder
+  // from bezel to back, and the crown's box.
+  watch.updateWorldMatrix(true, true);
+  const toWatch = watch.matrixWorld.clone().invert();
+  const bounds = (name: string) => {
+    const box = new Box3();
+    find(watch, name).traverse((object) => {
+      const mesh = object as Mesh;
+      if (!mesh.isMesh) return;
+      mesh.geometry.computeBoundingBox();
+      box.union(
+        mesh.geometry
+          .boundingBox!.clone()
+          .applyMatrix4(toWatch.clone().multiply(mesh.matrixWorld)),
+      );
+    });
+    return box;
+  };
+  const body = bounds("bezel")
+    .union(bounds("case_middle"))
+    .union(bounds("case_back"));
+  const radius = Math.max(body.max.x, -body.min.x, body.max.z, -body.min.z);
+  const crown = bounds("crown");
+  const shape = [
+    ...[body.min.y, body.max.y].flatMap((y) =>
+      Array.from({ length: RIM }, (_, i) => {
+        const a = (i / RIM) * Math.PI * 2;
+        return new Vector3(radius * Math.sin(a), y, radius * Math.cos(a));
+      }),
+    ),
+    ...[0, 1, 2, 3, 4, 5, 6, 7].map(
+      (i) =>
+        new Vector3(
+          i & 1 ? crown.max.x : crown.min.x,
+          i & 2 ? crown.max.y : crown.min.y,
+          i & 4 ? crown.max.z : crown.min.z,
+        ),
+    ),
+  ];
 
   return {
     reserve: reserveHours(reserveHand.userData.angle_in_file_rad),
-    update(s: TimeState) {
+    update(s: TimeState): CaseBox {
       roll.position.y = shadow.position.y = -s.sink * drop;
       roll.visible = shadow.visible = s.fade < 1;
       rollFade.value = 1 - s.fade;
@@ -175,6 +222,26 @@ function createRig(
 
       settle.updateWorldMatrix(true, true);
       invalidate();
+
+      // The case as the section sees it, lifted out of the box: the hero's
+      // own scroll may not have lifted it yet.
+      toScreen
+        .copy(lift.matrixWorld)
+        .invert()
+        .premultiply(lifted)
+        .multiply(watch.matrixWorld);
+      const { width, height } = size.current;
+      const box: CaseBox = [Infinity, Infinity, -Infinity, -Infinity];
+      for (const local of shape) {
+        point.copy(local).applyMatrix4(toScreen).project(camera);
+        const x = ((point.x + 1) / 2) * width;
+        const y = ((1 - point.y) / 2) * height;
+        box[0] = Math.min(box[0], x);
+        box[1] = Math.min(box[1], y);
+        box[2] = Math.max(box[2], x);
+        box[3] = Math.max(box[3], y);
+      }
+      return box;
     },
   };
 }

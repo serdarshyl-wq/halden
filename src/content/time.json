@@ -19,7 +19,7 @@
       "meta": ["72 H", "HAND-WOUND", "GAUGE AT SIX"]
     }
   ],
-  "closing": "What moves it is on the other side.",
+  "closing": ["What moves it is", "on the other side."],
   "stats": [
     {
       "value": 1,

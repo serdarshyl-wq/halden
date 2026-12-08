@@ -106,8 +106,11 @@ export const TIME = {
   // Power reserve, hours left: from `from` to full over the reserve beat.
   reserve: { from: 10, full: 72 },
 
-  // Closing: the watch turns on its vertical axis towards its back.
+  // Closing: the watch turns on its vertical axis towards its back. Its
+  // sentence starts right of the case, `gap` of the page width clear of it;
+  // the second line comes in as the turn passes `second` degrees.
   turn: 90,
+  closing: { gap: 0.04, second: 70 },
 
   // Text: lines rise into place over `in`, each group `step` after the last,
   // and leave upwards over `out`. The settle beat's rise once the backdrop

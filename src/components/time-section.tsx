@@ -32,7 +32,8 @@ const PLACE = {
   feature:
     "absolute inset-y-0 left-[8vw] flex w-[min(40rem,38vw)] flex-col justify-center",
   featureTitle: "absolute top-[15svh]",
-  closing: "absolute inset-x-0 top-[14svh] text-center",
+  // Right of the case, level with it: set from its projection.
+  closing: "absolute top-(--closing-y) left-(--closing-x) -translate-y-1/2",
   stats: "absolute inset-x-0 bottom-[8svh] flex justify-center gap-[6vw]",
 };
 const STACK = {
@@ -248,10 +249,14 @@ export function TimeSection() {
 
         <div data-beat="close" className={hidden}>
           <p
-            data-lines
-            className={`text-[clamp(1.75rem,2.6vw,2.75rem)] leading-[1.1] font-[400] tracking-[-0.01em] ${place("closing")}`}
+            data-closing
+            className={`text-[clamp(2.5rem,3.6vw,4.5rem)] leading-[1.1] font-[300] tracking-[-0.015em] whitespace-nowrap ${place("closing")}`}
           >
-            {content.closing}
+            {content.closing.map((line) => (
+              <span key={line} data-lines data-words className="block">
+                {line}
+              </span>
+            ))}
           </p>
           <dl className={place("stats")}>
             {content.stats.map((stat) => (
