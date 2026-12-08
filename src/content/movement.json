@@ -1,13 +1,14 @@
 {
   "label": "02 — MOVEMENT",
   "title": "Wound by hand.",
-  "intro": [
-    "Behind the sapphire,",
-    "calibre H-01 keeps",
-    "a single hand moving",
-    "for three days."
-  ],
-  "introMeta": ["CALIBRE H-01", "HAND-WOUND", "72 H"],
+  "intro": {
+    "left": ["Behind the sapphire,", "calibre H-01"],
+    "right": ["keeps a single hand", "moving for three days."]
+  },
+  "introMeta": {
+    "left": ["CALIBRE H-01", "40 PARTS"],
+    "right": ["HAND-WOUND", "72 H"]
+  },
   "features": [
     {
       "title": "THE BRIDGES",

@@ -3,6 +3,7 @@
 import Image from "next/image";
 import {
   type CSSProperties,
+  Fragment,
   useEffect,
   useRef,
   useSyncExternalStore,
@@ -27,30 +28,36 @@ const LINE =
   "text-[clamp(2rem,2.3vw,3rem)] leading-[1.15] font-[350] tracking-[-0.01em] whitespace-nowrap";
 
 // In the pinned scene the title beat waits unseen in its place: the title
-// split either side of the case, level with it (set from its projection),
-// the intro under the title's last word, up to the page's right margin. Without the scene (reduced motion,
-// no WebGL) the text stacks on a light page.
+// split either side of the case, level with it (set from its projection).
+// Without the scene (reduced motion, no WebGL) the text stacks on a light
+// page.
 const PLACE = {
   label: "absolute right-10 bottom-9 -mr-[0.2em]",
   title: "",
-  meta: "",
   lead: "absolute top-(--case-y) right-[calc(100%-var(--case-left))] -translate-y-1/2 whitespace-nowrap",
   last: "absolute top-(--case-y) left-(--case-right) -translate-y-1/2 whitespace-nowrap",
-  intro:
-    "absolute top-[calc(var(--case-y)+var(--title)*0.44+2.5rem)] right-10 left-(--case-right)",
 };
 const STACK = {
   label: "mb-8 text-center",
   title: "text-center",
   lead: "",
   last: "",
-  intro: "mt-10 text-center",
-  meta: "items-center justify-center",
 };
+
+// In the scene the intro is drawn in halves, each under a word of the title
+// from its left edge (the lead's width is measured), both from one top.
+const HALF = {
+  left: "left-[calc(var(--case-left)-var(--lead-width))]",
+  right: "left-(--case-right)",
+};
+const HALF_TOP = "absolute top-[calc(var(--case-y)+var(--title)*0.44+2.5rem)]";
+const DOT = "not-first:before:mx-3 not-first:before:content-['·']";
 
 const split = content.title.lastIndexOf(" ");
 const lead = content.title.slice(0, split);
 const last = content.title.slice(split + 1);
+const intro = [...content.intro.left, ...content.intro.right];
+const introMeta = [...content.introMeta.left, ...content.introMeta.right];
 
 const SECTION_STYLE = {
   "--movement-length": MOVEMENT.length,
@@ -63,6 +70,16 @@ const onMotionChange = (change: () => void) => {
   query.addEventListener("change", change);
   return () => query.removeEventListener("change", change);
 };
+
+// Set lines, a space apart in the text.
+function Lines({ lines }: { lines: string[] }) {
+  return lines.map((line, i) => (
+    <Fragment key={line}>
+      {i > 0 && " "}
+      <span className="block">{line}</span>
+    </Fragment>
+  ));
+}
 
 export function MovementSection() {
   const section = useRef<HTMLElement>(null);
@@ -145,30 +162,41 @@ export function MovementSection() {
               {last}
             </span>
           </h2>
-          <div className={`@container ${place("intro")}`}>
-            <p data-lines data-words className={LINE}>
-              {content.intro.map((line) => (
-                <span key={line} className="block">
-                  {line}
-                </span>
+          {/* The intro as one sentence; in the scene read only, its halves
+            drawn either side of the case. */}
+          <p className={scene ? "sr-only" : `${LINE} mt-10 text-center`}>
+            <Lines lines={intro} />
+          </p>
+          <ul
+            className={scene ? "sr-only" : `mt-8 flex justify-center ${META}`}
+          >
+            {introMeta.map((item) => (
+              <li key={item} className={DOT}>
+                {item}
+              </li>
+            ))}
+          </ul>
+          {scene && (
+            <div data-lines data-words aria-hidden>
+              {(["left", "right"] as const).map((half) => (
+                <div key={half} className={`${HALF_TOP} ${HALF[half]}`}>
+                  <p data-part className={LINE}>
+                    <Lines lines={content.intro[half]} />
+                  </p>
+                  <ul
+                    data-meta
+                    className={`mt-8 flex whitespace-nowrap ${META}`}
+                  >
+                    {content.introMeta[half].map((item) => (
+                      <li key={item} className={DOT}>
+                        {item}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
               ))}
-            </p>
-            {/* One line, items apart by a dot; stacked where the intro is
-              narrower than that line (27rem). */}
-            <ul
-              className={`mt-8 flex whitespace-nowrap @max-[27rem]:flex-col @max-[27rem]:gap-2 ${place("meta")} ${META}`}
-            >
-              {content.introMeta.map((item) => (
-                <li
-                  key={item}
-                  data-meta
-                  className="not-first:before:mx-3 not-first:before:content-['·'] @max-[27rem]:before:hidden"
-                >
-                  {item}
-                </li>
-              ))}
-            </ul>
-          </div>
+            </div>
+          )}
         </div>
         {still && (
           <Image

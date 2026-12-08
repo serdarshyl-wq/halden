@@ -82,12 +82,16 @@ export function buildMovement(rig: SceneRig, section: HTMLElement) {
     )
     .to(state, { shadow: 1, duration: third, ease: "sine.out" }, third * 2);
 
-  // Placed before the split: the title on the case.
+  // Placed before the split: the title on the case, the intro's left half
+  // under the lead from its left edge.
   draw();
+  const leadPart = title.querySelector<HTMLElement>("h2 [data-part]")!;
+  title.style.setProperty("--lead-width", `${leadPart.offsetWidth}px`);
 
   // The title beat: label, title and intro rise out of their masks in turn,
   // as Time's opening does; the title's parts as one. The intro then lights
-  // word by word, as a feature's line, and its meta rises in.
+  // word by word, as a feature's line, left half then right, and both
+  // metas rise in together.
   const splits = [...title.querySelectorAll("[data-lines]")].map((el) => {
     const parts = el.querySelectorAll("[data-part]");
     return SplitText.create(parts.length ? parts : el, {
@@ -130,7 +134,6 @@ export function buildMovement(rig: SceneRig, section: HTMLElement) {
       opacity: 1,
       yPercent: 0,
       duration: screens(text.meta),
-      stagger: screens(text.stagger),
       ease: text.ease,
     },
     lit,
