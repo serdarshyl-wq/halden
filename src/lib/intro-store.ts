@@ -118,11 +118,7 @@ async function download(asset: Asset, signal: AbortSignal) {
 
 // Downloads the scene files and waits for the page images. Errors and a
 // download that stops sending bytes for stallTimeout seconds end in "error".
-export function preload(
-  files: Asset[],
-  images: Asset[],
-  stallTimeout: number,
-) {
+export function preload(files: Asset[], images: Asset[], stallTimeout: number) {
   const controller = new AbortController();
   expected = [...files, ...images].reduce((sum, a) => sum + a.bytes, 0);
   for (const file of files) received.set(file.url, 0);

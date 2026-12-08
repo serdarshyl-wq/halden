@@ -5,7 +5,7 @@
   "features": [
     {
       "title": "THE HAND",
-      "body": "A single lacquered hand, counterweighted and tapered to a point. It moves too slowly to watch and never stops."
+      "body": "A single blued-steel hand, counterweighted and tapered to a point. It moves too slowly to watch and never stops."
     },
     {
       "title": "THE DIAL",
@@ -16,5 +16,11 @@
       "body": "A small gauge at six o'clock shows what is left of seventy-two hours. Wind it by hand, and it tells you when to do it again."
     }
   ],
-  "closing": "What moves it is on the other side."
+  "closing": "What moves it is on the other side.",
+  "stats": [
+    { "value": 1, "unit": "", "label": "hand" },
+    { "value": 12, "unit": "H", "label": "per revolution" },
+    { "value": 5, "unit": "MIN", "label": "smallest division" },
+    { "value": 72, "unit": "H", "label": "power reserve" }
+  ]
 }

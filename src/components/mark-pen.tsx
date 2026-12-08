@@ -13,5 +13,7 @@ export function MarkPen({ className }: { className: string }) {
     startPen(canvas.current!, outline.getTotalLength());
   }, []);
 
-  return <canvas ref={canvas} data-mark-pen aria-hidden className={className} />;
+  return (
+    <canvas ref={canvas} data-mark-pen aria-hidden className={className} />
+  );
 }

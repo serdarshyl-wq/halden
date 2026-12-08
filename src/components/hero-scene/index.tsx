@@ -13,7 +13,7 @@ import {
 import {
   CustomToneMapping,
   DefaultLoadingManager,
-  PerspectiveCamera,
+  type PerspectiveCamera,
 } from "three";
 import {
   advanceStage,
@@ -21,47 +21,23 @@ import {
   setIntro,
   useIntro,
 } from "@/lib/intro-store";
+import { createCamera, frame } from "./frame";
 import { Roll, Shadow } from "./roll";
+import { TimeRig } from "./time-rig";
 import { Watch } from "./watch";
 
 // three's loaders read the bytes the intro already downloaded.
 DefaultLoadingManager.setURLModifier(resolveAsset);
 
-// Values from web/dist/hero_camera.json. The camera frame is 2576 × 1798; the
-// background photo is its top part at the same width, so fit by width, top-aligned.
-const IMAGE = { width: 2576, height: 1798 };
-const CAMERA = {
-  fov: 15.99303,
-  near: 0.05,
-  far: 100,
-  position: [0.000231, 0.139954, 2.068042] as const,
-  quaternion: [-0.0282655, 8.26e-5, -0.0029195, 0.9995962] as const,
-};
 // Enlarges roll and watch about the pedestal centre, so they stay seated and
 // the watch keeps its fit on the pillow.
 const SCALE = 1.25;
-
-function createCamera() {
-  const camera = new PerspectiveCamera(
-    CAMERA.fov,
-    IMAGE.width / IMAGE.height,
-    CAMERA.near,
-    CAMERA.far,
-  );
-  camera.position.fromArray(CAMERA.position);
-  camera.quaternion.fromArray(CAMERA.quaternion);
-  // Keeps R3F from resetting the aspect; FrameFit owns the projection.
-  return Object.assign(camera, { manual: true });
-}
 
 function FrameFit() {
   const camera = useThree((s) => s.camera as PerspectiveCamera);
   const { width, height } = useThree((s) => s.size);
 
-  useLayoutEffect(() => {
-    const fullHeight = (IMAGE.height * width) / IMAGE.width;
-    camera.setViewOffset(width, fullHeight, 0, 0, width, height);
-  }, [camera, width, height]);
+  useLayoutEffect(() => frame(camera, width, height), [camera, width, height]);
 
   return null;
 }
@@ -128,6 +104,7 @@ export default function HeroScene() {
                 <Watch />
               </Roll>
             </group>
+            <TimeRig />
             <Ready />
           </Suspense>
         )}

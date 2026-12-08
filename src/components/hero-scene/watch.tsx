@@ -35,7 +35,10 @@ const STUDIO = Object.keys(HERO_ASSETS.envStudio) as Array<
 >;
 const STUDIO_WEIGHT = 0.12;
 const DAWN_WEIGHT = 1;
-const ENV_INTENSITY = 0.78;
+// envIntensity per view (site_settings.json, desktop): front 3/4 and back.
+export const ENV_INTENSITY = { front: 0.78, back: 0.76 };
+// The case's centre sits this far (m) in front of the group origin.
+const CASE_Z = 0.0049;
 const HDR_URLS = [
   HERO_ASSETS.envDawn,
   ...STUDIO.map((name) => HERO_ASSETS.envStudio[name]),
@@ -172,6 +175,7 @@ export function Watch() {
   const { scene } = useGltf(HERO_ASSETS.watch);
   const maps = useLoader(HDRLoader, HDR_URLS);
   const envs = use(loadEnvs(gl, maps));
+  const anisotropy = gl.capabilities.getMaxAnisotropy();
 
   useLayoutEffect(() => {
     scene.traverse((object) => {
@@ -182,7 +186,13 @@ export function Watch() {
 
       material.envMap = envs[glass ? "glass" : (extras.env ?? "env_main")];
       material.envMapRotation.set(Math.PI / 2, 0, 0);
-      material.envMapIntensity = ENV_INTENSITY * (extras.env_gain ?? 1);
+      material.envMapIntensity = ENV_INTENSITY.front * (extras.env_gain ?? 1);
+      // Close-ups look at the dial at grazing angles.
+      for (const value of Object.values(material)) {
+        if ((value as Texture | null)?.isTexture) {
+          (value as Texture).anisotropy = anisotropy;
+        }
+      }
       // Reflection-only crystal: keeps the dial sharp (hero decision, §16.6).
       if (glass) {
         material.transmission = 0;
@@ -193,7 +203,7 @@ export function Watch() {
       }
       material.needsUpdate = true;
     });
-  }, [scene, envs]);
+  }, [scene, envs, anisotropy]);
 
   // Once the roll is open, scrolling through the pinned hero lifts the watch.
   const opened = useIntro((s) => reached(s.stage, "opened"));
@@ -221,14 +231,13 @@ export function Watch() {
         { value: 1, ease: LIFT.ease, onUpdate: () => bendTo(bend.value) },
         0,
       );
-    const spacer = document.querySelector<HTMLElement>("[data-hero-lift]")!;
     const trigger = ScrollTrigger.create({
-      trigger: "[data-hero]",
-      start: "top top",
-      end: () => `+=${spacer.offsetHeight}`,
+      // Over the screen of scroll before the Time section reaches the top.
+      trigger: "#time",
+      start: "top bottom",
+      end: "top top",
       scrub: true,
       animation: motion,
-      invalidateOnRefresh: true,
     });
     return () => {
       trigger.kill();
@@ -238,9 +247,15 @@ export function Watch() {
 
   return (
     <group position={POSITION}>
-      <group ref={lift}>
-        <group quaternion={QUATERNION}>
-          <primitive object={scene} />
+      <group ref={lift} name="watch_lift">
+        {/* The Time section takes the watch from here: settle moves it to
+          face the camera, spin turns it about the case's vertical axis. */}
+        <group name="time_settle">
+          <group name="time_spin" position-z={CASE_Z}>
+            <group position-z={-CASE_Z} quaternion={QUATERNION}>
+              <primitive object={scene} />
+            </group>
+          </group>
         </group>
       </group>
     </group>

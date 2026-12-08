@@ -1,8 +1,10 @@
 "use client";
 
 import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { type CSSProperties, useLayoutEffect, useRef } from "react";
 import { INTRO } from "@/config/intro";
+import { TIME } from "@/config/time";
 import { getIntro, reached, useIntro } from "@/lib/intro-store";
 import bgBack from "../../public/images/halden_bg_back.webp";
 
@@ -36,23 +38,32 @@ const REST =
 
 // A clipping window each word slides into from the left. Padding keeps the
 // cap tops inside the clip; the negative margin keeps the line box.
-const WINDOW = "inline-block overflow-hidden py-[0.2em] -my-[0.2em] align-bottom";
+const WINDOW =
+  "inline-block overflow-hidden py-[0.2em] -my-[0.2em] align-bottom";
 
-function Word({ children }: { children: string }) {
+// Leaving the hero each word slides out of its window again, the way
+// points.
+type Exit = "up" | "left" | "right";
+const Out = ({ to, children }: { to: Exit; children: string }) => (
+  <span data-title-exit={to} className="inline-block">
+    {children}
+  </span>
+);
+
+function Word({ exit, children }: { exit: Exit; children: string }) {
   return (
     <span className={WINDOW}>
       <span
         data-title-word
         className="inline-block [transform:translateX(-105%)] motion-reduce:[transform:none]"
       >
-        {children}
+        <Out to={exit}>{children}</Out>
       </span>
     </span>
   );
 }
 
-const reduced = () =>
-  matchMedia("(prefers-reduced-motion: reduce)").matches;
+const reduced = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 // One line through the intro; on the fast open the second line parts around
 // the roll's place and "Time" takes the sky.
@@ -109,6 +120,40 @@ export function HeroTitle() {
     };
   }, [open]);
 
+  // As the watch starts to rise the words clear its way, each out of its
+  // window: "Time" up, "without" left, "the rush." right.
+  const lifting = useIntro((s) => s.webgl && reached(s.stage, "opened"));
+  useLayoutEffect(() => {
+    if (!lifting || reduced()) return;
+    const leave = gsap.timeline({ paused: true });
+    for (const word of h1.current!.querySelectorAll<HTMLElement>(
+      "[data-title-exit]",
+    )) {
+      const to = word.dataset.titleExit as Exit;
+      leave.to(
+        word,
+        {
+          xPercent: { left: -110, right: 110, up: 0 }[to],
+          yPercent: to === "up" ? -110 : 0,
+          opacity: 0,
+          ease: TIME.exit.ease,
+        },
+        0,
+      );
+    }
+    const trigger = ScrollTrigger.create({
+      trigger: "#time",
+      start: "top bottom",
+      end: `top ${100 - TIME.exit.title * 100}%`,
+      scrub: true,
+      animation: leave,
+    });
+    return () => {
+      trigger.kill();
+      leave.kill();
+    };
+  }, [lifting]);
+
   return (
     <h1
       ref={h1}
@@ -124,7 +169,7 @@ export function HeroTitle() {
       >
         <span className={WINDOW}>
           <span className="inline-block animate-slide-in motion-reduce:animate-none">
-            {title.lead}
+            <Out to="up">{title.lead}</Out>
           </span>
         </span>
       </span>{" "}
@@ -133,14 +178,15 @@ export function HeroTitle() {
         aria-hidden
         className={`${PART} ${REST} right-[calc(100%-var(--title-margin)-var(--rest-width))]`}
       >
-        <Word>{title.rest[0]}</Word>
+        <Word exit="left">{title.rest[0]}</Word>
       </span>{" "}
       <span
         data-title-part
         aria-hidden
         className={`${PART} ${REST} right-(--title-margin)`}
       >
-        <Word>{title.rest[1]}</Word> <Word>{title.rest[2]}</Word>
+        <Word exit="right">{title.rest[1]}</Word>{" "}
+        <Word exit="right">{title.rest[2]}</Word>
       </span>
     </h1>
   );

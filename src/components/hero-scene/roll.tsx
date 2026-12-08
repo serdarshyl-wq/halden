@@ -4,6 +4,7 @@ import { type ReactNode, use, useLayoutEffect, useMemo, useRef } from "react";
 import {
   AnimationClip,
   AnimationMixer,
+  Color,
   type Group,
   LoopOnce,
   type Matrix4,
@@ -12,6 +13,7 @@ import {
   ShaderMaterial,
   type Texture,
   TextureLoader,
+  type WebGLProgramParametersWithUniforms,
 } from "three";
 import type { GLTF } from "three/addons/loaders/GLTFLoader.js";
 import { ENTRANCE, HERO_ASSETS } from "@/config/hero";
@@ -26,6 +28,9 @@ const K_MID = 0.72479;
 const blend = { value: 0 };
 // The shadow grows in as the roll settles onto the pedestal.
 const shadowOpacity = { value: 0 };
+// Leaving the hero, roll and shadow fade into the page colour (1 → 0).
+export const rollFade = { value: 1 };
+const INK = new Color("#0e0c0a");
 
 type VariantMaps = Map<Mesh, { mid: Texture; open: Texture }>;
 
@@ -92,6 +97,47 @@ const suedeSide = (sign: 1 | -1) =>
   return sum / total;
 }`;
 
+// Puts suede in place of the watch's shadow on the pillow (IMPRINT).
+function takeOutImprint(
+  shader: WebGLProgramParametersWithUniforms,
+  toRoll: Matrix4,
+) {
+  shader.uniforms.toRoll = { value: toRoll };
+  shader.vertexShader =
+    "uniform mat4 toRoll;\nvarying vec3 vRoll;\n" +
+    shader.vertexShader.replace(
+      "#include <begin_vertex>",
+      "#include <begin_vertex>\nvRoll = ( toRoll * vec4( transformed, 1.0 ) ).xyz;",
+    );
+  shader.fragmentShader =
+    "varying vec3 vRoll;\n" +
+    shader.fragmentShader
+      .replace(
+        "void main() {",
+        `vec3 lightmap( vec2 uv, float wc, float wo ) {
+  return wc * textureLod( map, uv, 0.0 ).rgb + ( 1.0 - wc - wo ) * textureLod( mapMid, uv, 0.0 ).rgb + wo * textureLod( mapOpen, uv, 0.0 ).rgb;
+}
+const vec2 PATCH[ ${PATCH.length} ] = vec2[]( ${PATCH.map(([u, v]) => `vec2( ${glsl(u)}, ${glsl(v)} )`).join(", ")} );
+${suedeSide(-1)}
+${suedeSide(1)}
+void main() {`,
+      )
+      .replace(
+        "#include <opaque_fragment>",
+        `// UV per roll mm, from screen gradients (outside the branch below).
+mat2 toUv = mat2( dFdx( vMapUv ), dFdy( vMapUv ) ) * inverse( mat2( dFdx( vRoll.xy ), dFdy( vRoll.xy ) ) );
+if ( abs( vRoll.x ) < ${glsl(IMPRINT.side)} && vRoll.z > ${glsl(IMPRINT.face[0])} && vRoll.z < ${glsl(IMPRINT.face[1])} ) {
+  vec3 left = suedeLeft( vMapUv, toUv, vRoll.x, wc, wo );
+  vec3 right = suedeRight( vMapUv, toUv, vRoll.x, wc, wo );
+  vec3 suede = mix( left, right, ( vRoll.x + ${glsl(IMPRINT.side)} ) / ${glsl(2 * IMPRINT.side)} );
+  float band = ( 1.0 - smoothstep( ${glsl(IMPRINT.side - IMPRINT.fade)}, ${glsl(IMPRINT.side)}, abs( vRoll.x ) ) )
+  * smoothstep( ${glsl(IMPRINT.face[0])}, ${glsl(IMPRINT.face[0] + IMPRINT.fade)}, vRoll.z );
+  outgoingLight = mix( outgoingLight, suede, band );
+}
+#include <opaque_fragment>`,
+      );
+}
+
 // Closed → mid (smoothstep) → open, weighted by the lid's open_fix morph.
 // With `toRoll` (mesh → roll mm), the watch's shadow is taken out too.
 function blendLightmaps(
@@ -106,50 +152,21 @@ function blendLightmaps(
       mapOpen: { value: maps.open },
       uBlend: blend,
       kMid: { value: K_MID },
+      uFade: rollFade,
+      ink: { value: INK },
     });
     shader.fragmentShader =
-      "uniform sampler2D mapMid, mapOpen;\nuniform float uBlend, kMid;\n" +
+      "uniform sampler2D mapMid, mapOpen;\nuniform float uBlend, kMid, uFade;\nuniform vec3 ink;\n" +
       shader.fragmentShader.replace(
         "#include <map_fragment>",
         `float wc = 1.0 - smoothstep( 0.0, kMid, uBlend ), wo = clamp( ( uBlend - kMid ) / ( 1.0 - kMid ), 0.0, 1.0 );
 diffuseColor *= wc * texture2D( map, vMapUv ) + ( 1.0 - wc - wo ) * texture2D( mapMid, vMapUv ) + wo * texture2D( mapOpen, vMapUv );`,
       );
-    if (!toRoll) return;
-
-    shader.uniforms.toRoll = { value: toRoll };
-    shader.vertexShader =
-      "uniform mat4 toRoll;\nvarying vec3 vRoll;\n" +
-      shader.vertexShader.replace(
-        "#include <begin_vertex>",
-        "#include <begin_vertex>\nvRoll = ( toRoll * vec4( transformed, 1.0 ) ).xyz;",
-      );
-    shader.fragmentShader =
-      "varying vec3 vRoll;\n" +
-      shader.fragmentShader
-        .replace(
-          "void main() {",
-          `vec3 lightmap( vec2 uv, float wc, float wo ) {
-  return wc * textureLod( map, uv, 0.0 ).rgb + ( 1.0 - wc - wo ) * textureLod( mapMid, uv, 0.0 ).rgb + wo * textureLod( mapOpen, uv, 0.0 ).rgb;
-}
-const vec2 PATCH[ ${PATCH.length} ] = vec2[]( ${PATCH.map(([u, v]) => `vec2( ${glsl(u)}, ${glsl(v)} )`).join(", ")} );
-${suedeSide(-1)}
-${suedeSide(1)}
-void main() {`,
-        )
-        .replace(
-          "#include <opaque_fragment>",
-          `// UV per roll mm, from screen gradients (outside the branch below).
-mat2 toUv = mat2( dFdx( vMapUv ), dFdy( vMapUv ) ) * inverse( mat2( dFdx( vRoll.xy ), dFdy( vRoll.xy ) ) );
-if ( abs( vRoll.x ) < ${glsl(IMPRINT.side)} && vRoll.z > ${glsl(IMPRINT.face[0])} && vRoll.z < ${glsl(IMPRINT.face[1])} ) {
-  vec3 left = suedeLeft( vMapUv, toUv, vRoll.x, wc, wo );
-  vec3 right = suedeRight( vMapUv, toUv, vRoll.x, wc, wo );
-  vec3 suede = mix( left, right, ( vRoll.x + ${glsl(IMPRINT.side)} ) / ${glsl(2 * IMPRINT.side)} );
-  float band = ( 1.0 - smoothstep( ${glsl(IMPRINT.side - IMPRINT.fade)}, ${glsl(IMPRINT.side)}, abs( vRoll.x ) ) )
-    * smoothstep( ${glsl(IMPRINT.face[0])}, ${glsl(IMPRINT.face[0] + IMPRINT.fade)}, vRoll.z );
-  outgoingLight = mix( outgoingLight, suede, band );
-}
-#include <opaque_fragment>`,
-        );
+    if (toRoll) takeOutImprint(shader, toRoll);
+    shader.fragmentShader = shader.fragmentShader.replace(
+      "#include <opaque_fragment>",
+      "outgoingLight = mix( ink, outgoingLight, uFade );\n#include <opaque_fragment>",
+    );
   };
   // Its own program: the shared lightmap material keeps the shadow.
   if (toRoll) material.customProgramCacheKey = () => "roll-pillow";
@@ -188,19 +205,20 @@ export function Shadow() {
         b: { value: open },
         t: blend,
         o: shadowOpacity,
+        f: rollFade,
       },
       vertexShader:
         "varying vec2 vUv; void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4( position, 1.0 ); }",
       fragmentShader:
-        "uniform sampler2D a, b; uniform float t, o; varying vec2 vUv;\n" +
-        "void main() { gl_FragColor = vec4( 0.0, 0.0, 0.0, o * mix( texture2D( a, vUv ).a, texture2D( b, vUv ).a, t ) ); }",
+        "uniform sampler2D a, b; uniform float t, o, f; varying vec2 vUv;\n" +
+        "void main() { gl_FragColor = vec4( 0.0, 0.0, 0.0, o * f * mix( texture2D( a, vUv ).a, texture2D( b, vUv ).a, t ) ); }",
       transparent: true,
       depthWrite: false,
     });
   }, [gl, textures]);
 
   return (
-    <mesh rotation-x={-Math.PI / 2} material={material}>
+    <mesh name="roll_shadow" rotation-x={-Math.PI / 2} material={material}>
       <planeGeometry args={[SHADOW_SIZE, SHADOW_SIZE]} />
     </mesh>
   );

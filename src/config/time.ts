@@ -1,0 +1,116 @@
+// Time section: scroll length, beats, camera shots and timings in one place.
+// Beat positions and durations are shares of the section's pinned scroll.
+
+// A camera shot. `at` names a point on the watch (POINTS); the camera sits
+// `distance` m from it, `polar` degrees off the dial's normal, towards the
+// hour `azimuth` (6 = below the dial). The aim lands `x` / `y` of the canvas
+// right / down of its centre.
+export type Shot = {
+  at: keyof typeof POINTS;
+  polar: number;
+  azimuth: number;
+  distance: number;
+  x: number;
+  y: number;
+};
+
+// Points in the watch's own frame (mm; x towards 3, y off the dial, z
+// towards 6), from the GLB: case centre, dial, the power reserve's centre.
+export const POINTS = {
+  case: [0, 4.9, 0],
+  dial: [0, 5.1, 0],
+  reserve: [0, 5.44, 7.6],
+  // The applied index the dial beat looks at: hour, radius (mm), top (mm).
+  index: [10, 13.6, 5.85],
+} as const;
+
+// A point by name, in the watch's frame (mm).
+export function watchPoint(
+  name: keyof typeof POINTS,
+): [number, number, number] {
+  if (name !== "index") return [...POINTS[name]];
+  const [hour, radius, top] = POINTS.index;
+  const angle = (hour * Math.PI) / 6;
+  return [radius * Math.sin(angle), top, -radius * Math.cos(angle)];
+}
+
+// The hand's tip, mm from its pivot (hand_main points to -z at 12).
+export const HAND_TIP = 14.8;
+
+export const TIME = {
+  // Pinned scroll of the beats, in viewport heights.
+  length: 10,
+
+  // The visitor's time under the hand in the hand beat, 24-hour.
+  showLocalTime: true,
+  localTime: "Where you are",
+  // Hours the hand moves forward over the whole section.
+  advance: 2,
+
+  // Leaving the hero, over shares of the lift's screen of scroll: the title
+  // parts and leaves (its words slide out of their windows), the reserve
+  // button and edition line fade.
+  exit: { title: 0.35, corners: 0.25, ease: "power2.in" },
+
+  // The hero's backdrop (photos, roll, shadow) sinks by `drop` of the camera
+  // frame's height and fades to the page colour; the canvas centres on the
+  // camera.
+  backdrop: { end: 0.1, fade: 0.08, drop: 0.5, ease: "power2.in" },
+
+  // The watch comes from its lifted pose to face the camera at `distance`
+  // (m) on its axis, at `scale` of its lifted size.
+  settle: { end: 0.12, distance: 1.15, scale: 1, ease: "power2.inOut" },
+
+  // Each beat starts `at`; the camera travels into its shot over `move`.
+  beats: [
+    { name: "settle", at: 0 },
+    { name: "hand", at: 0.2 },
+    { name: "dial", at: 0.4 },
+    { name: "reserve", at: 0.6 },
+    { name: "close", at: 0.8 },
+  ],
+  move: 0.07,
+  // Through each hold the camera keeps drifting closer by this share.
+  drift: 0.06,
+
+  shots: {
+    settle: { at: "case", polar: 0, azimuth: 6, distance: 1.15, x: 0, y: 0 },
+    hand: { at: "dial", polar: 6, azimuth: 6, distance: 0.62, x: 0.2, y: 0 },
+    // Low over the dial from beyond 4, looking across it at an index near
+    // 10: the dial runs from there to the right of the canvas.
+    dial: {
+      at: "index",
+      polar: 60,
+      azimuth: 4,
+      distance: 0.26,
+      x: 0.08,
+      y: 0.04,
+    },
+    // From below 6, the dial falling away above the gauge.
+    reserve: {
+      at: "reserve",
+      polar: 44,
+      azimuth: 6,
+      distance: 0.32,
+      x: 0.22,
+      y: 0.24,
+    },
+    close: { at: "case", polar: 0, azimuth: 6, distance: 1.15, x: 0, y: 0 },
+  } satisfies Record<string, Shot>,
+  // Along the dial beat the camera glides over the indices to this hour.
+  glide: 3,
+
+  // Power reserve, hours left: from `from` to full over the reserve beat.
+  reserve: { from: 10, full: 72 },
+
+  // Closing: the watch turns on its vertical axis towards its back.
+  turn: 90,
+
+  // Text: lines rise into place over `textIn`, leave upwards over `textOut`.
+  text: { in: 0.04, out: 0.025, stagger: 0.008, ease: "power3.out" },
+  // Callout lines draw over `draw` as the camera arrives, and retract just
+  // before the text leaves.
+  line: { draw: 0.03, elbow: 56, gap: 28, ease: "power2.inOut" },
+  // Stats appear one after another, each counting up over `count`.
+  stats: { at: 0.9, step: 0.015, count: 0.03 },
+} as const;

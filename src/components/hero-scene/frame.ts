@@ -1,0 +1,46 @@
+import { PerspectiveCamera } from "three";
+
+// Values from web/dist/hero_camera.json. The camera frame is 2576 × 1798; the
+// background photo is its top part at the same width, so fit by width.
+export const IMAGE = { width: 2576, height: 1798 };
+export const CAMERA = {
+  fov: 15.99303,
+  near: 0.05,
+  far: 100,
+  position: [0.000231, 0.139954, 2.068042] as const,
+  quaternion: [-0.0282655, 8.26e-5, -0.0029195, 0.9995962] as const,
+};
+
+// Where the camera's frame sits in the canvas: top-aligned in the hero,
+// centred at `center` 1. The camera's aim lands `x` / `y` of the canvas
+// right / down of where it would be.
+export const framing = { center: 0, x: 0, y: 0 };
+
+export function createCamera() {
+  const camera = new PerspectiveCamera(
+    CAMERA.fov,
+    IMAGE.width / IMAGE.height,
+    CAMERA.near,
+    CAMERA.far,
+  );
+  camera.position.fromArray(CAMERA.position);
+  camera.quaternion.fromArray(CAMERA.quaternion);
+  // Keeps R3F from resetting the aspect; frame() owns the projection.
+  return Object.assign(camera, { manual: true });
+}
+
+export function frame(
+  camera: PerspectiveCamera,
+  width: number,
+  height: number,
+) {
+  const full = (IMAGE.height * width) / IMAGE.width;
+  camera.setViewOffset(
+    width,
+    full,
+    -framing.x * width,
+    ((full - height) / 2) * framing.center - framing.y * height,
+    width,
+    height,
+  );
+}

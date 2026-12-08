@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import type { CSSProperties } from "react";
+import { type CSSProperties, useEffect, useState } from "react";
 import { HORIZON_ROW } from "@/config/hero";
 import { INTRO } from "@/config/intro";
 import { reached, useIntro } from "@/lib/intro-store";
@@ -40,7 +40,8 @@ const STYLE = {
 
 const FOCUS =
   "focus-visible:outline-1 focus-visible:outline-offset-8 focus-visible:outline-accent";
-const LINK = `text-white/70 transition-colors duration-300 hover:text-white ${FOCUS}`;
+// The current section's link is white, a gold rule drawn under it.
+const LINK = `relative text-white/70 transition-colors duration-300 hover:text-white aria-[current]:text-white after:absolute after:inset-x-0 after:-bottom-2 after:h-px after:origin-left after:scale-x-0 after:bg-accent after:transition-transform after:duration-500 after:ease-(--header-ease) aria-[current]:after:scale-x-100 ${FOCUS}`;
 
 // Hero state by default (and with reduced motion); the intro variant holds
 // the H large under the line and the links above the page.
@@ -56,10 +57,46 @@ const PEN = `${PLACE} h-[calc(1.75rem*var(--mark-scale)+2*var(--pen-pad))] w-[ca
 const order = (n: number) => ({ "--order": n }) as CSSProperties;
 const layout = (seated: boolean) => (seated ? "hero" : "intro");
 
-function Links({ items }: { items: typeof LEFT }) {
+// The section across the middle of the viewport, by its id.
+function useActiveSection() {
+  const [active, setActive] = useState<string | null>(null);
+
+  useEffect(() => {
+    const inView = new Set<string>();
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) inView.add(entry.target.id);
+          else inView.delete(entry.target.id);
+        }
+        setActive([...inView].at(-1) ?? null);
+      },
+      { rootMargin: "-50% 0px -50% 0px" },
+    );
+    for (const { href } of [...LEFT, ...RIGHT]) {
+      const section = document.getElementById(href.slice(1));
+      if (section) observer.observe(section);
+    }
+    return () => observer.disconnect();
+  }, []);
+
+  return active;
+}
+
+function Links({
+  items,
+  active,
+}: {
+  items: typeof LEFT;
+  active: string | null;
+}) {
   return items.map((item) => (
     <li key={item.href} className={DROP} style={order(item.order)}>
-      <a href={item.href} className={LINK}>
+      <a
+        href={item.href}
+        aria-current={item.href === `#${active}` || undefined}
+        className={LINK}
+      >
         {item.label}
       </a>
     </li>
@@ -72,6 +109,7 @@ export function SiteHeader() {
   const risen = useIntro((s) => reached(s.stage, "open"));
   const seated = useIntro((s) => reached(s.stage, "revealed"));
   const pace = useIntro((s) => s.pace);
+  const active = useActiveSection();
   const style = {
     ...STYLE,
     "--mark-duration": `${INTRO.titleMove.rest * pace}s`,
@@ -93,7 +131,7 @@ export function SiteHeader() {
           inert={!seated}
           className="flex items-center justify-center gap-12"
         >
-          <Links items={LEFT} />
+          <Links items={LEFT} active={active} />
         </ul>
         <Link
           href="/"
@@ -109,7 +147,7 @@ export function SiteHeader() {
           inert={!seated}
           className="flex items-center justify-center gap-12"
         >
-          <Links items={RIGHT} />
+          <Links items={RIGHT} active={active} />
           <li className={DROP} style={order(RESERVE.order)}>
             <Button href={RESERVE.href}>{RESERVE.label}</Button>
           </li>

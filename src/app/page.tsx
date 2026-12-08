@@ -3,6 +3,7 @@ import { join } from "node:path";
 import { Hero } from "@/components/hero";
 import { Intro } from "@/components/intro";
 import { SiteHeader } from "@/components/site-header";
+import { TimeSection } from "@/components/time-section";
 import { SCENE_URLS } from "@/config/hero";
 import bgBack from "../../public/images/halden_bg_back.webp";
 import bgFore from "../../public/images/halden_bg_fore.webp";
@@ -24,6 +25,7 @@ export default function Home() {
       <SiteHeader />
       <main className="flex-1">
         <Hero />
+        <TimeSection />
       </main>
     </>
   );
