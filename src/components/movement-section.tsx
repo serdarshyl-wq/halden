@@ -53,6 +53,10 @@ const HALF = {
 const HALF_TOP = "absolute top-[calc(var(--case-y)+var(--title)*0.44+2.5rem)]";
 const DOT = "not-first:before:mx-3 not-first:before:content-['·']";
 
+// The explode's labels, under each group as it lands: number and name.
+const LAYER =
+  "absolute top-0 left-0 pt-5 font-mono text-[0.8125rem] font-[500] tracking-[0.2em] whitespace-nowrap text-accent-text uppercase opacity-0";
+
 const split = content.title.lastIndexOf(" ");
 const lead = content.title.slice(0, split);
 const last = content.title.slice(split + 1);
@@ -198,6 +202,22 @@ export function MovementSection() {
             </div>
           )}
         </div>
+        {scene && (
+          <>
+            <div
+              data-axis
+              aria-hidden
+              className="absolute top-0 left-0 h-px w-px origin-left bg-accent opacity-0"
+            />
+            <ol aria-label="The calibre, layer by layer">
+              {content.layers.map((name, i) => (
+                <li key={name} data-layer className={LAYER}>
+                  {String(i + 1).padStart(2, "0")} — {name}
+                </li>
+              ))}
+            </ol>
+          </>
+        )}
         {still && (
           <Image
             src={stillFrame}

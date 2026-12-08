@@ -13,13 +13,16 @@ const screens = (share: number) => share * TIME.length;
 
 // Builds the section's one scrubbed timeline, in screens of its pinned
 // scroll: Time's closing leaves, the watch turns on to its back as the page
-// goes light, then the title beat rises in.
+// goes light, the title beat rises in and leaves; the watch turns side on
+// and the movement opens out of its back along one line.
 export function buildMovement(rig: SceneRig, section: HTMLElement) {
   const root = document.documentElement;
   const time = document.querySelector<HTMLElement>("#time")!;
   const closing = time.querySelector<HTMLElement>("[data-closing]")!;
   const stats = time.querySelector<HTMLElement>("[data-stats]")!;
   const title = section.querySelector<HTMLElement>("[data-beat='title']")!;
+  const axis = section.querySelector<HTMLElement>("[data-axis]")!;
+  const labels = [...section.querySelectorAll<HTMLElement>("[data-layer]")];
 
   const state: MovementState = {
     back: 0,
@@ -28,6 +31,8 @@ export function buildMovement(rig: SceneRig, section: HTMLElement) {
     finish: 0,
     theme: 0,
     shadow: 0,
+    side: 0,
+    pack: 0,
   };
   rig.movement = state;
 
@@ -43,6 +48,15 @@ export function buildMovement(rig: SceneRig, section: HTMLElement) {
     title.style.setProperty("--case-y", `${(top + bottom) / 2}px`);
     closing.style.setProperty("--closing-x", `${right + closingGap}px`);
     closing.style.setProperty("--closing-y", `${(top + bottom) / 2}px`);
+    if (!state.pack) return;
+    const { marks } = rig;
+    const [lead, from, y] = marks.axis;
+    axis.style.transform = `translate(${lead}px, ${y - 0.5}px) scaleX(${from - lead})`;
+    labels.forEach((label, i) => {
+      const [x, below, landed] = marks.layers[i];
+      label.style.transform = `translate(${x}px, ${below + (1 - landed) * 8}px) translateX(-50%)`;
+      label.style.opacity = String(landed);
+    });
   };
 
   const timeline = gsap.timeline({
@@ -148,7 +162,56 @@ export function buildMovement(rig: SceneRig, section: HTMLElement) {
     },
     lit,
   );
-  timeline.set({}, {}, MOVEMENT.length);
+
+  // The title beat leaves upwards, as Time's beats do.
+  const { leave } = MOVEMENT.title;
+  splits.forEach((split) =>
+    timeline.to(
+      split.lines,
+      {
+        yPercent: -110,
+        duration: screens(text.out),
+        stagger: screens(text.stagger) / 2,
+        ease: "power2.in",
+      },
+      leave,
+    ),
+  );
+  timeline
+    .to(
+      meta,
+      {
+        opacity: 0,
+        yPercent: -100,
+        duration: screens(text.out),
+        ease: "power2.in",
+      },
+      leave,
+    )
+    .set(title, { opacity: 0 }, MOVEMENT.explode.side.at);
+
+  // The shadow goes with the title beat; the watch turns side on, back to
+  // the left, as the camera comes to the line; then the pack opens along
+  // it, the axis and each group's label with it.
+  const { side, open } = MOVEMENT.explode;
+  timeline
+    .to(
+      state,
+      { side: 1, duration: side.length, ease: "sine.inOut" },
+      side.at,
+    )
+    .to(
+      state,
+      { shadow: 0, duration: side.at + 0.1 - leave, ease: "sine.inOut" },
+      leave,
+    )
+    .set(axis, { opacity: 1 }, open.at)
+    .to(
+      state,
+      { pack: 1, duration: open.length, ease: open.ease },
+      open.at,
+    )
+    .set({}, {}, MOVEMENT.length);
 
   const trigger = ScrollTrigger.create({
     trigger: section,
@@ -162,7 +225,9 @@ export function buildMovement(rig: SceneRig, section: HTMLElement) {
     trigger.kill();
     timeline.kill();
     for (const split of splits) split.revert();
-    gsap.set([closing, stats, ...meta], { clearProps: "transform,opacity" });
+    gsap.set([closing, stats, ...meta, axis, ...labels], {
+      clearProps: "transform,opacity",
+    });
     root.style.removeProperty("--theme");
   };
 }

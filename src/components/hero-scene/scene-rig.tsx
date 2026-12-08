@@ -3,7 +3,6 @@ import { useLayoutEffect, useRef } from "react";
 import {
   AnimationClip,
   AnimationMixer,
-  Box3,
   LoopRepeat,
   MathUtils,
   Matrix4,
@@ -22,8 +21,10 @@ import { BACK_SHOT, MOVEMENT, MOVEMENT_TURN } from "@/config/movement";
 import { TIME, watchPoint } from "@/config/time";
 import { reached, useIntro } from "@/lib/intro-store";
 import { type CaseBox, type SceneRig, setSceneRig } from "@/lib/scene-rig";
+import { boxInWatch } from "./bounds";
+import { createExplode } from "./explode";
 import { createFinish } from "./finish";
-import { CAMERA, frame, framing } from "./frame";
+import { CAMERA, frame, framing, IMAGE } from "./frame";
 import { rollFade } from "./roll";
 import { createShadow } from "./shadow";
 import { useGltf } from "./use-gltf";
@@ -40,6 +41,10 @@ const reserveHours = (angle: number) =>
 
 // Points per rim of the case.
 const RIM = 32;
+
+// The camera frame's half width, as a tangent: the canvas spans it.
+const HALF_WIDTH =
+  (Math.tan(MathUtils.degToRad(CAMERA.fov / 2)) * IMAGE.width) / IMAGE.height;
 
 function find(root: Object3D, name: string) {
   const object = root.getObjectByName(name);
@@ -138,29 +143,15 @@ async function createRig(
   const dir = new Vector3();
   const offset = new Vector3();
   const point = new Vector3();
-  const toScreen = new Matrix4();
+  const seen = new Matrix4();
+  const onAxis = new Vector3();
   let turn = NaN;
   let theme = NaN;
   let open = 0;
 
   // The case in the watch frame (mm, y along the dial's normal): a cylinder
   // from bezel to back, and the crown's box.
-  watch.updateWorldMatrix(true, true);
-  const toWatch = watch.matrixWorld.clone().invert();
-  const bounds = (name: string) => {
-    const box = new Box3();
-    find(watch, name).traverse((object) => {
-      const mesh = object as Mesh;
-      if (!mesh.isMesh) return;
-      mesh.geometry.computeBoundingBox();
-      box.union(
-        mesh.geometry
-          .boundingBox!.clone()
-          .applyMatrix4(toWatch.clone().multiply(mesh.matrixWorld)),
-      );
-    });
-    return box;
-  };
+  const bounds = (name: string) => boxInWatch(watch, find(watch, name));
   const body = bounds("bezel")
     .union(bounds("case_middle"))
     .union(bounds("case_back"));
@@ -199,6 +190,11 @@ async function createRig(
   });
   for (const [object, quaternion] of joints) object.quaternion.copy(quaternion);
   watch.updateWorldMatrix(false, true);
+  const explode = createExplode(
+    watch,
+    MOVEMENT.explode.groups,
+    MOVEMENT.explode,
+  );
 
   const mixer = new AnimationMixer(gltf.scene);
   const swing = mixer.clipAction(
@@ -208,13 +204,33 @@ async function createRig(
   let swinging = false;
 
   const back = BACK_SHOT;
+  const { line } = MOVEMENT;
+  const lineAngle = MathUtils.degToRad(line.angle);
+  // Off side on towards the back, which faces the canvas's left.
+  const lineView = axes.normal
+    .clone()
+    .multiplyScalar(Math.cos(lineAngle))
+    .addScaledVector(axes.three, -Math.sin(lineAngle));
   const [bx, by, bz] = watchPoint(back.at);
   const mix = (from: number, to: number, t: number) => from + (to - from) * t;
 
   const rig: SceneRig = {
     reserve: reserveHours(reserveHand.userData.angle_in_file_rad),
     time: null,
-    movement: { back: 0, view: 0, open: 0, finish: 0, theme: 0, shadow: 0 },
+    movement: {
+      back: 0,
+      view: 0,
+      open: 0,
+      finish: 0,
+      theme: 0,
+      shadow: 0,
+      side: 0,
+      pack: 0,
+    },
+    marks: {
+      axis: [0, 0, 0],
+      layers: explode.layers.map(() => [0, 0, 0]),
+    },
     update(): CaseBox {
       const s = rig.time;
       const m = rig.movement;
@@ -226,7 +242,8 @@ async function createRig(
       settle.position.copy(to.position).multiplyScalar(s.settle);
       settle.quaternion.slerpQuaternions(identity, to.quaternion, s.settle);
       settle.scale.lerpVectors(one, to.scale, s.settle);
-      const total = s.turn + m.back * MOVEMENT_TURN;
+      // On to the back, then a quarter back to side on.
+      const total = s.turn + m.back * MOVEMENT_TURN - m.side * 90;
       if (total !== turn || m.theme !== theme) {
         turn = total;
         theme = m.theme;
@@ -251,6 +268,8 @@ async function createRig(
         pose(1, open * MOVEMENT.open);
       }
       finish.set(m.finish);
+      const travel = m.pack * explode.length;
+      explode.set(travel);
       shadow.set(m.shadow * MOVEMENT.shadow.opacity);
       const on = m.back >= MOVEMENT.balanceFrom;
       if (on !== swinging) {
@@ -264,6 +283,15 @@ async function createRig(
       const reading = fileReading + ahead * s.toLocal + s.advance;
       hand.quaternion.setFromAxisAngle(Y, -reading * HOUR);
       reserveHand.quaternion.setFromAxisAngle(Y, reserveAngle(s.reserve));
+
+      // The watch as the section sees it, lifted out of the box: the hero's
+      // own scroll may not have lifted it yet.
+      settle.updateWorldMatrix(true, true);
+      seen
+        .copy(lift.matrixWorld)
+        .invert()
+        .premultiply(lifted)
+        .multiply(watch.matrixWorld);
 
       // Camera: Time's shot, then towards the back shot. Polar off the
       // dial's normal, towards the hour `azimuth`.
@@ -281,40 +309,60 @@ async function createRig(
         .copy(dir)
         .multiplyScalar(Math.sin(polar))
         .addScaledVector(axes.normal, Math.cos(polar));
-      camera.position
-        .copy(aim)
-        .addScaledVector(offset, mix(s.distance, back.distance, v));
+      let distance = mix(s.distance, back.distance, v);
+      framing.x = mix(s.x, back.x, v);
+      // Then to the line, aimed on the axis: it follows the pack's lead
+      // once the lead is far enough out.
+      const k = m.side;
+      if (k > 0) {
+        const span =
+          (2 * HALF_WIDTH * line.distance) /
+          (seen.getMaxScaleOnAxis() * Math.cos(lineAngle));
+        const out = Math.max(0, by - explode.lead(travel) - line.follow * span);
+        aim.lerp(point.set(0, by - out, 0).applyMatrix4(seen), k);
+        offset.lerp(lineView, k).normalize();
+        distance = mix(distance, line.distance, k);
+        framing.x = mix(framing.x, line.x, k);
+      }
+      camera.position.copy(aim).addScaledVector(offset, distance);
       camera.up
         .copy(axes.twelve)
         .multiplyScalar(Math.cos(polar))
         .addScaledVector(axes.normal, Math.sin(polar));
       camera.lookAt(aim);
       framing.center = s.center;
-      framing.x = mix(s.x, back.x, v);
       framing.y = mix(s.y, back.y, v);
       frame(camera, size.current.width, size.current.height);
       camera.updateMatrixWorld();
 
-      settle.updateWorldMatrix(true, true);
       invalidate();
 
-      // The case as the section sees it, lifted out of the box: the hero's
-      // own scroll may not have lifted it yet.
-      toScreen
-        .copy(lift.matrixWorld)
-        .invert()
-        .premultiply(lifted)
-        .multiply(watch.matrixWorld);
       const { width, height } = size.current;
+      const canvas = (local: Vector3) => {
+        point.copy(local).applyMatrix4(seen).project(camera);
+        point.x = ((point.x + 1) / 2) * width;
+        point.y = ((1 - point.y) / 2) * height;
+        return point;
+      };
+      if (travel > 0) {
+        const { axis, layers } = rig.marks;
+        axis[0] = canvas(onAxis.set(0, explode.lead(travel), 0)).x;
+        axis[1] = canvas(onAxis.set(0, explode.back, 0)).x;
+        axis[2] = point.y;
+        explode.layers.forEach((layer, i) => {
+          const mark = layers[i];
+          mark[0] = canvas(onAxis.set(0, layer.y, 0)).x;
+          mark[1] = canvas(onAxis.set(0, layer.y, layer.reach)).y;
+          mark[2] = explode.landed(layer, travel);
+        });
+      }
       const box: CaseBox = [Infinity, Infinity, -Infinity, -Infinity];
       for (const local of shape) {
-        point.copy(local).applyMatrix4(toScreen).project(camera);
-        const x = ((point.x + 1) / 2) * width;
-        const y = ((1 - point.y) / 2) * height;
-        box[0] = Math.min(box[0], x);
-        box[1] = Math.min(box[1], y);
-        box[2] = Math.max(box[2], x);
-        box[3] = Math.max(box[3], y);
+        canvas(local);
+        box[0] = Math.min(box[0], point.x);
+        box[1] = Math.min(box[1], point.y);
+        box[2] = Math.max(box[2], point.x);
+        box[3] = Math.max(box[3], point.y);
       }
       return box;
     },

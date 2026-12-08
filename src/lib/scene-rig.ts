@@ -30,7 +30,8 @@ export type TimeState = {
 
 // What the Movement section's timeline drives, each 0–1: the turn on to the
 // back, the camera to the back shot, the bracelet opening, Steel → Graphite,
-// the page from dark to light, the contact shadow.
+// the page from dark to light, the contact shadow; the turn side on with
+// the camera to the line, the explode's pack travel.
 export type MovementState = {
   back: number;
   view: number;
@@ -38,6 +39,16 @@ export type MovementState = {
   finish: number;
   theme: number;
   shadow: number;
+  side: number;
+  pack: number;
+};
+
+// The explode on screen (canvas px), set by update(): the axis from the
+// case's back to the pack's lead (left, right, y); per group, its label's
+// anchor under it (x, y) and how far it has landed (0–1).
+export type LineMarks = {
+  axis: [number, number, number];
+  layers: [number, number, number][];
 };
 
 // The case on screen (canvas px): left, top, right, bottom.
@@ -50,6 +61,7 @@ export type SceneRig = {
   // together, whichever section scrolled.
   time: TimeState | null;
   movement: MovementState;
+  marks: LineMarks;
   update(): CaseBox;
 };
 

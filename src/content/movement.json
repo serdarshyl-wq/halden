@@ -2,36 +2,82 @@
   "label": "02 — MOVEMENT",
   "title": "Wound by hand.",
   "intro": {
-    "left": ["Behind the sapphire,", "calibre H-01"],
-    "right": ["keeps a single hand", "moving for three days."]
+    "left": [
+      "Behind the sapphire,",
+      "calibre H-01"
+    ],
+    "right": [
+      "keeps a single hand",
+      "moving for three days."
+    ]
   },
   "introMeta": {
-    "left": ["CALIBRE H-01", "40 PARTS"],
-    "right": ["HAND-WOUND", "72 H"]
+    "left": [
+      "CALIBRE H-01",
+      "40 PARTS"
+    ],
+    "right": [
+      "HAND-WOUND",
+      "72 H"
+    ]
   },
+  "layers": [
+    "PLATE",
+    "BARREL",
+    "TRAIN",
+    "PALLET FORK",
+    "ESCAPEMENT BRIDGE",
+    "BALANCE",
+    "BRIDGES",
+    "JEWELS",
+    "KEYLESS WORKS",
+    "SCREWS",
+    "SAPPHIRE",
+    "CASEBACK",
+    "CASEBACK SCREWS"
+  ],
   "features": [
     {
       "title": "THE BRIDGES",
       "line": "Striped by hand, bevelled at every edge.",
-      "meta": ["CÔTES DE GENÈVE", "POLISHED BEVELS", "BLUED SCREWS"]
-    },
-    {
-      "title": "THE BARREL",
-      "line": "Three days of time, coiled in one spring.",
-      "meta": ["72 H RESERVE", "HAND-WOUND", "SNAILED RATCHET WHEEL"]
-    },
-    {
-      "title": "THE TRAIN",
-      "line": "Four wheels carry the force, and slow it down.",
-      "meta": ["GILT WHEELS", "17 JEWELS", "PERLAGE BENEATH"]
+      "meta": [
+        "CÔTES DE GENÈVE",
+        "POLISHED BEVELS",
+        "BLUED SCREWS"
+      ]
     },
     {
       "title": "THE BALANCE",
       "line": "It beats six times a second, so the hand never has to hurry.",
-      "meta": ["21,600 VPH", "BLUED HAIRSPRING", "THREE-SPOKE WHEEL"]
+      "meta": [
+        "21,600 VPH",
+        "BLUED HAIRSPRING",
+        "THREE-SPOKE WHEEL"
+      ]
+    },
+    {
+      "title": "THE TRAIN",
+      "line": "Four wheels carry the force, and slow it down.",
+      "meta": [
+        "GILT WHEELS",
+        "17 JEWELS",
+        "PERLAGE BENEATH"
+      ]
+    },
+    {
+      "title": "THE BARREL",
+      "line": "Three days of time, coiled in one spring.",
+      "meta": [
+        "72 H RESERVE",
+        "HAND-WOUND",
+        "SNAILED RATCHET WHEEL"
+      ]
     }
   ],
-  "closing": ["Nothing hidden.", "Nothing extra."],
+  "closing": [
+    "Nothing hidden.",
+    "Nothing extra."
+  ],
   "stats": [
     {
       "value": "H-01",

@@ -8,9 +8,15 @@ import { type Shot, TIME, TURN_AT } from "./time";
 const TURN_IN = (1 - TURN_AT) * TIME.length;
 const TURN = (3 * (180 - TIME.turn) * TURN_IN) / (2 * TIME.turn);
 
+// The explode's beats: the title beat leaves, the watch turns side on, the
+// pack opens.
+const LEAVE = TURN + 1.5;
+const SIDE = { at: LEAVE + 0.1, length: 0.8 };
+const OPEN = { at: SIDE.at + SIDE.length, length: 3 };
+
 export const MOVEMENT = {
   // Pinned scroll, in viewport heights.
-  length: 4,
+  length: OPEN.at + OPEN.length + 0.3,
 
   // Time's closing sentence, whole by the section's start, is held beside
   // the turning watch; from `at` it slides right and its stats sink, over
@@ -50,7 +56,42 @@ export const MOVEMENT = {
   // The title beat rises in once the turn is done, its title split either
   // side of the case, `gap` (a share of the width) from it. The intro is
   // fully lit by `lit`; its meta rises in then.
-  title: { at: TURN + 0.1, lit: TURN + 1, gap: 0.03 },
+  title: { at: TURN + 0.1, lit: TURN + 1, gap: 0.03, leave: LEAVE },
+
+  // The explode. Groups from the case outwards: the movement's explode
+  // layers in the model's order, then the back's parts (labels:
+  // movement.json `layers`). Movement layers keep the model's offsets, their
+  // clear gap widened to `gap` mm; each part eases in over `soft` mm.
+  // The watch turns side on, back to the left, over `side`; the pack opens
+  // over `open`.
+  explode: {
+    groups: [
+      ["kadran_tarafi", "plaka"],
+      ["alt_carklar"],
+      ["disli_takimi"],
+      ["palet"],
+      ["masa_koprusu", "masa_taslari"],
+      ["denge"],
+      ["kopruler"],
+      ["taslar"],
+      ["kurma"],
+      ["vidalar"],
+      ["crystal_back"],
+      ["case_back"],
+      ["caseback_screw"],
+    ],
+    gap: 20,
+    soft: 6,
+    side: SIDE,
+    open: { ...OPEN, ease: "power1.inOut" },
+  },
+
+  // The explode's camera: `angle` degrees off side on towards the back, so
+  // every layer shows its face at that one angle, `distance` m from the
+  // axis; the case's centre lands `x` of the canvas right of centre. Once
+  // the pack's lead is `follow` of the canvas width left of the case, the
+  // camera follows it.
+  line: { angle: 22, distance: 0.45, x: 0.27, follow: 0.6 },
 } as const;
 
 export const MOVEMENT_TURN = 180 - TIME.turn;
