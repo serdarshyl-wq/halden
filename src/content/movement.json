@@ -1,0 +1,50 @@
+{
+  "label": "02 — MOVEMENT",
+  "title": "Wound by hand.",
+  "intro": "Turn it over. Behind the sapphire, calibre H-01 does one thing: it keeps a single hand moving for three days.",
+  "features": [
+    {
+      "title": "THE BRIDGES",
+      "line": "Striped by hand, bevelled at every edge.",
+      "meta": ["CÔTES DE GENÈVE", "POLISHED BEVELS", "BLUED SCREWS"]
+    },
+    {
+      "title": "THE BARREL",
+      "line": "Three days of time, coiled in one spring.",
+      "meta": ["72 H RESERVE", "HAND-WOUND", "SNAILED RATCHET WHEEL"]
+    },
+    {
+      "title": "THE TRAIN",
+      "line": "Four wheels carry the force, and slow it down.",
+      "meta": ["GILT WHEELS", "17 JEWELS", "PERLAGE BENEATH"]
+    },
+    {
+      "title": "THE BALANCE",
+      "line": "It swings six times a second, so the hand never has to hurry.",
+      "meta": ["21,600 VPH", "BLUED HAIRSPRING", "THREE-SPOKE WHEEL"]
+    }
+  ],
+  "closing": ["Nothing hidden.", "Nothing extra."],
+  "stats": [
+    {
+      "value": "H-01",
+      "unit": "",
+      "label": "calibre"
+    },
+    {
+      "value": 39,
+      "unit": "",
+      "label": "parts"
+    },
+    {
+      "value": 17,
+      "unit": "",
+      "label": "jewels"
+    },
+    {
+      "value": 72,
+      "unit": "H",
+      "label": "power reserve"
+    }
+  ]
+}
