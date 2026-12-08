@@ -18,7 +18,7 @@ import {
 } from "three";
 import type { GLTF } from "three/addons/loaders/GLTFLoader.js";
 import { HERO_ASSETS, LIFT } from "@/config/hero";
-import { backShot, MOVEMENT, MOVEMENT_TURN } from "@/config/movement";
+import { BACK_SHOT, MOVEMENT, MOVEMENT_TURN } from "@/config/movement";
 import { TIME, watchPoint } from "@/config/time";
 import { reached, useIntro } from "@/lib/intro-store";
 import { type CaseBox, type SceneRig, setSceneRig } from "@/lib/scene-rig";
@@ -190,10 +190,9 @@ async function createRig(
     materials.push([material, material.userData.env_gain ?? 1]);
   }
   const pose = bracelet(watch);
-  const opened = MOVEMENT.open[MOVEMENT.bracelet];
   const joints: [Object3D, Quaternion][] = [];
   watch.traverse((object) => joints.push([object, object.quaternion.clone()]));
-  pose(1, opened);
+  pose(1, MOVEMENT.open);
   const shadow = createShadow(gl, scene, watch, {
     ...MOVEMENT.shadow,
     color: "#0e0c0a",
@@ -208,7 +207,7 @@ async function createRig(
   swing.setLoop(LoopRepeat, Infinity);
   let swinging = false;
 
-  const back = backShot();
+  const back = BACK_SHOT;
   const [bx, by, bz] = watchPoint(back.at);
   const mix = (from: number, to: number, t: number) => from + (to - from) * t;
 
@@ -249,7 +248,7 @@ async function createRig(
       // its own pose.
       if (m.open !== open) {
         open = m.open;
-        pose(1, open * opened);
+        pose(1, open * MOVEMENT.open);
       }
       finish.set(m.finish);
       shadow.set(m.shadow * MOVEMENT.shadow.opacity);

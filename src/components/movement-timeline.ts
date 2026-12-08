@@ -31,9 +31,14 @@ export function buildMovement(rig: SceneRig, section: HTMLElement) {
   };
   rig.movement = state;
 
+  // The title follows the case: split either side of it, level with it.
+  const gap = MOVEMENT.title.gap * section.clientWidth;
   const draw = () => {
     root.style.setProperty("--theme", String(state.theme));
-    rig.update();
+    const [left, top, right, bottom] = rig.update();
+    title.style.setProperty("--case-left", `${left - gap}px`);
+    title.style.setProperty("--case-right", `${right + gap}px`);
+    title.style.setProperty("--case-y", `${(top + bottom) / 2}px`);
   };
 
   const timeline = gsap.timeline({
@@ -78,10 +83,14 @@ export function buildMovement(rig: SceneRig, section: HTMLElement) {
     .to(state, { shadow: 1, duration: third, ease: "sine.out" }, third * 2);
 
   // The title beat: label, title and intro rise out of their masks in turn,
-  // as Time's opening does.
-  const splits = [...title.querySelectorAll("[data-lines]")].map((el) =>
-    SplitText.create(el, { type: "lines", mask: "lines" }),
-  );
+  // as Time's opening does; the title's parts as one.
+  const splits = [...title.querySelectorAll("[data-lines]")].map((el) => {
+    const parts = el.querySelectorAll("[data-part]");
+    return SplitText.create(parts.length ? parts : el, {
+      type: "lines",
+      mask: "lines",
+    });
+  });
   timeline.set(title, { opacity: 1 }, MOVEMENT.title.at);
   splits.forEach((split, i) => {
     timeline.fromTo(

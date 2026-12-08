@@ -15,33 +15,38 @@ import { useSceneRig } from "@/lib/scene-rig";
 import { buildMovement } from "./movement-timeline";
 import stillFrame from "../../public/images/movement_still.webp";
 
-// The same three voices as Time's opening: label, title, intro.
+// The same three voices as Time's opening: label, title, intro. The title a
+// size down (--title, on the section): its lead has to fit left of the case.
 const LABEL =
   "font-mono text-[2.125rem] font-[600] tracking-[0.2em] text-accent-text uppercase";
 const TITLE =
-  "text-[clamp(4rem,6.25vw,7.5rem)] leading-[0.88] font-[500] tracking-[-0.02em] uppercase";
+  "text-(length:--title) leading-[0.88] font-[500] tracking-[-0.02em] uppercase";
 const BODY =
   "font-secondary text-[1.0625rem] leading-[1.65] font-[400] text-fg-muted";
 
-// In the pinned scene the title beat waits unseen in its place, by layout;
-// without it (reduced motion, no WebGL) the text stacks on a light page.
+// In the pinned scene the title beat waits unseen in its place: the title
+// split either side of the case, level with it (set from its projection),
+// the intro under the title's last word. Without the scene (reduced motion,
+// no WebGL) the text stacks on a light page.
 const PLACE = {
-  top: {
-    label: "absolute right-10 bottom-9 -mr-[0.2em]",
-    title: "absolute inset-x-10 top-[11svh] text-center whitespace-nowrap",
-    intro: "absolute inset-x-0 bottom-[7svh] mx-auto max-w-[46ch] text-center",
-  },
-  side: {
-    label: "absolute right-10 bottom-9 -mr-[0.2em]",
-    title: "absolute top-1/2 left-[8vw] w-[min(40rem,38vw)] -translate-y-[60%]",
-    intro: "absolute top-[66svh] left-[8vw] max-w-[38ch]",
-  },
+  label: "absolute right-10 bottom-9 -mr-[0.2em]",
+  title: "",
+  lead: "absolute top-(--case-y) right-[calc(100%-var(--case-left))] -translate-y-1/2 whitespace-nowrap",
+  last: "absolute top-(--case-y) left-(--case-right) -translate-y-1/2 whitespace-nowrap",
+  intro:
+    "absolute top-[calc(var(--case-y)+var(--title)*0.44+2.5rem)] left-(--case-right) max-w-[32ch]",
 };
 const STACK = {
   label: "mb-8 text-center",
   title: "text-center",
+  lead: "",
+  last: "",
   intro: "mx-auto mt-10 max-w-[46ch] text-center",
 };
+
+const split = content.title.lastIndexOf(" ");
+const lead = content.title.slice(0, split);
+const last = content.title.slice(split + 1);
 
 const SECTION_STYLE = {
   "--movement-length": MOVEMENT.length,
@@ -96,8 +101,7 @@ export function MovementSection() {
     };
   }, [scene, opened, rig]);
 
-  const place = (key: keyof typeof STACK) =>
-    scene ? PLACE[MOVEMENT.layout][key] : STACK[key];
+  const place = (key: keyof typeof STACK) => (scene ? PLACE[key] : STACK[key]);
 
   return (
     <section
@@ -106,11 +110,11 @@ export function MovementSection() {
       aria-labelledby="movement-title"
       data-theme={scene ? undefined : "light"}
       style={SECTION_STYLE}
-      className={
+      className={`relative [--title:clamp(4rem,5vw,7.5rem)] ${
         scene
-          ? "relative -mt-[calc((var(--time-hold)+1)*100svh)] h-[calc((var(--movement-length)+1)*100svh)]"
-          : "relative bg-bg px-10 py-32 text-fg"
-      }
+          ? "-mt-[calc((var(--time-hold)+1)*100svh)] h-[calc((var(--movement-length)+1)*100svh)]"
+          : "bg-bg px-10 py-32 text-fg"
+      }`}
     >
       {/* Over Time's stage, which stays pinned under it while its closing
         leaves. */}
@@ -130,7 +134,12 @@ export function MovementSection() {
             data-lines
             className={`${TITLE} ${place("title")}`}
           >
-            {content.title}
+            <span data-part className={place("lead")}>
+              {lead}
+            </span>{" "}
+            <span data-part className={place("last")}>
+              {last}
+            </span>
           </h2>
           <p data-lines className={`${BODY} ${place("intro")}`}>
             {content.intro}
