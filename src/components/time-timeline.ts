@@ -147,7 +147,7 @@ export function buildTime(
     if (name !== "settle") {
       timeline.to(
         state,
-        { ...target, duration: move, ease: "power2.inOut" },
+        { ...target, duration: move, ease: TIME.moveEase },
         at(name),
       );
     }
@@ -165,7 +165,7 @@ export function buildTime(
 
   // Closing: the turn starts as the camera settles (power1.in); the second
   // line of its sentence comes in as the turn passes `closing.second`.
-  const turnAt = at("close") + move * 0.8;
+  const turnAt = at("close") + move * 0.6;
   const second =
     turnAt + (1 - turnAt) * Math.sqrt(TIME.closing.second / TIME.turn);
 
@@ -264,7 +264,7 @@ export function buildTime(
   timeline
     .to(
       state,
-      { reserve: TIME.reserve.from, duration: move, ease: "power2.inOut" },
+      { reserve: TIME.reserve.from, duration: move, ease: TIME.moveEase },
       at("reserve"),
     )
     .to(

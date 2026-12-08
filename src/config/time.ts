@@ -72,7 +72,8 @@ export const TIME = {
     { name: "reserve", at: 0.62 },
     { name: "close", at: 0.81 },
   ],
-  move: 0.07,
+  move: 0.1,
+  moveEase: "sine.inOut",
   // Through each hold the camera keeps drifting closer by this share.
   drift: 0.06,
 
