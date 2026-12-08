@@ -27,8 +27,11 @@ const PLACE = {
   label: "absolute right-10 bottom-9 -mr-[0.2em]",
   settle: "absolute inset-x-10 top-1/2 -translate-y-1/2 text-center",
   intro: "absolute inset-x-0 bottom-[9svh] mx-auto max-w-[46ch] text-center",
-  // Features: a column in the top-left, beside the watch.
-  feature: "absolute top-[15svh] left-[8vw] w-[min(40rem,38vw)]",
+  // Features: a column left of the watch, its title in the top-left and the
+  // text centred on the page's height.
+  feature:
+    "absolute inset-y-0 left-[8vw] flex w-[min(40rem,38vw)] flex-col justify-center",
+  featureTitle: "absolute top-[15svh]",
   closing: "absolute inset-x-0 top-[14svh] text-center",
   stats: "absolute inset-x-0 bottom-[8svh] flex justify-center gap-[6vw]",
 };
@@ -37,6 +40,7 @@ const STACK = {
   settle: "text-center",
   intro: "mx-auto mt-10 max-w-[46ch] text-center",
   feature: "mx-auto w-full max-w-[46ch]",
+  featureTitle: "",
   closing: "text-center",
   stats: "mt-20 grid grid-cols-4 gap-8",
 };
@@ -223,14 +227,14 @@ export function TimeSection() {
             <div className={place("feature")}>
               <h3
                 data-lines
-                className="w-fit text-[clamp(4rem,6.25vw,7.5rem)] leading-[0.92] font-[500] tracking-[-0.02em] whitespace-nowrap uppercase"
+                className={`w-fit text-[clamp(4rem,6.25vw,7.5rem)] leading-[0.92] font-[500] tracking-[-0.02em] whitespace-nowrap uppercase ${place("featureTitle")}`}
               >
                 {feature.title}
               </h3>
               <p
                 data-lines
                 data-words
-                className={`${FEATURE_GAP} max-w-[22ch] text-[clamp(1.75rem,1.9vw,2.25rem)] leading-[1.25] font-[350] tracking-[-0.01em]`}
+                className={`${FEATURE_GAP} max-w-[22ch] text-[clamp(2rem,2.3vw,2.75rem)] leading-[1.25] font-[350] tracking-[-0.01em]`}
               >
                 {feature.line}
               </p>
