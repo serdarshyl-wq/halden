@@ -1,9 +1,9 @@
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { SplitText } from "gsap/SplitText";
-import { type Shot, TIME, watchPoint } from "@/config/time";
+import { type Shot, TIME, TURN_AT, watchPoint } from "@/config/time";
 import content from "@/content/time.json";
-import type { TimeRig, TimeState } from "@/lib/time-rig";
+import type { SceneRig, TimeState } from "@/lib/scene-rig";
 
 gsap.registerPlugin(SplitText);
 
@@ -37,7 +37,7 @@ const queryAll = <T extends Element>(root: Element, selector: string) => [
 // Builds the section's one scrubbed timeline: backdrop, watch, camera, text
 // and stats. Layout is read here, once; the update writes only.
 export function buildTime(
-  rig: TimeRig,
+  rig: SceneRig,
   section: HTMLElement,
   debug: HTMLElement | null,
 ) {
@@ -65,6 +65,7 @@ export function buildTime(
     reserve: rig.reserve,
     ...shot(TIME.shots.settle),
   };
+  rig.time = state;
   const clock = stage.querySelector<HTMLElement>("[data-local-time]");
   if (clock) clock.textContent = local.label;
 
@@ -104,7 +105,7 @@ export function buildTime(
     hero.style.setProperty("--center", String(state.center));
     backdrop.toggleAttribute("data-clear", state.fade >= 1);
 
-    const [, top, right, bottom] = rig.update(state);
+    const [, top, right, bottom] = rig.update();
     closing.style.setProperty("--closing-x", `${right + gap}px`);
     closing.style.setProperty("--closing-y", `${(top + bottom) / 2}px`);
 
@@ -165,9 +166,8 @@ export function buildTime(
 
   // Closing: the turn starts as the camera settles (power1.in); the second
   // line of its sentence comes in as the turn passes `closing.second`.
-  const turnAt = at("close") + move * 0.6;
   const second =
-    turnAt + (1 - turnAt) * Math.sqrt(TIME.closing.second / TIME.turn);
+    TURN_AT + (1 - TURN_AT) * Math.sqrt(TIME.closing.second / TIME.turn);
 
   // Text: each beat's lines rise in once its camera has nearly arrived and
   // leave upwards just before the next beat moves.
@@ -280,8 +280,8 @@ export function buildTime(
   // Closing: the watch starts to turn towards its back; the stats count up.
   timeline.to(
     state,
-    { turn: TIME.turn, duration: 1 - turnAt, ease: "power1.in" },
-    turnAt,
+    { turn: TIME.turn, duration: 1 - TURN_AT, ease: "power1.in" },
+    TURN_AT,
   );
   stats.forEach((stat, i) => {
     const start = TIME.stats.at + i * TIME.stats.step;
@@ -308,7 +308,8 @@ export function buildTime(
   const trigger = ScrollTrigger.create({
     trigger: section,
     start: "top top",
-    end: "bottom bottom",
+    // The beats; the stage stays pinned on through the hold.
+    end: () => `+=${TIME.length * stage.offsetHeight}`,
     scrub: true,
     animation: timeline,
     // The hand reads the time at the moment the section is entered.

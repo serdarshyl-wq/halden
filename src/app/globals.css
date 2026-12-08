@@ -5,6 +5,8 @@
   --color-black: #000000;
   --color-accent: #c8a96a;
   --color-ink: #0e0c0a;
+  --color-paper: #f5f2ec;
+  --color-accent-dark: #7a5c24;
 
   /* A whole word slides in from the left edge of its clipping window; 105%
      because tight tracking lets the last letter overhang its box. */
@@ -31,10 +33,46 @@
   --font-primary: var(--font-chillax);
   --font-secondary: var(--font-satoshi);
   --font-mono: var(--font-geist-mono);
+  --color-bg: var(--bg);
+  --color-fg: var(--fg);
+  --color-fg-muted: var(--fg-muted);
+  --color-accent-text: var(--accent-text);
 }
 
+/* Page theme from dark (--theme 0) to light (1). The Movement section scrubs
+   it on the root; without motion a light section sets it on itself. The
+   text crosses over in the middle fifth only, so it is never long the grey
+   the page passes through. */
 @layer base {
+  :root,
+  [data-theme] {
+    --bg: color-mix(
+      in oklab,
+      var(--color-ink),
+      var(--color-paper) calc(var(--theme) * 100%)
+    );
+    --fg: color-mix(
+      in oklab,
+      var(--color-white),
+      var(--color-ink) calc(clamp(0, (var(--theme) - 0.4) * 5, 1) * 100%)
+    );
+    --fg-muted: color-mix(in oklab, var(--fg) 70%, transparent);
+    --accent-text: color-mix(
+      in oklab,
+      var(--color-accent),
+      var(--color-accent-dark) calc(var(--theme) * 100%)
+    );
+  }
+
+  :root {
+    --theme: 0;
+  }
+
+  [data-theme="light"] {
+    --theme: 1;
+  }
+
   body {
-    @apply bg-ink text-white;
+    @apply bg-bg text-fg;
   }
 }

@@ -28,19 +28,35 @@ export type TimeState = {
   y: number;
 };
 
+// What the Movement section's timeline drives, each 0–1: the turn on to the
+// back, the camera to the back shot, the bracelet opening, Steel → Graphite,
+// the page from dark to light, the contact shadow.
+export type MovementState = {
+  back: number;
+  view: number;
+  open: number;
+  finish: number;
+  theme: number;
+  shadow: number;
+};
+
 // The case on screen (canvas px): left, top, right, bottom.
 export type CaseBox = [number, number, number, number];
 
-export type TimeRig = {
+export type SceneRig = {
   // Power reserve as exported (hours), shown until the section moves it.
   reserve: number;
-  update(state: TimeState): CaseBox;
+  // Each section's timeline writes its own state; update() draws them
+  // together, whichever section scrolled.
+  time: TimeState | null;
+  movement: MovementState;
+  update(): CaseBox;
 };
 
-let rig: TimeRig | null = null;
+let rig: SceneRig | null = null;
 const listeners = new Set<() => void>();
 
-export function setTimeRig(next: TimeRig | null) {
+export function setSceneRig(next: SceneRig | null) {
   rig = next;
   listeners.forEach((listener) => listener());
 }
@@ -50,7 +66,7 @@ function subscribe(listener: () => void) {
   return () => listeners.delete(listener);
 }
 
-export function useTimeRig() {
+export function useSceneRig() {
   return useSyncExternalStore(
     subscribe,
     () => rig,

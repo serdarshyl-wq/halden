@@ -64,8 +64,9 @@ function roundAngle(name: string) {
   if (/^bracelet_\d\d_link_\d\d$/.test(name)) return ROUND.link;
 }
 
-// Moves the bracelet from the wrist pose (0) to the round loop (1).
-function bracelet(scene: Object3D) {
+// Moves the bracelet from the wrist pose (0) to the round loop (1), then
+// opens the loop towards flat (`open` 0–1).
+export function bracelet(scene: Object3D) {
   const joints: {
     object: Object3D;
     base: Quaternion;
@@ -86,9 +87,9 @@ function bracelet(scene: Object3D) {
     });
   });
   const bend = new Quaternion();
-  return (t: number) => {
+  return (t: number, open = 0) => {
     for (const { object, base, flat, wrist, round } of joints) {
-      const angle = MathUtils.lerp(wrist, round, t);
+      const angle = MathUtils.lerp(MathUtils.lerp(wrist, round, t), flat, open);
       bend.setFromAxisAngle(JOINT_AXIS, angle - flat);
       object.quaternion.copy(base).multiply(bend);
     }

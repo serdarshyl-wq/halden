@@ -10,14 +10,14 @@ import {
 import { TIME } from "@/config/time";
 import content from "@/content/time.json";
 import { reached, useIntro } from "@/lib/intro-store";
-import { useTimeRig } from "@/lib/time-rig";
+import { useSceneRig } from "@/lib/scene-rig";
 import { buildTime } from "./time-timeline";
 import stillFrame from "../../public/images/time_still.webp";
 
 const LABEL =
   "font-mono text-[0.8125rem] font-[450] tracking-[0.2em] uppercase";
 const BODY =
-  "font-secondary text-[1.0625rem] leading-[1.65] font-[400] text-white/70";
+  "font-secondary text-[1.0625rem] leading-[1.65] font-[400] text-fg-muted";
 
 // In the pinned scene each beat's block waits unseen in its place; the
 // timeline brings its lines in. Without it (reduced motion, no WebGL) the
@@ -51,14 +51,17 @@ const STACK = {
 // word by word as the beat plays), the meta.
 const FEATURE_GAP = "mt-14";
 const META =
-  "font-mono text-[1.0625rem] font-[500] tracking-[0.2em] text-accent uppercase";
+  "font-mono text-[1.0625rem] font-[500] tracking-[0.2em] text-accent-text uppercase";
 // The dial's watch reaches into the column: from this meta item on, a line
 // of its own; below 1600px every item on its own line.
 const META_BREAK: Record<string, number> = { dial: 2 };
 
 const titleRows = content.title.split(/(?<=\.)\s+/);
 
-const SECTION_STYLE = { "--time-length": TIME.length } as CSSProperties;
+const SECTION_STYLE = {
+  "--time-length": TIME.length,
+  "--time-hold": TIME.hold,
+} as CSSProperties;
 const CLOSING_STYLE = { "--scale": TIME.closing.scale } as CSSProperties;
 
 const REDUCED = "(prefers-reduced-motion: reduce)";
@@ -76,7 +79,7 @@ const debugParam = () =>
 export function TimeSection() {
   const section = useRef<HTMLElement>(null);
   const debug = useRef<HTMLParagraphElement>(null);
-  const rig = useTimeRig();
+  const rig = useSceneRig();
   const opened = useIntro((s) => reached(s.stage, "opened"));
   const webgl = useIntro((s) => s.webgl);
   // The pinned scene needs WebGL and motion; the server renders the plain
@@ -131,7 +134,7 @@ export function TimeSection() {
       style={SECTION_STYLE}
       className={
         scene
-          ? "relative h-[calc((var(--time-length)+1)*100svh)]"
+          ? "relative h-[calc((var(--time-length)+var(--time-hold)+1)*100svh)]"
           : "relative px-10 py-32"
       }
     >
@@ -147,7 +150,7 @@ export function TimeSection() {
       >
         <p
           data-lines
-          className={`font-mono text-[2.125rem] font-[600] tracking-[0.2em] text-accent uppercase ${place("label")}`}
+          className={`font-mono text-[2.125rem] font-[600] tracking-[0.2em] text-accent-text uppercase ${place("label")}`}
         >
           {content.label}
         </p>
@@ -261,14 +264,14 @@ export function TimeSection() {
               </span>
             ))}
           </p>
-          <dl className={place("stats")}>
+          <dl data-stats className={place("stats")}>
             {content.stats.map((stat) => (
               <div
                 key={stat.label}
                 data-stat
                 className="flex flex-col-reverse items-start gap-3"
               >
-                <dt className={`${LABEL} text-[0.75rem] text-white/50`}>
+                <dt className={`${LABEL} text-[0.75rem] text-fg/50`}>
                   {stat.label}
                 </dt>
                 <dd className="flex items-baseline gap-2 text-[3.5rem] leading-none font-[500] tracking-[-0.02em]">

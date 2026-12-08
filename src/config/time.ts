@@ -140,7 +140,15 @@ export const TIME = {
   },
   // Stats appear one after another, each counting up over `count`.
   stats: { at: 0.87, step: 0.015, count: 0.03 },
+
+  // After the beats the stage stays pinned this many screens, under the
+  // Movement section, while its closing leaves.
+  hold: 1,
 } as const;
+
+// The closing turn starts as the camera settles into its shot.
+export const TURN_AT =
+  TIME.beats.find((beat) => beat.name === "close")!.at + TIME.move * 0.6;
 
 // A hero exit's scroll range: `screens` long, ending where the backdrop
 // starts to darken (screens past the lift's start).

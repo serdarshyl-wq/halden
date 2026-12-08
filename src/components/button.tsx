@@ -1,13 +1,13 @@
 import type { ComponentProps, ReactNode } from "react";
 
-// The site's button: a solid white pill whose right end, on hover or focus,
-// gives way to a round arrow. The whole width never changes: the surface is
+// The site's button: a solid pill in the text colour (white, ink on light
+// pages) whose right end, on hover or focus, gives way to a round arrow. The whole width never changes: the surface is
 // clipped back while the knob grows out of its left side, where the end was. Only clip-path and transforms move (no layout).
 const ROOT =
-  "group/button relative inline-flex h-11 items-center pr-[calc(1.75rem+var(--knob-gap)+var(--knob))] pl-7 font-secondary text-[0.9375rem] leading-none font-[450] tracking-normal text-black normal-case [--knob-gap:0.375rem] [--knob:2.75rem] rounded-full focus-visible:outline-1 focus-visible:outline-offset-4 focus-visible:outline-accent";
+  "group/button relative inline-flex h-11 items-center pr-[calc(1.75rem+var(--knob-gap)+var(--knob))] pl-7 font-secondary text-[0.9375rem] leading-none font-[450] tracking-normal text-bg normal-case [--knob-gap:0.375rem] [--knob:2.75rem] rounded-full focus-visible:outline-1 focus-visible:outline-offset-4 focus-visible:outline-accent";
 const MOTION =
   "duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none";
-const SURFACE_COLOR = "bg-white";
+const SURFACE_COLOR = "bg-fg";
 
 const SURFACE = `absolute inset-0 rounded-full ${SURFACE_COLOR} [clip-path:inset(0_0_0_0_round_9999px)] transition-[clip-path] ${MOTION} group-hover/button:[clip-path:inset(0_calc(var(--knob-gap)+var(--knob))_0_0_round_9999px)] group-focus-visible/button:[clip-path:inset(0_calc(var(--knob-gap)+var(--knob))_0_0_round_9999px)]`;
 // Centred on the whole pill at rest, on its own part once split.

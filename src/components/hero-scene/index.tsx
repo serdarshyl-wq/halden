@@ -23,7 +23,7 @@ import {
 } from "@/lib/intro-store";
 import { createCamera, frame } from "./frame";
 import { Roll, Shadow } from "./roll";
-import { TimeRig } from "./time-rig";
+import { Rig } from "./scene-rig";
 import { Watch } from "./watch";
 
 // three's loaders read the bytes the intro already downloaded.
@@ -104,7 +104,7 @@ export default function HeroScene() {
                 <Watch />
               </Roll>
             </group>
-            <TimeRig />
+            <Rig />
             <Ready />
           </Suspense>
         )}

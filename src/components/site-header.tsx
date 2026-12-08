@@ -40,8 +40,9 @@ const STYLE = {
 
 const FOCUS =
   "focus-visible:outline-1 focus-visible:outline-offset-8 focus-visible:outline-accent";
-// The current section's link is white, a gold rule drawn under it.
-const LINK = `relative text-white/70 transition-colors duration-300 hover:text-white aria-[current]:text-white after:absolute after:inset-x-0 after:-bottom-2 after:h-px after:origin-left after:scale-x-0 after:bg-accent after:transition-transform after:duration-500 after:ease-(--header-ease) aria-[current]:after:scale-x-100 ${FOCUS}`;
+// The current section's link at full strength, a gold rule drawn under it.
+// Hover fades opacity, not colour: the colour follows the scrubbed theme.
+const LINK = `relative text-fg opacity-70 transition-opacity duration-300 hover:opacity-100 aria-[current]:opacity-100 after:absolute after:inset-x-0 after:-bottom-2 after:h-px after:origin-left after:scale-x-0 after:bg-accent after:transition-transform after:duration-500 after:ease-(--header-ease) aria-[current]:after:scale-x-100 ${FOCUS}`;
 
 // Hero state by default (and with reduced motion); the intro variant holds
 // the H large under the line and the links above the page.
@@ -57,21 +58,24 @@ const PEN = `${PLACE} h-[calc(1.75rem*var(--mark-scale)+2*var(--pen-pad))] w-[ca
 const order = (n: number) => ({ "--order": n }) as CSSProperties;
 const layout = (seated: boolean) => (seated ? "hero" : "intro");
 
-// The section across the middle of the viewport, by its id.
+// The section under the top of the viewport, by its id (the later one
+// where pinned sections overlap), and its own theme: a light section sets
+// one when the page does not scrub it.
 function useActiveSection() {
-  const [active, setActive] = useState<string | null>(null);
+  const [active, setActive] = useState<{ id: string; theme?: string }>();
 
   useEffect(() => {
-    const inView = new Set<string>();
+    const inView = new Set<Element>();
     const observer = new IntersectionObserver(
       (entries) => {
         for (const entry of entries) {
-          if (entry.isIntersecting) inView.add(entry.target.id);
-          else inView.delete(entry.target.id);
+          if (entry.isIntersecting) inView.add(entry.target);
+          else inView.delete(entry.target);
         }
-        setActive([...inView].at(-1) ?? null);
+        const section = [...inView].at(-1) as HTMLElement | undefined;
+        setActive(section && { id: section.id, theme: section.dataset.theme });
       },
-      { rootMargin: "-50% 0px -50% 0px" },
+      { rootMargin: "0px 0px -99% 0px" },
     );
     for (const { href } of [...LEFT, ...RIGHT]) {
       const section = document.getElementById(href.slice(1));
@@ -83,13 +87,7 @@ function useActiveSection() {
   return active;
 }
 
-function Links({
-  items,
-  active,
-}: {
-  items: typeof LEFT;
-  active: string | null;
-}) {
+function Links({ items, active }: { items: typeof LEFT; active?: string }) {
   return items.map((item) => (
     <li key={item.href} className={DROP} style={order(item.order)}>
       <a
@@ -120,6 +118,7 @@ export function SiteHeader() {
   return (
     <header
       style={style}
+      data-theme={active?.theme}
       className="pointer-events-none fixed inset-x-0 top-0 z-50 pt-9 font-mono text-[0.8125rem] font-[450] tracking-[0.2em] uppercase"
     >
       <nav
@@ -131,13 +130,13 @@ export function SiteHeader() {
           inert={!seated}
           className="flex items-center justify-center gap-12"
         >
-          <Links items={LEFT} active={active} />
+          <Links items={LEFT} active={active?.id} />
         </ul>
         <Link
           href="/"
           aria-label="Halden"
           data-layout={layout(risen)}
-          className={`absolute top-1/2 left-1/2 aspect-[603/568] h-7 -translate-1/2 text-white transition-opacity duration-300 hover:opacity-70 ${FOCUS}`}
+          className={`absolute top-1/2 left-1/2 aspect-[603/568] h-7 -translate-1/2 text-fg transition-opacity duration-300 hover:opacity-70 ${FOCUS}`}
         >
           <HaldenMark className={MARK} />
           <MarkPen className={PEN} />
@@ -147,7 +146,7 @@ export function SiteHeader() {
           inert={!seated}
           className="flex items-center justify-center gap-12"
         >
-          <Links items={RIGHT} active={active} />
+          <Links items={RIGHT} active={active?.id} />
           <li className={DROP} style={order(RESERVE.order)}>
             <Button href={RESERVE.href}>{RESERVE.label}</Button>
           </li>
