@@ -20,7 +20,7 @@
     },
     {
       "title": "THE BALANCE",
-      "line": "It swings six times a second, so the hand never has to hurry.",
+      "line": "It beats six times a second, so the hand never has to hurry.",
       "meta": ["21,600 VPH", "BLUED HAIRSPRING", "THREE-SPOKE WHEEL"]
     }
   ],
@@ -32,7 +32,7 @@
       "label": "calibre"
     },
     {
-      "value": 39,
+      "value": 40,
       "unit": "",
       "label": "parts"
     },
