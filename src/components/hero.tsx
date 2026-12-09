@@ -42,10 +42,10 @@ const ZOOM =
 
 // One mask on the stack, so the layers never double up at the fore edge. The
 // fade ends at 86% of the photo, before it turns darker than the page colour,
-// and travels with it. Once the photos are gone (data-clear) only the watch
-// is left, and it melts away under the header so the links stay readable.
+// and travels with it. Once the photos are gone (data-clear) the watch is
+// whole; the header takes the colour that reads over it.
 const MASK =
-  "[mask-image:linear-gradient(to_bottom,black_calc(var(--photo-h)*0.7+var(--shift)),transparent_calc(var(--photo-h)*0.86+var(--shift)))] data-clear:[mask-image:linear-gradient(to_bottom,transparent_3.25rem,black_8.5rem)]";
+  "[mask-image:linear-gradient(to_bottom,black_calc(var(--photo-h)*0.7+var(--shift)),transparent_calc(var(--photo-h)*0.86+var(--shift)))] data-clear:[mask-image:none]";
 
 // The stage: one screen, pinned (with the scene) under every section that
 // follows in the page. Sticky only once the intro is gone: it makes a

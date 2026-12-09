@@ -42,10 +42,12 @@
 /* Page theme from dark (--theme 0) to light (1). The Movement section scrubs
    it on the root; without motion a light section sets it on itself. The
    text crosses over in the middle fifth only, so it is never long the grey
-   the page passes through. */
+   the page passes through. A [data-tone] element (the header's parts, text
+   over the scene) takes its own --theme, from what lies behind it. */
 @layer base {
   :root,
-  [data-theme] {
+  [data-theme],
+  [data-tone] {
     --bg: color-mix(
       in oklab,
       var(--color-ink),

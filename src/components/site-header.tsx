@@ -127,6 +127,7 @@ export function SiteHeader() {
       >
         <ul
           data-layout={layout(seated)}
+          data-tone="left"
           inert={!seated}
           className="flex items-center justify-center gap-12"
         >
@@ -136,6 +137,7 @@ export function SiteHeader() {
           href="/"
           aria-label="Halden"
           data-layout={layout(risen)}
+          data-tone="mark"
           className={`absolute top-1/2 left-1/2 aspect-[603/568] h-7 -translate-1/2 text-fg transition-opacity duration-300 hover:opacity-70 ${FOCUS}`}
         >
           <HaldenMark className={MARK} />
@@ -143,6 +145,7 @@ export function SiteHeader() {
         </Link>
         <ul
           data-layout={layout(seated)}
+          data-tone="right"
           inert={!seated}
           className="flex items-center justify-center gap-12"
         >

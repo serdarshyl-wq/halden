@@ -1,9 +1,7 @@
 import { useFrame, useThree } from "@react-three/fiber";
+import gsap from "gsap";
 import { useLayoutEffect, useRef } from "react";
 import {
-  AnimationClip,
-  AnimationMixer,
-  LoopRepeat,
   MathUtils,
   Matrix4,
   type Mesh,
@@ -22,9 +20,10 @@ import { TIME, watchPoint } from "@/config/time";
 import { reached, useIntro } from "@/lib/intro-store";
 import { type CaseBox, type SceneRig, setSceneRig } from "@/lib/scene-rig";
 import { boxInWatch } from "./bounds";
-import { createExplode } from "./explode";
+import { sampleCurve } from "./curve";
 import { createFinish } from "./finish";
-import { CAMERA, frame, framing, IMAGE } from "./frame";
+import { createMechanism } from "./mechanism";
+import { CAMERA, frame, framing } from "./frame";
 import { rollFade } from "./roll";
 import { createShadow } from "./shadow";
 import { useGltf } from "./use-gltf";
@@ -41,10 +40,6 @@ const reserveHours = (angle: number) =>
 
 // Points per rim of the case.
 const RIM = 32;
-
-// The camera frame's half width, as a tangent: the canvas spans it.
-const HALF_WIDTH =
-  (Math.tan(MathUtils.degToRad(CAMERA.fov / 2)) * IMAGE.width) / IMAGE.height;
 
 function find(root: Object3D, name: string) {
   const object = root.getObjectByName(name);
@@ -144,7 +139,8 @@ async function createRig(
   const offset = new Vector3();
   const point = new Vector3();
   const seen = new Matrix4();
-  const onAxis = new Vector3();
+  const up = new Vector3();
+  const toWatch = new Matrix4();
   let turn = NaN;
   let theme = NaN;
   let open = 0;
@@ -190,29 +186,41 @@ async function createRig(
   });
   for (const [object, quaternion] of joints) object.quaternion.copy(quaternion);
   watch.updateWorldMatrix(false, true);
-  const explode = createExplode(
-    watch,
-    MOVEMENT.explode.groups,
-    MOVEMENT.explode,
-  );
 
-  const mixer = new AnimationMixer(gltf.scene);
-  const swing = mixer.clipAction(
-    AnimationClip.findByName(gltf.animations, "balance_loop")!,
+  // The lid, off the back.
+  const { lid, path } = MOVEMENT;
+  const lidEase = gsap.parseEase(lid.ease);
+  const lidParts = watch.children.filter((child) =>
+    lid.parts.some((part) => child.name.startsWith(part)),
   );
-  swing.setLoop(LoopRepeat, Infinity);
-  let swinging = false;
+  const lidRest = lidParts.map((part) => part.position.clone());
+  let lidAt = 0;
+
+  // The path's keys as values (aim, from, distance, up, x, y); the back
+  // shot, first and last, is filled in as the camera stands.
+  const times = [0, ...path.keys.map((key) => key.at), path.length];
+  const values = [
+    [] as number[],
+    ...path.keys.map((key) => [
+      ...key.aim,
+      ...new Vector3(...key.from).normalize().toArray(),
+      key.distance,
+      ...(key.up ?? [0, 0, -1]),
+      key.x,
+      key.y,
+      ...key.tone,
+    ]),
+    [] as number[],
+  ];
+  const shot: number[] = [];
+
+  const mechanism = createMechanism(watch);
+  const tone: SceneRig["tone"] = [1, 1, 1, 1, 1];
 
   const back = BACK_SHOT;
-  const { line } = MOVEMENT;
-  const lineAngle = MathUtils.degToRad(line.angle);
-  // Off side on towards the back, which faces the canvas's left.
-  const lineView = axes.normal
-    .clone()
-    .multiplyScalar(Math.cos(lineAngle))
-    .addScaledVector(axes.three, -Math.sin(lineAngle));
   const [bx, by, bz] = watchPoint(back.at);
   const mix = (from: number, to: number, t: number) => from + (to - from) * t;
+  const clamp = (t: number) => Math.min(Math.max(t, 0), 1);
 
   const rig: SceneRig = {
     reserve: reserveHours(reserveHand.userData.angle_in_file_rad),
@@ -224,12 +232,18 @@ async function createRig(
       finish: 0,
       theme: 0,
       shadow: 0,
-      side: 0,
-      pack: 0,
+      lid: 0,
+      path: 0,
     },
-    marks: {
-      axis: [0, 0, 0],
-      layers: explode.layers.map(() => [0, 0, 0]),
+    tone,
+    slow(held) {
+      gsap.to(mechanism, {
+        timeScale: held ? MOVEMENT.slow.scale : 1,
+        duration: MOVEMENT.slow.ease,
+        ease: "power2.inOut",
+        overwrite: true,
+      });
+      invalidate();
     },
     update(): CaseBox {
       const s = rig.time;
@@ -242,8 +256,7 @@ async function createRig(
       settle.position.copy(to.position).multiplyScalar(s.settle);
       settle.quaternion.slerpQuaternions(identity, to.quaternion, s.settle);
       settle.scale.lerpVectors(one, to.scale, s.settle);
-      // On to the back, then a quarter back to side on.
-      const total = s.turn + m.back * MOVEMENT_TURN - m.side * 90;
+      const total = s.turn + m.back * MOVEMENT_TURN;
       if (total !== turn || m.theme !== theme) {
         turn = total;
         theme = m.theme;
@@ -263,20 +276,25 @@ async function createRig(
       }
       // Left alone until the section opens it, so the hero's lift keeps
       // its own pose.
-      if (m.open !== open) {
-        open = m.open;
-        pose(1, open * MOVEMENT.open);
+      const opened = m.open * MOVEMENT.open;
+      if (opened !== open) {
+        open = opened;
+        pose(1, open);
+      }
+      if (m.lid !== lidAt) {
+        lidAt = m.lid;
+        const up = lidEase(Math.min(m.lid / 0.4, 1));
+        const away = lidEase(Math.max((m.lid - 0.25) / 0.75, 0));
+        lidParts.forEach((part, i) => {
+          part.position.copy(lidRest[i]);
+          part.position.y -= lid.lift * up;
+          part.position.x -= lid.slide * away;
+          part.visible = part.name === lid.glass ? !m.lid : m.lid < 1;
+        });
       }
       finish.set(m.finish);
-      const travel = m.pack * explode.length;
-      explode.set(travel);
       shadow.set(m.shadow * MOVEMENT.shadow.opacity);
-      const on = m.back >= MOVEMENT.balanceFrom;
-      if (on !== swinging) {
-        swinging = on;
-        if (on) swing.reset().play();
-        else swing.stop();
-      }
+      mechanism.set(m);
 
       // The hand only ever moves forward to the visitor's time.
       const ahead = (((s.local - fileReading) % 12) + 12) % 12;
@@ -310,28 +328,42 @@ async function createRig(
         .multiplyScalar(Math.sin(polar))
         .addScaledVector(axes.normal, Math.cos(polar));
       let distance = mix(s.distance, back.distance, v);
+      framing.center = s.center;
       framing.x = mix(s.x, back.x, v);
-      // Then to the line, aimed on the axis: it follows the pack's lead
-      // once the lead is far enough out.
-      const k = m.side;
-      if (k > 0) {
-        const span =
-          (2 * HALF_WIDTH * line.distance) /
-          (seen.getMaxScaleOnAxis() * Math.cos(lineAngle));
-        const out = Math.max(0, by - explode.lead(travel) - line.follow * span);
-        aim.lerp(point.set(0, by - out, 0).applyMatrix4(seen), k);
-        offset.lerp(lineView, k).normalize();
-        distance = mix(distance, line.distance, k);
-        framing.x = mix(framing.x, line.x, k);
-      }
-      camera.position.copy(aim).addScaledVector(offset, distance);
-      camera.up
-        .copy(axes.twelve)
+      framing.y = mix(s.y, back.y, v);
+      up.copy(axes.twelve)
         .multiplyScalar(Math.cos(polar))
         .addScaledVector(axes.normal, Math.sin(polar));
+      // Then along the path, from the back shot and back to it; keys in
+      // the watch frame.
+      if (m.path > 0 && m.path < path.length) {
+        const unit = seen.getMaxScaleOnAxis();
+        toWatch.copy(seen).invert();
+        point.copy(aim).applyMatrix4(toWatch);
+        dir.copy(offset).transformDirection(toWatch);
+        values[0] = values[times.length - 1] = [
+          ...point.toArray(),
+          ...dir.toArray(),
+          distance / unit,
+          ...dir.copy(up).transformDirection(toWatch).toArray(),
+          framing.x,
+          framing.y,
+          ...path.backTone,
+        ];
+        sampleCurve(times, values, m.path, shot);
+        aim.fromArray(shot).applyMatrix4(seen);
+        offset.fromArray(shot, 3).transformDirection(seen);
+        distance = shot[6] * unit;
+        up.fromArray(shot, 7).transformDirection(seen);
+        framing.x = shot[10];
+        framing.y = shot[11];
+        for (let i = 0; i < tone.length; i++) tone[i] = clamp(shot[12 + i]);
+      } else {
+        tone.fill(1);
+      }
+      camera.position.copy(aim).addScaledVector(offset, distance);
+      camera.up.copy(up);
       camera.lookAt(aim);
-      framing.center = s.center;
-      framing.y = mix(s.y, back.y, v);
       frame(camera, size.current.width, size.current.height);
       camera.updateMatrixWorld();
 
@@ -344,18 +376,6 @@ async function createRig(
         point.y = ((1 - point.y) / 2) * height;
         return point;
       };
-      if (travel > 0) {
-        const { axis, layers } = rig.marks;
-        axis[0] = canvas(onAxis.set(0, explode.lead(travel), 0)).x;
-        axis[1] = canvas(onAxis.set(0, explode.back, 0)).x;
-        axis[2] = point.y;
-        explode.layers.forEach((layer, i) => {
-          const mark = layers[i];
-          mark[0] = canvas(onAxis.set(0, layer.y, 0)).x;
-          mark[1] = canvas(onAxis.set(0, layer.y, layer.reach)).y;
-          mark[2] = explode.landed(layer, travel);
-        });
-      }
       const box: CaseBox = [Infinity, Infinity, -Infinity, -Infinity];
       for (const local of shape) {
         canvas(local);
@@ -370,14 +390,13 @@ async function createRig(
 
   return {
     rig,
-    // The balance swings in real time while the back is shown.
+    // The calibre runs in real time, slowed when held.
     tick(delta: number) {
-      if (!swinging) return;
-      mixer.update(Math.min(delta, 1 / 20));
+      if (!mechanism.tick(Math.min(delta, 1 / 20))) return;
       invalidate();
     },
     dispose() {
-      mixer.stopAllAction();
+      gsap.killTweensOf(mechanism);
       shadow.dispose();
     },
   };

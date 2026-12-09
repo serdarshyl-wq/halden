@@ -12,6 +12,8 @@ import content from "@/content/time.json";
 import { reached, useIntro } from "@/lib/intro-store";
 import { useSceneRig } from "@/lib/scene-rig";
 import { META } from "./meta";
+import { Feature, FEATURE_PLACE } from "./feature";
+import { Stats } from "./stats";
 import { buildTime } from "./time-timeline";
 import stillFrame from "../../public/images/time_still.webp";
 
@@ -28,11 +30,6 @@ const PLACE = {
   label: "absolute right-10 bottom-9 -mr-[0.2em]",
   settle: "absolute inset-x-10 top-1/2 -translate-y-1/2 text-center",
   intro: "absolute inset-x-0 bottom-[9svh] mx-auto max-w-[46ch] text-center",
-  // Features: a column left of the watch, its title in the top-left and the
-  // text centred on the page's height.
-  feature:
-    "absolute inset-y-0 left-[8vw] flex w-[min(40rem,38vw)] flex-col justify-center",
-  featureTitle: "absolute top-[15svh]",
   // Right of the case, level with it: set from its projection.
   closing: "absolute top-(--closing-y) left-(--closing-x) -translate-y-1/2",
   // Across the content width, from the watch's left edge.
@@ -42,17 +39,11 @@ const STACK = {
   label: "mb-8 text-center",
   settle: "text-center",
   intro: "mx-auto mt-10 max-w-[46ch] text-center",
-  feature: "mx-auto w-full max-w-[46ch]",
-  featureTitle: "",
   closing: "text-center",
   stats: "mt-20 grid grid-cols-4 gap-8",
 };
 
-// Feature text in three voices, one step apart: the title, the line (lit
-// word by word as the beat plays), the meta.
-const FEATURE_GAP = "mt-14";
-// The dial's watch reaches into the column: from this meta item on, a line
-// of its own; below 1600px every item on its own line.
+// The dial's watch reaches into the column: its meta breaks from this item.
 const META_BREAK: Record<string, number> = { dial: 2 };
 
 const titleRows = content.title.split(/(?<=\.)\s+/);
@@ -211,43 +202,18 @@ export function TimeSection() {
           ] as const
         ).map(([name, feature]) => (
           <div key={name} data-beat={name} className={hidden}>
-            <div className={place("feature")}>
-              <h3
-                data-lines
-                className={`w-fit text-[clamp(4rem,6.25vw,7.5rem)] leading-[0.92] font-[500] tracking-[-0.02em] whitespace-nowrap uppercase ${place("featureTitle")}`}
-              >
-                {feature.title}
-              </h3>
-              <p
-                data-lines
-                data-words
-                className={`${FEATURE_GAP} max-w-[22ch] text-[clamp(2rem,2.3vw,2.75rem)] leading-[1.25] font-[350] tracking-[-0.01em]`}
-              >
-                {feature.line}
-              </p>
-              {/* One line, items apart by a dot; stacked when it would not
-                fit (data-stack, set from the layout). */}
-              <ul
-                data-meta-list
-                data-stack={scene ? undefined : ""}
-                className={`group ${FEATURE_GAP} flex whitespace-nowrap data-stack:flex-col data-stack:gap-2 ${name in META_BREAK ? "flex-wrap gap-y-2 max-[100rem]:flex-col" : ""} ${META}`}
-              >
-                {feature.meta.map((item, i) => (
-                  <li
-                    key={item}
-                    data-meta
-                    className={`not-first:before:mx-3 not-first:before:content-['·'] group-data-stack:before:hidden ${name in META_BREAK ? "max-[100rem]:before:hidden" : ""} ${i === META_BREAK[name] ? "basis-full before:hidden max-[100rem]:basis-auto" : ""}`}
-                  >
-                    {item}
-                  </li>
-                ))}
-              </ul>
+            <Feature
+              feature={feature}
+              place={FEATURE_PLACE[scene ? "scene" : "stack"]}
+              scene={scene}
+              metaBreak={META_BREAK[name]}
+            >
               {name === "hand" && TIME.showLocalTime && scene && (
                 <p data-meta aria-hidden className={`mt-5 ${META}`}>
                   <span data-local-time />
                 </p>
               )}
-            </div>
+            </Feature>
           </div>
         ))}
 
@@ -263,30 +229,7 @@ export function TimeSection() {
               </span>
             ))}
           </p>
-          <dl data-stats className={place("stats")}>
-            {content.stats.map((stat) => (
-              <div
-                key={stat.label}
-                data-stat
-                className="flex flex-col-reverse items-start gap-3"
-              >
-                <dt className={`${LABEL} text-[0.75rem] text-fg/50`}>
-                  {stat.label}
-                </dt>
-                <dd className="flex items-baseline gap-2 text-[3.5rem] leading-none font-[500] tracking-[-0.02em]">
-                  <span data-count aria-hidden>
-                    {stat.value}
-                  </span>
-                  <span className="sr-only">{stat.value}</span>
-                  {stat.unit && (
-                    <span className="text-[1.25rem] font-[450] tracking-normal">
-                      {stat.unit}
-                    </span>
-                  )}
-                </dd>
-              </div>
-            ))}
-          </dl>
+          <Stats stats={content.stats} className={place("stats")} />
         </div>
 
         {debugging && (

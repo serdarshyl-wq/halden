@@ -13,8 +13,12 @@ import { TIME } from "@/config/time";
 import content from "@/content/movement.json";
 import { reached, useIntro } from "@/lib/intro-store";
 import { useSceneRig } from "@/lib/scene-rig";
+import { INTRO } from "@/config/intro";
+import { Feature, FEATURE_PLACE } from "./feature";
 import { META } from "./meta";
 import { buildMovement } from "./movement-timeline";
+import { SlowControl } from "./slow-control";
+import { Stats } from "./stats";
 import stillFrame from "../../public/images/movement_still.webp";
 
 // Time's voices: the opening's label and title, a feature's line (lit word
@@ -53,9 +57,15 @@ const HALF = {
 const HALF_TOP = "absolute top-[calc(var(--case-y)+var(--title)*0.44+2.5rem)]";
 const DOT = "not-first:before:mx-3 not-first:before:content-['·']";
 
-// The explode's labels, under each group as it lands: number and name.
-const LAYER =
-  "absolute top-0 left-0 pt-5 font-mono text-[0.8125rem] font-[500] tracking-[0.2em] whitespace-nowrap text-accent-text uppercase opacity-0";
+// The closing, Time's closing voice.
+const CLOSING =
+  "text-[clamp(2.5rem,3.6vw,4.5rem)] leading-[1.1] font-[300] tracking-[-0.015em]";
+const COUNTER_TEXT = "text-fg/50";
+
+// In the scene the stats sit in pairs either side of the case, in columns
+// of one width, clear of the watch below it and of the counter.
+const STATS_AROUND =
+  "grid-cols-[1fr_repeat(2,9rem)_calc(var(--case-right)-var(--case-left)-5rem)_repeat(2,9rem)_1fr] gap-x-10 [&>:nth-child(1)]:col-start-2 [&>:nth-child(3)]:col-start-5";
 
 const split = content.title.lastIndexOf(" ");
 const lead = content.title.slice(0, split);
@@ -202,22 +212,82 @@ export function MovementSection() {
             </div>
           )}
         </div>
-        {scene && (
-          <>
+        {/* The stops' text, its colour set by what lies behind it. */}
+        {content.features.map((feature, i) => {
+          const stop = MOVEMENT.stops[i];
+          return (
             <div
-              data-axis
-              aria-hidden
-              className="absolute top-0 left-0 h-px w-px origin-left bg-accent opacity-0"
-            />
-            <ol aria-label="The calibre, layer by layer">
-              {content.layers.map((name, i) => (
-                <li key={name} data-layer className={LAYER}>
-                  {String(i + 1).padStart(2, "0")} — {name}
-                </li>
-              ))}
-            </ol>
-          </>
+              key={stop.name}
+              data-stop={stop.name}
+              data-tone
+              className={scene ? "text-fg opacity-0" : "mt-28"}
+            >
+              <Feature
+                feature={feature}
+                place={FEATURE_PLACE[scene ? "scene" : "stack"]}
+                scene={scene}
+              >
+                {stop.name === "balance" && scene && (
+                  <div data-meta className="mt-12">
+                    <SlowControl label={content.slow} />
+                  </div>
+                )}
+              </Feature>
+            </div>
+          );
+        })}
+
+        {/* The closing either side of the case, the stats along the foot. */}
+        <div data-beat="close" className={scene ? "opacity-0" : "mt-28"}>
+          <p className={`${CLOSING} ${scene ? "" : "text-center"}`}>
+            {content.closing.map((line, i) => (
+              <Fragment key={line}>
+                {i > 0 && " "}
+                <span
+                  data-lines
+                  data-words
+                  className={scene ? (i ? PLACE.last : PLACE.lead) : "block"}
+                >
+                  {line}
+                </span>
+              </Fragment>
+            ))}
+          </p>
+          <Stats
+            stats={content.stats}
+            className={
+              scene
+                ? `absolute inset-x-0 bottom-[8svh] grid ${STATS_AROUND}`
+                : "mt-20 grid grid-cols-4 gap-8"
+            }
+          />
+        </div>
+
+        {/* Hours wound, in the intro's counter. */}
+        {scene && (
+          <div
+            data-counter
+            data-tone
+            aria-hidden
+            className={`absolute right-10 bottom-9 text-right font-mono uppercase opacity-0 ${COUNTER_TEXT}`}
+          >
+            <p className="mb-3 text-[0.6875rem] tracking-[0.24em]">
+              {content.counter}
+            </p>
+            <div className="flex items-baseline gap-[0.9em] leading-none">
+              <span className="relative inline-block overflow-hidden text-[clamp(3.5rem,5.2vw,6.5rem)] font-normal tracking-[-0.04em] text-fg tabular-nums">
+                <span className="opacity-0">00</span>
+                <span data-digits className="absolute inset-0">
+                  00
+                </span>
+              </span>
+              <span className="text-[0.8125rem] tracking-[0.2em]">
+                / {INTRO.hours} H
+              </span>
+            </div>
+          </div>
         )}
+
         {still && (
           <Image
             src={stillFrame}
