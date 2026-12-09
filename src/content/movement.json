@@ -33,6 +33,7 @@
   ],
   "counter": "Winding",
   "slow": "Hold to slow time",
+  "slowed": "Time slowed",
   "closing": ["Nothing hidden.", "Nothing extra."],
   "stats": [
     {

@@ -59,6 +59,14 @@ export type SceneRig = {
   tone: [number, number, number, number, number];
   // Hold to slow time: the calibre eases to its slow scale, or back.
   slow(held: boolean): void;
+  // The balance as it runs, read after each frame the scene draws.
+  balance: {
+    readonly swing: number;
+    readonly beat: number;
+    readonly timeScale: number;
+  };
+  // Calls `listener` after each frame the scene draws; returns its removal.
+  onFrame(listener: () => void): () => void;
   update(): CaseBox;
 };
 

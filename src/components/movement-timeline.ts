@@ -37,6 +37,8 @@ export function buildMovement(rig: SceneRig, section: HTMLElement) {
     counter,
   ];
   const tones = [...zones, ...stops];
+  const veil = section.querySelector<HTMLElement>("[data-veil]")!;
+  const veiled = { level: 0 };
   fitMeta(section);
   const mark = zones[1];
   const { lid, path, text: stopText, closing: end } = MOVEMENT;
@@ -81,6 +83,9 @@ export function buildMovement(rig: SceneRig, section: HTMLElement) {
       else el.style.setProperty("--theme", String(tone));
     });
     count(woundAt(state.path));
+    // The veil only where the text is light, over the movement.
+    const textTone = rig.tone[rig.tone.length - 1];
+    veil.style.opacity = String(along ? veiled.level * (1 - textTone) : 0);
     const t = timeline.time();
     control.inert = t < shown[0] || t > shown[1];
   };
@@ -342,6 +347,9 @@ export function buildMovement(rig: SceneRig, section: HTMLElement) {
     const out = onPath(stop.to + stopText.after);
     beat(stops[i], start, start + (out - start) * text.lit, out);
     if (stop.name === "balance") shown = [start, out];
+    timeline
+      .to(veiled, { level: 1, duration: screens(text.in) }, start)
+      .to(veiled, { level: 0, duration: screens(text.out) }, out);
   });
 
   // The counter comes in as the lid lifts and stays; the closing rises
@@ -437,6 +445,7 @@ export function buildMovement(rig: SceneRig, section: HTMLElement) {
         counter,
         number,
         target,
+        veil,
         ...words,
       ],
       {

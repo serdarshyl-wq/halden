@@ -207,6 +207,16 @@ export function MovementSection() {
             </div>
           )}
         </div>
+        {/* Over the movement a veil from the left keeps the stops' text
+          readable: ink fading out by the middle of the page. */}
+        {scene && (
+          <div
+            data-veil
+            aria-hidden
+            className="absolute inset-y-0 left-0 w-[62vw] bg-[radial-gradient(ellipse_100%_75%_at_0%_50%,color-mix(in_oklab,var(--color-ink)_82%,transparent),color-mix(in_oklab,var(--color-ink)_45%,transparent)_45%,transparent_100%)] opacity-0"
+          />
+        )}
+
         {/* The stops' text, its colour set by what lies behind it. */}
         {content.features.map((feature, i) => {
           const stop = MOVEMENT.stops[i];
@@ -224,7 +234,7 @@ export function MovementSection() {
               >
                 {stop.name === "balance" && scene && (
                   <div data-meta className="mt-12">
-                    <SlowControl label={content.slow} />
+                    <SlowControl label={content.slow} held={content.slowed} />
                   </div>
                 )}
               </Feature>

@@ -115,6 +115,10 @@ export function createMechanism(watch: Object3D) {
 
   const mechanism = {
     timeScale: 1,
+    // The balance as drawn: its swing (−1 to 1 of the amplitude) and the
+    // beats so far.
+    swing: 0,
+    beat: 0,
 
     // From the section's state; scroll-driven parts move here.
     set(m: MovementState) {
@@ -184,6 +188,7 @@ export function createMechanism(watch: Object3D) {
       }
       const a = size * Math.sin(theta);
       swing(a);
+      mechanism.swing = a / amplitude;
       for (const spring of springs) {
         const morph = spring.morphTargetDictionary!;
         const weights = spring.morphTargetInfluences!;
@@ -199,6 +204,7 @@ export function createMechanism(watch: Object3D) {
         ? (now - beats) / steps
         : escapeRate * train.rate * dt;
       beats = now;
+      mechanism.beat = now;
       // Frames go on while the stop waits for the first beat.
       let moving = beating || (stillAt >= 0 && !running);
       for (const wheel of wheels) {

@@ -215,6 +215,7 @@ async function createRig(
   const shot: number[] = [];
 
   const mechanism = createMechanism(watch);
+  const frames = new Set<() => void>();
   const tone: SceneRig["tone"] = [1, 1, 1, 1, 1];
 
   const back = BACK_SHOT;
@@ -236,6 +237,11 @@ async function createRig(
       path: 0,
     },
     tone,
+    balance: mechanism,
+    onFrame(listener) {
+      frames.add(listener);
+      return () => frames.delete(listener);
+    },
     slow(held) {
       gsap.to(mechanism, {
         timeScale: held ? MOVEMENT.slow.scale : 1,
@@ -392,8 +398,9 @@ async function createRig(
     rig,
     // The calibre runs in real time, slowed when held.
     tick(delta: number) {
-      if (!mechanism.tick(Math.min(delta, 1 / 20))) return;
-      invalidate();
+      const moving = mechanism.tick(Math.min(delta, 1 / 20));
+      frames.forEach((listener) => listener());
+      if (moving) invalidate();
     },
     dispose() {
       gsap.killTweensOf(mechanism);
