@@ -75,6 +75,9 @@ export type SceneRig = {
   // mark, right links, the counter and the stops' text: 1 paper, 0 the
   // movement.
   tone: [number, number, number, number, number];
+  // Loads the Bracelet section's long bracelet in the background (once);
+  // until it is in, the camera travels the watch's own.
+  road(): void;
   // Hold to slow time: the calibre eases to its slow scale, or back.
   slow(held: boolean): void;
   // The balance as it runs, read after each frame the scene draws.

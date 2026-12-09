@@ -14,9 +14,10 @@ export type FlyKey = {
   fov: number;
 };
 
-// The camera's way down, then along.
+// The camera's way down, then along (the long bracelet's scroll, in
+// screens: one value).
 const FLY = { at: 0.5, length: 2.6 };
-const TRAVEL = { at: FLY.at + FLY.length + 0.3, length: 4.6 };
+const TRAVEL = { at: FLY.at + FLY.length + 0.3, length: 8.5 };
 const ARRIVE = { at: TRAVEL.at + TRAVEL.length - 0.6, length: 1.1 };
 
 export const BRACELET = {
@@ -67,16 +68,16 @@ export const BRACELET = {
   // On the bracelet: the eye `height` mm over its top, looking `pitch`
   // degrees down (the horizon about a third down the screen), `fov`
   // degrees; its aim `ahead` mm along its view. It starts over the first
-  // link (`from`, z) and travels to `to` as the scroll goes, a slight
-  // sway either side (`sway` mm) and roll (`roll` degrees), `waves` times
-  // over the way.
+  // link (`from`, z) and travels to `stop` mm short of the clasp's emblem
+  // as the scroll goes, a slight sway either side (`sway` mm) and roll
+  // (`roll` degrees), `waves` times over the way.
   camera: {
     height: 5,
     pitch: 11,
     fov: 52,
     ahead: 30,
     from: -23,
-    to: -64,
+    stop: 25,
     sway: 0.35,
     roll: 0.6,
     waves: 1.5,
@@ -101,20 +102,28 @@ export const BRACELET = {
   // the reflections run along the links.
   env: { intensity: 1.15, tilt: -30, turn: 70, flow: 40 },
 
+  // On the long bracelet, only its links from `behind` mm behind the eye
+  // to `beyond` mm ahead (past the fog) are drawn.
+  cull: { behind: 4, beyond: 90 },
+
   // Contact shadow on the ground under the flat bracelet.
   shadow: { opacity: 0.55, size: 1024, blur: 5, pad: 8 },
 
   // The title in the scene, word by word on the ground under the bracelet,
   // read from the camera: Chillax 500 caps, `size` mm, drawn `stretch`
-  // times longer along the way (as road markings), centred at each `at`
-  // (z), `lift` mm over the ground.
+  // times longer along the way (as road markings), each centred on a link
+  // of the long bracelet (number, 1–67; on the real one, the link as far
+  // along), `lift` mm over the ground.
   words: {
     size: 10,
     stretch: 1.5,
-    at: [-36, -58, -80, -102],
+    links: [10, 25, 40, 55],
     lift: 0.03,
     color: "#0e0c0a",
   },
+
+  // The four captions' stops, by link as the words (stage two).
+  captions: { links: [6, 22, 38, 54] },
 
   // The label and intro halves, either side of the screen as the camera
   // comes down (shares of the way down), gone as it starts along.

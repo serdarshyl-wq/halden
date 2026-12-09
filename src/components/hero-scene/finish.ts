@@ -148,6 +148,14 @@ export async function createFinish(
   return {
     // Finish materials swapped in: not in the scene until then.
     swapped: [...swapped],
+    // Another mesh showing one of the watch's materials (as its Steel)
+    // follows that material through the finishes.
+    follow(mesh: Mesh) {
+      const track = tracks.find((t) => t.shown[0] === mesh.material);
+      if (!track) return;
+      tracks.push({ ...track, mesh });
+      at = -1;
+    },
     set(t: number) {
       if (t === at) return;
       at = t;

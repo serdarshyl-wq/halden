@@ -3,6 +3,7 @@ import gsap from "gsap";
 import { useEffect, useLayoutEffect, useRef } from "react";
 import {
   type Fog,
+  type Material,
   MathUtils,
   Matrix4,
   type Mesh,
@@ -14,10 +15,11 @@ import {
   Vector3,
   type WebGLRenderer,
 } from "three";
-import type { GLTF } from "three/addons/loaders/GLTFLoader.js";
+import { type GLTF, GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import type { Text } from "troika-three-text";
 import { BRACELET } from "@/config/bracelet";
-import { HERO_ASSETS, LIFT } from "@/config/hero";
+import { HERO_ASSETS, LIFT, ROAD } from "@/config/hero";
 import { BACK_SHOT, MOVEMENT, MOVEMENT_TURN } from "@/config/movement";
 import { TIME, watchPoint } from "@/config/time";
 import { reached, useIntro } from "@/lib/intro-store";
@@ -184,6 +186,14 @@ async function createRig(
   for (const material of finish.swapped) {
     materials.push([material, material.userData.env_gain ?? 1]);
   }
+  // The watch's own materials by name, as loaded (Steel), for the long
+  // bracelet.
+  const own = new Map<string, Material>();
+  watch.traverse((object) => {
+    const mesh = object as Mesh;
+    if (mesh.isMesh)
+      own.set((mesh.material as Material).name, mesh.material as Material);
+  });
   const pose = bracelet(watch);
   const joints: [Object3D, Quaternion][] = [];
   watch.traverse((object) => joints.push([object, object.quaternion.clone()]));
@@ -257,6 +267,8 @@ async function createRig(
   const view: View = [];
   const fog = scene.fog as Fog;
   let envKey = "";
+  let road: Promise<void> | null = null;
+  let live = true;
 
   const rig: SceneRig = {
     reserve: reserveHours(reserveHand.userData.angle_in_file_rad),
@@ -283,6 +295,24 @@ async function createRig(
     },
     eye: { z: 0, width: 0 },
     tone,
+    road() {
+      road ??= new GLTFLoader()
+        .setMeshoptDecoder(MeshoptDecoder)
+        .loadAsync(ROAD.desktop)
+        .then((loaded) => {
+          if (!live) return;
+          flat.useRoad(find(loaded.scene, "halden_bracelet_road"), (mesh) => {
+            const material = own.get((mesh.material as Material).name);
+            if (!material) return;
+            (mesh.material as Material).dispose();
+            mesh.material = material;
+            finish.follow(mesh);
+          });
+          envKey = "";
+          rig.update();
+        })
+        .catch(() => {});
+    },
     balance: mechanism,
     active: mechanism.active,
     onFrame(listener) {
@@ -363,6 +393,9 @@ async function createRig(
           part.visible = part.name === lid.glass ? !m.lid : m.lid < 1;
         });
       }
+      // The long bracelet as this one lies flat; never once along it.
+      if (b.flat < 1) flat.show(false);
+      else if (!b.travel) flat.show(true);
       finish.set(m.finish + b.gold);
       shadow.set(m.shadow * MOVEMENT.shadow.opacity * (1 - b.back));
       flat.shadow.set(b.shadow * BRACELET.shadow.opacity);
@@ -459,6 +492,7 @@ async function createRig(
         if (b.arrive > 0) flat.arriving(b.arrive, view);
         else if (b.fly >= 1) flat.onBracelet(b.travel, view);
         else {
+          flat.onBracelet(0, flyValues[flyValues.length - 1]);
           flyValues[0] = [
             ...point.copy(aim).applyMatrix4(toWatch).toArray(),
             ...dir.copy(offset).transformDirection(toWatch).toArray(),
@@ -494,6 +528,7 @@ async function createRig(
           .applyMatrix4(toWatch).z;
         rig.eye.z = z;
         rig.eye.width = flat.widthAt(z);
+        flat.cull(b.fly < 1 ? null : z);
       }
       camera.position.copy(aim).addScaledVector(offset, distance);
       camera.up.copy(up);
@@ -532,6 +567,7 @@ async function createRig(
       if (moving) invalidate();
     },
     dispose() {
+      live = false;
       gsap.killTweensOf(mechanism);
       shadow.dispose();
       flat.dispose();

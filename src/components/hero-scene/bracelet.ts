@@ -1,6 +1,7 @@
 import {
   Group,
   MathUtils,
+  type Mesh,
   MeshBasicMaterial,
   type Object3D,
   Quaternion,
@@ -11,12 +12,13 @@ import {
 import type { Text } from "troika-three-text";
 import { BRACELET } from "@/config/bracelet";
 import content from "@/content/bracelet.json";
+import settings from "../../../public/models/road_settings.json";
 import { boxInWatch } from "./bounds";
 import { createShadow } from "./shadow";
 
 const FONT = new URL("../../fonts/Chillax-Medium.woff", import.meta.url).href;
 const WORDS = content.title.join(" ").toUpperCase().split(" ");
-const { camera: eye, arrive } = BRACELET;
+const { camera: eye, arrive, words: lay } = BRACELET;
 
 // The twelve side, case to clasp.
 const CHAIN = [
@@ -44,36 +46,127 @@ const DISTANCE = 6;
 const UP = 7;
 const FOV = 12;
 
+// Along a bracelet, case to clasp: its parts (centre z, top, width), its
+// links' z by number, the emblem's top.
+type Part = { z: number; top: number; width: number };
+type Track = { parts: Part[]; links: number[]; emblem: Vector3 };
+
+// The long bracelet, as its settings give it (export notes 20).
+const LONG: Track = {
+  parts: [
+    {
+      z: settings.start[2],
+      top: settings.start[1],
+      width: settings.width.start_mm,
+    },
+    ...settings.links.map((link) => ({
+      z: link.center[2],
+      top: link.top_y_mm,
+      width: link.width_mm,
+    })),
+    {
+      z: settings.clasp.center[2],
+      top: settings.clasp.top_y_mm,
+      width: settings.width.end_mm,
+    },
+  ],
+  links: settings.links.map((link) => link.center[2]),
+  emblem: new Vector3(
+    0,
+    settings.clasp.emblem.top_y_mm,
+    settings.clasp.emblem.center[2],
+  ),
+};
+
 // The bracelet laid flat, as the camera travels it: built in the flat pose
-// (the caller's), measured from the model. Its contact shadow on the ground
-// under it and the title's words on that ground.
+// (the caller's), measured from the model. Its twelve side gives way to the
+// long bracelet, once that is in (useRoad) and while it lies flat. Each
+// has its contact shadow on the ground under it; the title's words lie on
+// that ground.
 export function createBracelet(
   gl: WebGLRenderer,
   scene: Scene,
   watch: Object3D,
   invalidate: () => void,
 ) {
-  // Each part's own box along the chain: where it is, its top and width.
-  const parts = CHAIN.map((name) => {
-    const box = boxInWatch(watch, find(watch, `${name}_mesh`));
-    return {
-      z: (box.min.z + box.max.z) / 2,
-      top: box.max.y,
-      bottom: box.min.y,
-      width: box.max.x - box.min.x,
-    };
-  }).sort((a, b) => b.z - a.z);
-  const links = parts.slice(1, 28);
-  const ground = Math.min(...links.map((link) => link.bottom)) - 0.02;
+  // Each part's own box along the chain.
+  const boxes = CHAIN.map((name) =>
+    boxInWatch(watch, find(watch, `${name}_mesh`)),
+  ).sort((a, b) => b.max.z + b.min.z - (a.max.z + a.min.z));
+  const parts = boxes.map((box) => ({
+    z: (box.min.z + box.max.z) / 2,
+    top: box.max.y,
+    width: box.max.x - box.min.x,
+  }));
+  const ground = Math.min(...boxes.slice(1, 28).map((b) => b.min.y)) - 0.02;
   const emblem = boxInWatch(watch, find(watch, "clasp_emblem_mesh"));
-  const target = new Vector3(
-    0,
-    emblem.max.y,
-    (emblem.min.z + emblem.max.z) / 2,
-  );
+  const real: Track = {
+    parts,
+    links: parts.slice(1, 28).map((part) => part.z),
+    emblem: new Vector3(0, emblem.max.y, (emblem.min.z + emblem.max.z) / 2),
+  };
+  const twelve = find(watch, "bracelet_12_end");
+  let track = real;
+
+  const shadowAt = () =>
+    createShadow(gl, scene, watch, {
+      ...BRACELET.shadow,
+      gap: 0,
+      offset: 0,
+      color: "#0e0c0a",
+      at: ground + 0.01,
+    });
+  const shadows = {
+    real: shadowAt(),
+    road: null as ReturnType<typeof shadowAt> | null,
+  };
+  const shadow = () => (track === LONG ? shadows.road! : shadows.real);
+
+  // A link's z by its number on the long bracelet; on the real one, the
+  // link as far along.
+  const linkZ = (n: number) => {
+    const { links } = track;
+    const i = Math.round(
+      ((n - 1) * (links.length - 1)) / (LONG.links.length - 1),
+    );
+    return links[MathUtils.clamp(i, 0, links.length - 1)];
+  };
+
+  // The words, once their font is read (troika, loaded with them).
+  const words = new Group();
+  words.visible = false;
+  watch.add(words);
+  const place = () =>
+    words.children.forEach((text, i) => {
+      text.position.set(0, ground + lay.lift, linkZ(lay.links[i]));
+    });
+  import("troika-three-text").then(({ Text }) => {
+    for (const word of WORDS) {
+      const text = new Text();
+      text.text = word;
+      text.font = FONT;
+      text.fontSize = lay.size;
+      text.letterSpacing = -0.02;
+      text.anchorX = "center";
+      text.anchorY = "middle";
+      text.color = lay.color;
+      text.material = new MeshBasicMaterial({ toneMapped: false });
+      // Flat on the ground, read from the camera: tops towards the clasp.
+      text.rotation.x = -Math.PI / 2;
+      text.scale.set(1, lay.stretch, 1);
+      words.add(text);
+      text.sync(invalidate);
+    }
+    place();
+  });
+
+  // The long bracelet, in the watch frame; its links by z, to leave out
+  // those behind the camera and past the fog.
+  let road: { root: Object3D; links: [Object3D, number][] } | null = null;
 
   // A part's value at z, linear between the parts' centres.
   const along = (z: number, key: "top" | "width") => {
+    const { parts } = track;
     let i = 0;
     while (i < parts.length - 2 && z < parts[i + 1].z) i++;
     const [a, b] = [parts[i], parts[i + 1]];
@@ -84,47 +177,15 @@ export function createBracelet(
   const topAt = (z: number) =>
     [-2, -1, 0, 1, 2].reduce((sum, k) => sum + along(z + k, "top"), 0) / 5;
 
-  const shadow = createShadow(gl, scene, watch, {
-    ...BRACELET.shadow,
-    gap: 0,
-    offset: 0,
-    color: "#0e0c0a",
-    at: ground + 0.01,
-  });
-
-  // The words, once their font is read (troika, loaded with them).
-  const words = new Group();
-  words.visible = false;
-  watch.add(words);
-  const { size, stretch, at, lift, color } = BRACELET.words;
-  import("troika-three-text").then(({ Text }) => {
-    WORDS.forEach((word, i) => {
-      const text = new Text();
-      text.text = word;
-      text.font = FONT;
-      text.fontSize = size;
-      text.letterSpacing = -0.02;
-      text.anchorX = "center";
-      text.anchorY = "middle";
-      text.color = color;
-      text.material = new MeshBasicMaterial({ toneMapped: false });
-      // Flat on the ground, read from the camera: tops towards the clasp.
-      text.rotation.x = -Math.PI / 2;
-      text.scale.set(1, stretch, 1);
-      text.position.set(0, ground + lift, at[i]);
-      words.add(text);
-      text.sync(invalidate);
-    });
-  });
-
   const roll = new Quaternion();
   const forward = new Vector3();
   const up = new Vector3();
   const point = new Vector3();
 
-  // The camera on the bracelet `travel` (0–1) of the way, as a view.
+  // The camera on the bracelet `travel` (0–1) of the way, as a view: from
+  // the case to `stop` mm short of the emblem.
   const onBracelet = (travel: number, out: View) => {
-    const z = MathUtils.lerp(eye.from, eye.to, travel);
+    const z = MathUtils.lerp(eye.from, track.emblem.z + eye.stop, travel);
     const wave = Math.PI * 2 * eye.waves * travel;
     const pitch = MathUtils.degToRad(eye.pitch);
     forward.set(0, -Math.sin(pitch), -Math.cos(pitch));
@@ -150,7 +211,9 @@ export function createBracelet(
   // Over the clasp, looking down on the emblem.
   const pitch = MathUtils.degToRad(arrive.pitch);
   const atClasp: View = [
-    ...target.toArray(),
+    0,
+    0,
+    0,
     0,
     Math.sin(pitch),
     Math.cos(pitch),
@@ -163,22 +226,72 @@ export function createBracelet(
   const travelled: View = [];
 
   return {
-    ground,
     onBracelet,
     // On the bracelet at the travel's end, then over the clasp by `t`.
     arriving(t: number, out: View) {
       onBracelet(1, travelled);
+      track.emblem.toArray(atClasp, AIM);
       for (let i = 0; i < 13; i++) {
         out[i] = MathUtils.lerp(travelled[i], atClasp[i], t);
       }
       return out;
     },
+    // The long bracelet, loaded: its materials made the watch's (`adopt`).
+    useRoad(root: Object3D, adopt: (mesh: Mesh) => void) {
+      root.scale.setScalar(1);
+      root.visible = false;
+      root.traverse((object) => {
+        if ((object as Mesh).isMesh) adopt(object as Mesh);
+      });
+      watch.add(root);
+      road = {
+        root,
+        links: settings.links.map((link) => [
+          find(root, link.name),
+          link.center[2],
+        ]),
+      };
+    },
+    // The long bracelet in place of the twelve side, or not; its shadow
+    // drawn the first time, as it lies.
+    show(onRoad: boolean) {
+      const next = road && onRoad ? LONG : real;
+      if (next === track) return;
+      shadow().set(0);
+      track = next;
+      twelve.visible = track === real;
+      road!.root.visible = track === LONG;
+      if (track === LONG && !shadows.road) {
+        const shown = words.visible;
+        words.visible = false;
+        shadows.road = shadowAt();
+        words.visible = shown;
+      }
+      place();
+    },
+    get shadow() {
+      return shadow();
+    },
+    // On the long bracelet, its links from just behind the eye (z) to past
+    // the fog; all of them once the camera is off it.
+    cull(z: number | null) {
+      if (!road) return;
+      const { behind, beyond } = BRACELET.cull;
+      for (const [link, at] of road.links) {
+        link.visible = z === null || (at < z + behind && at > z - beyond);
+      }
+    },
     // The bracelet's width (mm) at z.
     widthAt: (z: number) => along(z, "width"),
-    shadow,
     words,
     dispose() {
-      shadow.dispose();
+      shadows.real.dispose();
+      shadows.road?.dispose();
+      if (road) {
+        watch.remove(road.root);
+        road.root.traverse((object) => (object as Mesh).geometry?.dispose());
+      }
+      twelve.visible = true;
       watch.remove(words);
       for (const text of words.children) (text as Text).dispose();
     },

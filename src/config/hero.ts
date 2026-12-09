@@ -18,6 +18,15 @@ export const HERO_ASSETS = {
   transcoder: ["/basis/basis_transcoder.js", "/basis/basis_transcoder.wasm"],
 } as const;
 
+// The Bracelet section's long bracelet (export notes 20): loaded in the
+// background once the Movement section is under way, not with the hero.
+// Each pairs with its own watch file (their texture atlas); the mobile one
+// comes in with the mobile watch. Each with its export's version.
+export const ROAD = {
+  desktop: "/models/halden_bracelet_road.glb?v=89d8407a",
+  mobile: "/models/halden_bracelet_road_mobile.glb?v=1724e573",
+} as const;
+
 export const SCENE_URLS: string[] = [
   HERO_ASSETS.roll,
   HERO_ASSETS.watch,

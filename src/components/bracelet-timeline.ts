@@ -102,9 +102,18 @@ export function buildBracelet(rig: SceneRig, section: HTMLElement) {
     scrub: true,
     animation: timeline,
   });
+  // The long bracelet loads once Movement is on screen.
+  const load = ScrollTrigger.create({
+    trigger: movement,
+    start: "top bottom",
+    end: "max",
+    once: true,
+    onEnter: () => rig.road(),
+  });
 
   return () => {
     trigger.kill();
+    load.kill();
     timeline.kill();
     for (const split of splits) split.revert();
     gsap.set([...halves, stats, intro], { clearProps: "transform,opacity" });

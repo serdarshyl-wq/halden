@@ -1,0 +1,976 @@
+{
+ "_doc": [
+  "Bracelet bolumu yol bilezigi (docs/web-export-notes.md bolum 20). Birim mm; cerceve halden_one GLB'nin \"watch\" dugumu (glTF: x saat 3 yonu, y kadrandan disari, z saat 6 yonu; 12 tarafi ve kilit -z). Kok halden_bracelet_road, halden_one koku gibi ayni gruba donusumsuz konur (kokun 0.001 olcegi GLB'de). Site watch dugumunu donduruyorsa yolu da onun altina koyun.",
+  "Malzemeler: GLB'de doku yok. Her yol agi malzemesini adla halden_one(_mobile).glb'deki ayni adli malzemeyle degistirin (varyant eslemesi bu dosyada; Graphite / Steel / Gold kopyalarinin adlari ana dosyadakiyle ayni). Atlas UV ve teget GLB'de.",
+  "links[]: center = baklanin kutu merkezi; width_mm = o noktadaki bilezik genisligi (dis kenardan dis kenara; canli olcu); link_width_mm = baklanin kendi eni (dis cift = width_mm, orta = 0.38 * width_mm - 0.2); top_y_mm = ust yuz (y). Dugum road_link_NNN (pivot on pimde), ag road_link_NNN_mesh.",
+  "clasp.open: ana dosyayla ayni eklemler; aci = isaret * theta, yerel x ekseni (joint_axis), theta_full_deg tam acik."
+ ],
+ "files": {
+  "desktop": "halden_bracelet_road.glb",
+  "mobile": "halden_bracelet_road_mobile.glb"
+ },
+ "links_real_12": 27,
+ "links_road": 67,
+ "link_pitch_mm": 4.352,
+ "body_pitch_mm": 2.176,
+ "gap_top_mm": 0.1,
+ "thickness_mm": 2.6,
+ "center_raise_mm": 0.08,
+ "chamfer_mm": 0.28,
+ "width": {
+  "start_mm": 20,
+  "end_mm": 16,
+  "step_per_link_mm": 0.059701
+ },
+ "length_mm": {
+  "total": 178.1516,
+  "chain": 145.792
+ },
+ "start": [
+  0,
+  4.85,
+  -19.6
+ ],
+ "end": [
+  0,
+  3.93,
+  -197.7516
+ ],
+ "first_pin": [
+  0,
+  2.1,
+  -22.938
+ ],
+ "links": [
+  {
+   "name": "road_link_001",
+   "index": 1,
+   "kind": "outer",
+   "center": [
+    0,
+    2.55,
+    -24.026
+   ],
+   "width_mm": 19.9701,
+   "link_width_mm": 19.9701,
+   "top_y_mm": 3.85
+  },
+  {
+   "name": "road_link_002",
+   "index": 2,
+   "kind": "center",
+   "center": [
+    0,
+    2.59,
+    -26.202
+   ],
+   "width_mm": 19.9104,
+   "link_width_mm": 7.366,
+   "top_y_mm": 3.93
+  },
+  {
+   "name": "road_link_003",
+   "index": 3,
+   "kind": "outer",
+   "center": [
+    0,
+    2.55,
+    -28.378
+   ],
+   "width_mm": 19.8507,
+   "link_width_mm": 19.8507,
+   "top_y_mm": 3.85
+  },
+  {
+   "name": "road_link_004",
+   "index": 4,
+   "kind": "center",
+   "center": [
+    0,
+    2.59,
+    -30.554
+   ],
+   "width_mm": 19.791,
+   "link_width_mm": 7.3206,
+   "top_y_mm": 3.93
+  },
+  {
+   "name": "road_link_005",
+   "index": 5,
+   "kind": "outer",
+   "center": [
+    0,
+    2.55,
+    -32.73
+   ],
+   "width_mm": 19.7313,
+   "link_width_mm": 19.7313,
+   "top_y_mm": 3.85
+  },
+  {
+   "name": "road_link_006",
+   "index": 6,
+   "kind": "center",
+   "center": [
+    0,
+    2.59,
+    -34.906
+   ],
+   "width_mm": 19.6716,
+   "link_width_mm": 7.2752,
+   "top_y_mm": 3.93
+  },
+  {
+   "name": "road_link_007",
+   "index": 7,
+   "kind": "outer",
+   "center": [
+    0,
+    2.55,
+    -37.082
+   ],
+   "width_mm": 19.6119,
+   "link_width_mm": 19.6119,
+   "top_y_mm": 3.85
+  },
+  {
+   "name": "road_link_008",
+   "index": 8,
+   "kind": "center",
+   "center": [
+    0,
+    2.59,
+    -39.258
+   ],
+   "width_mm": 19.5522,
+   "link_width_mm": 7.2299,
+   "top_y_mm": 3.93
+  },
+  {
+   "name": "road_link_009",
+   "index": 9,
+   "kind": "outer",
+   "center": [
+    0,
+    2.55,
+    -41.434
+   ],
+   "width_mm": 19.4925,
+   "link_width_mm": 19.4925,
+   "top_y_mm": 3.85
+  },
+  {
+   "name": "road_link_010",
+   "index": 10,
+   "kind": "center",
+   "center": [
+    0,
+    2.59,
+    -43.61
+   ],
+   "width_mm": 19.4328,
+   "link_width_mm": 7.1845,
+   "top_y_mm": 3.93
+  },
+  {
+   "name": "road_link_011",
+   "index": 11,
+   "kind": "outer",
+   "center": [
+    0,
+    2.55,
+    -45.786
+   ],
+   "width_mm": 19.3731,
+   "link_width_mm": 19.3731,
+   "top_y_mm": 3.85
+  },
+  {
+   "name": "road_link_012",
+   "index": 12,
+   "kind": "center",
+   "center": [
+    0,
+    2.59,
+    -47.962
+   ],
+   "width_mm": 19.3134,
+   "link_width_mm": 7.1391,
+   "top_y_mm": 3.93
+  },
+  {
+   "name": "road_link_013",
+   "index": 13,
+   "kind": "outer",
+   "center": [
+    0,
+    2.55,
+    -50.138
+   ],
+   "width_mm": 19.2537,
+   "link_width_mm": 19.2537,
+   "top_y_mm": 3.85
+  },
+  {
+   "name": "road_link_014",
+   "index": 14,
+   "kind": "center",
+   "center": [
+    0,
+    2.59,
+    -52.314
+   ],
+   "width_mm": 19.194,
+   "link_width_mm": 7.0937,
+   "top_y_mm": 3.93
+  },
+  {
+   "name": "road_link_015",
+   "index": 15,
+   "kind": "outer",
+   "center": [
+    0,
+    2.55,
+    -54.49
+   ],
+   "width_mm": 19.1343,
+   "link_width_mm": 19.1343,
+   "top_y_mm": 3.85
+  },
+  {
+   "name": "road_link_016",
+   "index": 16,
+   "kind": "center",
+   "center": [
+    0,
+    2.59,
+    -56.666
+   ],
+   "width_mm": 19.0746,
+   "link_width_mm": 7.0484,
+   "top_y_mm": 3.93
+  },
+  {
+   "name": "road_link_017",
+   "index": 17,
+   "kind": "outer",
+   "center": [
+    0,
+    2.55,
+    -58.842
+   ],
+   "width_mm": 19.0149,
+   "link_width_mm": 19.0149,
+   "top_y_mm": 3.85
+  },
+  {
+   "name": "road_link_018",
+   "index": 18,
+   "kind": "center",
+   "center": [
+    0,
+    2.59,
+    -61.018
+   ],
+   "width_mm": 18.9552,
+   "link_width_mm": 7.003,
+   "top_y_mm": 3.93
+  },
+  {
+   "name": "road_link_019",
+   "index": 19,
+   "kind": "outer",
+   "center": [
+    0,
+    2.55,
+    -63.194
+   ],
+   "width_mm": 18.8955,
+   "link_width_mm": 18.8955,
+   "top_y_mm": 3.85
+  },
+  {
+   "name": "road_link_020",
+   "index": 20,
+   "kind": "center",
+   "center": [
+    0,
+    2.59,
+    -65.37
+   ],
+   "width_mm": 18.8358,
+   "link_width_mm": 6.9576,
+   "top_y_mm": 3.93
+  },
+  {
+   "name": "road_link_021",
+   "index": 21,
+   "kind": "outer",
+   "center": [
+    0,
+    2.55,
+    -67.546
+   ],
+   "width_mm": 18.7761,
+   "link_width_mm": 18.7761,
+   "top_y_mm": 3.85
+  },
+  {
+   "name": "road_link_022",
+   "index": 22,
+   "kind": "center",
+   "center": [
+    0,
+    2.59,
+    -69.722
+   ],
+   "width_mm": 18.7164,
+   "link_width_mm": 6.9122,
+   "top_y_mm": 3.93
+  },
+  {
+   "name": "road_link_023",
+   "index": 23,
+   "kind": "outer",
+   "center": [
+    0,
+    2.55,
+    -71.898
+   ],
+   "width_mm": 18.6567,
+   "link_width_mm": 18.6567,
+   "top_y_mm": 3.85
+  },
+  {
+   "name": "road_link_024",
+   "index": 24,
+   "kind": "center",
+   "center": [
+    0,
+    2.59,
+    -74.074
+   ],
+   "width_mm": 18.597,
+   "link_width_mm": 6.8669,
+   "top_y_mm": 3.93
+  },
+  {
+   "name": "road_link_025",
+   "index": 25,
+   "kind": "outer",
+   "center": [
+    0,
+    2.55,
+    -76.25
+   ],
+   "width_mm": 18.5373,
+   "link_width_mm": 18.5373,
+   "top_y_mm": 3.85
+  },
+  {
+   "name": "road_link_026",
+   "index": 26,
+   "kind": "center",
+   "center": [
+    0,
+    2.59,
+    -78.426
+   ],
+   "width_mm": 18.4776,
+   "link_width_mm": 6.8215,
+   "top_y_mm": 3.93
+  },
+  {
+   "name": "road_link_027",
+   "index": 27,
+   "kind": "outer",
+   "center": [
+    0,
+    2.55,
+    -80.602
+   ],
+   "width_mm": 18.4179,
+   "link_width_mm": 18.4179,
+   "top_y_mm": 3.85
+  },
+  {
+   "name": "road_link_028",
+   "index": 28,
+   "kind": "center",
+   "center": [
+    0,
+    2.59,
+    -82.778
+   ],
+   "width_mm": 18.3582,
+   "link_width_mm": 6.7761,
+   "top_y_mm": 3.93
+  },
+  {
+   "name": "road_link_029",
+   "index": 29,
+   "kind": "outer",
+   "center": [
+    0,
+    2.55,
+    -84.954
+   ],
+   "width_mm": 18.2985,
+   "link_width_mm": 18.2985,
+   "top_y_mm": 3.85
+  },
+  {
+   "name": "road_link_030",
+   "index": 30,
+   "kind": "center",
+   "center": [
+    0,
+    2.59,
+    -87.13
+   ],
+   "width_mm": 18.2388,
+   "link_width_mm": 6.7307,
+   "top_y_mm": 3.93
+  },
+  {
+   "name": "road_link_031",
+   "index": 31,
+   "kind": "outer",
+   "center": [
+    0,
+    2.55,
+    -89.306
+   ],
+   "width_mm": 18.1791,
+   "link_width_mm": 18.1791,
+   "top_y_mm": 3.85
+  },
+  {
+   "name": "road_link_032",
+   "index": 32,
+   "kind": "center",
+   "center": [
+    0,
+    2.59,
+    -91.482
+   ],
+   "width_mm": 18.1194,
+   "link_width_mm": 6.6854,
+   "top_y_mm": 3.93
+  },
+  {
+   "name": "road_link_033",
+   "index": 33,
+   "kind": "outer",
+   "center": [
+    0,
+    2.55,
+    -93.658
+   ],
+   "width_mm": 18.0597,
+   "link_width_mm": 18.0597,
+   "top_y_mm": 3.85
+  },
+  {
+   "name": "road_link_034",
+   "index": 34,
+   "kind": "center",
+   "center": [
+    0,
+    2.59,
+    -95.834
+   ],
+   "width_mm": 18,
+   "link_width_mm": 6.64,
+   "top_y_mm": 3.93
+  },
+  {
+   "name": "road_link_035",
+   "index": 35,
+   "kind": "outer",
+   "center": [
+    0,
+    2.55,
+    -98.01
+   ],
+   "width_mm": 17.9403,
+   "link_width_mm": 17.9403,
+   "top_y_mm": 3.85
+  },
+  {
+   "name": "road_link_036",
+   "index": 36,
+   "kind": "center",
+   "center": [
+    0,
+    2.59,
+    -100.186
+   ],
+   "width_mm": 17.8806,
+   "link_width_mm": 6.5946,
+   "top_y_mm": 3.93
+  },
+  {
+   "name": "road_link_037",
+   "index": 37,
+   "kind": "outer",
+   "center": [
+    0,
+    2.55,
+    -102.362
+   ],
+   "width_mm": 17.8209,
+   "link_width_mm": 17.8209,
+   "top_y_mm": 3.85
+  },
+  {
+   "name": "road_link_038",
+   "index": 38,
+   "kind": "center",
+   "center": [
+    0,
+    2.59,
+    -104.538
+   ],
+   "width_mm": 17.7612,
+   "link_width_mm": 6.5493,
+   "top_y_mm": 3.93
+  },
+  {
+   "name": "road_link_039",
+   "index": 39,
+   "kind": "outer",
+   "center": [
+    0,
+    2.55,
+    -106.714
+   ],
+   "width_mm": 17.7015,
+   "link_width_mm": 17.7015,
+   "top_y_mm": 3.85
+  },
+  {
+   "name": "road_link_040",
+   "index": 40,
+   "kind": "center",
+   "center": [
+    0,
+    2.59,
+    -108.89
+   ],
+   "width_mm": 17.6418,
+   "link_width_mm": 6.5039,
+   "top_y_mm": 3.93
+  },
+  {
+   "name": "road_link_041",
+   "index": 41,
+   "kind": "outer",
+   "center": [
+    0,
+    2.55,
+    -111.066
+   ],
+   "width_mm": 17.5821,
+   "link_width_mm": 17.5821,
+   "top_y_mm": 3.85
+  },
+  {
+   "name": "road_link_042",
+   "index": 42,
+   "kind": "center",
+   "center": [
+    0,
+    2.59,
+    -113.242
+   ],
+   "width_mm": 17.5224,
+   "link_width_mm": 6.4585,
+   "top_y_mm": 3.93
+  },
+  {
+   "name": "road_link_043",
+   "index": 43,
+   "kind": "outer",
+   "center": [
+    0,
+    2.55,
+    -115.418
+   ],
+   "width_mm": 17.4627,
+   "link_width_mm": 17.4627,
+   "top_y_mm": 3.85
+  },
+  {
+   "name": "road_link_044",
+   "index": 44,
+   "kind": "center",
+   "center": [
+    0,
+    2.59,
+    -117.594
+   ],
+   "width_mm": 17.403,
+   "link_width_mm": 6.4131,
+   "top_y_mm": 3.93
+  },
+  {
+   "name": "road_link_045",
+   "index": 45,
+   "kind": "outer",
+   "center": [
+    0,
+    2.55,
+    -119.77
+   ],
+   "width_mm": 17.3433,
+   "link_width_mm": 17.3433,
+   "top_y_mm": 3.85
+  },
+  {
+   "name": "road_link_046",
+   "index": 46,
+   "kind": "center",
+   "center": [
+    0,
+    2.59,
+    -121.946
+   ],
+   "width_mm": 17.2836,
+   "link_width_mm": 6.3678,
+   "top_y_mm": 3.93
+  },
+  {
+   "name": "road_link_047",
+   "index": 47,
+   "kind": "outer",
+   "center": [
+    0,
+    2.55,
+    -124.122
+   ],
+   "width_mm": 17.2239,
+   "link_width_mm": 17.2239,
+   "top_y_mm": 3.85
+  },
+  {
+   "name": "road_link_048",
+   "index": 48,
+   "kind": "center",
+   "center": [
+    0,
+    2.59,
+    -126.298
+   ],
+   "width_mm": 17.1642,
+   "link_width_mm": 6.3224,
+   "top_y_mm": 3.93
+  },
+  {
+   "name": "road_link_049",
+   "index": 49,
+   "kind": "outer",
+   "center": [
+    0,
+    2.55,
+    -128.474
+   ],
+   "width_mm": 17.1045,
+   "link_width_mm": 17.1045,
+   "top_y_mm": 3.85
+  },
+  {
+   "name": "road_link_050",
+   "index": 50,
+   "kind": "center",
+   "center": [
+    0,
+    2.59,
+    -130.65
+   ],
+   "width_mm": 17.0448,
+   "link_width_mm": 6.277,
+   "top_y_mm": 3.93
+  },
+  {
+   "name": "road_link_051",
+   "index": 51,
+   "kind": "outer",
+   "center": [
+    0,
+    2.55,
+    -132.826
+   ],
+   "width_mm": 16.9851,
+   "link_width_mm": 16.9851,
+   "top_y_mm": 3.85
+  },
+  {
+   "name": "road_link_052",
+   "index": 52,
+   "kind": "center",
+   "center": [
+    0,
+    2.59,
+    -135.002
+   ],
+   "width_mm": 16.9254,
+   "link_width_mm": 6.2316,
+   "top_y_mm": 3.93
+  },
+  {
+   "name": "road_link_053",
+   "index": 53,
+   "kind": "outer",
+   "center": [
+    0,
+    2.55,
+    -137.178
+   ],
+   "width_mm": 16.8657,
+   "link_width_mm": 16.8657,
+   "top_y_mm": 3.85
+  },
+  {
+   "name": "road_link_054",
+   "index": 54,
+   "kind": "center",
+   "center": [
+    0,
+    2.59,
+    -139.354
+   ],
+   "width_mm": 16.806,
+   "link_width_mm": 6.1863,
+   "top_y_mm": 3.93
+  },
+  {
+   "name": "road_link_055",
+   "index": 55,
+   "kind": "outer",
+   "center": [
+    0,
+    2.55,
+    -141.53
+   ],
+   "width_mm": 16.7463,
+   "link_width_mm": 16.7463,
+   "top_y_mm": 3.85
+  },
+  {
+   "name": "road_link_056",
+   "index": 56,
+   "kind": "center",
+   "center": [
+    0,
+    2.59,
+    -143.706
+   ],
+   "width_mm": 16.6866,
+   "link_width_mm": 6.1409,
+   "top_y_mm": 3.93
+  },
+  {
+   "name": "road_link_057",
+   "index": 57,
+   "kind": "outer",
+   "center": [
+    0,
+    2.55,
+    -145.882
+   ],
+   "width_mm": 16.6269,
+   "link_width_mm": 16.6269,
+   "top_y_mm": 3.85
+  },
+  {
+   "name": "road_link_058",
+   "index": 58,
+   "kind": "center",
+   "center": [
+    0,
+    2.59,
+    -148.058
+   ],
+   "width_mm": 16.5672,
+   "link_width_mm": 6.0955,
+   "top_y_mm": 3.93
+  },
+  {
+   "name": "road_link_059",
+   "index": 59,
+   "kind": "outer",
+   "center": [
+    0,
+    2.55,
+    -150.234
+   ],
+   "width_mm": 16.5075,
+   "link_width_mm": 16.5075,
+   "top_y_mm": 3.85
+  },
+  {
+   "name": "road_link_060",
+   "index": 60,
+   "kind": "center",
+   "center": [
+    0,
+    2.59,
+    -152.41
+   ],
+   "width_mm": 16.4478,
+   "link_width_mm": 6.0501,
+   "top_y_mm": 3.93
+  },
+  {
+   "name": "road_link_061",
+   "index": 61,
+   "kind": "outer",
+   "center": [
+    0,
+    2.55,
+    -154.586
+   ],
+   "width_mm": 16.3881,
+   "link_width_mm": 16.3881,
+   "top_y_mm": 3.85
+  },
+  {
+   "name": "road_link_062",
+   "index": 62,
+   "kind": "center",
+   "center": [
+    0,
+    2.59,
+    -156.762
+   ],
+   "width_mm": 16.3284,
+   "link_width_mm": 6.0048,
+   "top_y_mm": 3.93
+  },
+  {
+   "name": "road_link_063",
+   "index": 63,
+   "kind": "outer",
+   "center": [
+    0,
+    2.55,
+    -158.938
+   ],
+   "width_mm": 16.2687,
+   "link_width_mm": 16.2687,
+   "top_y_mm": 3.85
+  },
+  {
+   "name": "road_link_064",
+   "index": 64,
+   "kind": "center",
+   "center": [
+    0,
+    2.59,
+    -161.114
+   ],
+   "width_mm": 16.209,
+   "link_width_mm": 5.9594,
+   "top_y_mm": 3.93
+  },
+  {
+   "name": "road_link_065",
+   "index": 65,
+   "kind": "outer",
+   "center": [
+    0,
+    2.55,
+    -163.29
+   ],
+   "width_mm": 16.1493,
+   "link_width_mm": 16.1493,
+   "top_y_mm": 3.85
+  },
+  {
+   "name": "road_link_066",
+   "index": 66,
+   "kind": "center",
+   "center": [
+    0,
+    2.59,
+    -165.466
+   ],
+   "width_mm": 16.0896,
+   "link_width_mm": 5.914,
+   "top_y_mm": 3.93
+  },
+  {
+   "name": "road_link_067",
+   "index": 67,
+   "kind": "outer",
+   "center": [
+    0,
+    2.55,
+    -167.642
+   ],
+   "width_mm": 16.0299,
+   "link_width_mm": 16.0299,
+   "top_y_mm": 3.85
+  }
+ ],
+ "clasp": {
+  "center": [
+   0,
+   2.59,
+   -182.73
+  ],
+  "top_y_mm": 3.93,
+  "pin_a": [
+   0,
+   2.1,
+   -168.73
+  ],
+  "pin_b": [
+   0,
+   2.775,
+   -183.73
+  ],
+  "emblem": {
+   "node": "clasp_emblem",
+   "center": [
+    0,
+    3.945,
+    -176.269
+   ],
+   "top_y_mm": 4.01
+  },
+  "open": {
+   "nodes": [
+    "clasp_blade_a",
+    "clasp_bridge",
+    "clasp_blade_b",
+    "clasp_cover_b"
+   ],
+   "signs": [
+    1,
+    -1,
+    -1,
+    1
+   ],
+   "axis": [
+    1,
+    0,
+    0
+   ],
+   "theta_full_deg": 140
+  }
+ },
+ "bbox": {
+  "min": [
+   -10.9999,
+   1.25,
+   -197.7516
+  ],
+  "max": [
+   11,
+   4.85,
+   -17.4594
+  ]
+ }
+}
