@@ -226,6 +226,11 @@ export const MOVEMENT = {
   // `scale` of real over `ease` s; let go, back.
   slow: { scale: 0.08, ease: 0.6 },
 
+  // Slight depth of field along the path, the bracelet macro's (export
+  // notes 14.3): `blur` of the frame's width at `at` mm off focus, at
+  // most `max`; it eases in and out over `ramp` screens at the path's ends.
+  dof: { blur: 9 / 1600, at: 10, max: 0.02, ramp: 1 },
+
   // The closing, as the camera comes back: its lines rise either side of
   // the case `rise` screens before the path's end, the stats `stats` after
   // them, one by one `step` apart, counting over `count`.

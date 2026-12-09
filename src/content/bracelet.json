@@ -1,0 +1,57 @@
+{
+  "label": "03 — BRACELET",
+  "title": ["Every link,", "finished twice."],
+  "intro": {
+    "left": ["Brushed on top,", "polished on the edge."],
+    "right": ["So it catches the light", "only when you move."]
+  },
+  "introMeta": {
+    "left": ["THREE ROWS", "SOLID LINKS"],
+    "right": ["20 → 16 MM", "BUTTERFLY CLASP"]
+  },
+  "features": [
+    {
+      "title": "THE LINKS",
+      "line": "Brushed where you look, polished where the light lands.",
+      "meta": ["THREE ROWS", "POLISHED CENTRE", "0.28 MM BEVEL"]
+    },
+    {
+      "title": "THE TAPER",
+      "line": "Twenty millimetres at the case, sixteen at the clasp.",
+      "meta": ["20 → 16 MM", "2.6 MM THIN", "0.10 MM GAPS"]
+    },
+    {
+      "title": "THE CLASP",
+      "line": "It closes under the wrist and disappears.",
+      "meta": ["BUTTERFLY", "DOUBLE FOLD", "TWO PUSHERS"]
+    },
+    {
+      "title": "THE FIT",
+      "line": "It drapes like fabric, and sits like it was measured.",
+      "meta": ["END LINKS FLUSH TO THE CASE", "4.35 MM PITCH"]
+    }
+  ],
+  "closing": ["Now choose", "how it catches the light."],
+  "stats": [
+    {
+      "value": 3,
+      "unit": "",
+      "label": "rows"
+    },
+    {
+      "value": "20 → 16",
+      "unit": "MM",
+      "label": "taper"
+    },
+    {
+      "value": "2.6",
+      "unit": "MM",
+      "label": "thin"
+    },
+    {
+      "value": "0.10",
+      "unit": "MM",
+      "label": "between links"
+    }
+  ]
+}

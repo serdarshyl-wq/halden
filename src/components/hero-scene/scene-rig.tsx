@@ -1,6 +1,6 @@
 import { useFrame, useThree } from "@react-three/fiber";
 import gsap from "gsap";
-import { useLayoutEffect, useRef } from "react";
+import { useEffect, useLayoutEffect, useRef } from "react";
 import {
   MathUtils,
   Matrix4,
@@ -21,6 +21,7 @@ import { reached, useIntro } from "@/lib/intro-store";
 import { type CaseBox, type SceneRig, setSceneRig } from "@/lib/scene-rig";
 import { boxInWatch } from "./bounds";
 import { sampleCurve } from "./curve";
+import { createDof } from "./dof";
 import { createFinish } from "./finish";
 import { createMechanism } from "./mechanism";
 import { CAMERA, frame, framing } from "./frame";
@@ -216,6 +217,9 @@ async function createRig(
 
   const mechanism = createMechanism(watch);
   const frames = new Set<() => void>();
+  // Depth of field: where the camera looks, and how fast it blurs off it
+  // (none off the path).
+  const focus = { distance: 1, aperture: 0 };
   const tone: SceneRig["tone"] = [1, 1, 1, 1, 1];
 
   const back = BACK_SHOT;
@@ -238,6 +242,7 @@ async function createRig(
     },
     tone,
     balance: mechanism,
+    active: mechanism.active,
     onFrame(listener) {
       frames.add(listener);
       return () => frames.delete(listener);
@@ -364,8 +369,15 @@ async function createRig(
         framing.x = shot[10];
         framing.y = shot[11];
         for (let i = 0; i < tone.length; i++) tone[i] = clamp(shot[12 + i]);
+        // Focus on the aim; the blur's rate per world unit (the bokeh
+        // shader blurs 0.4 · aperture · depth off focus).
+        const { dof } = MOVEMENT;
+        const ramp = clamp(Math.min(m.path, path.length - m.path) / dof.ramp);
+        focus.distance = distance;
+        focus.aperture = (ramp * dof.blur) / (0.4 * dof.at * unit);
       } else {
         tone.fill(1);
+        focus.aperture = 0;
       }
       camera.position.copy(aim).addScaledVector(offset, distance);
       camera.up.copy(up);
@@ -396,6 +408,7 @@ async function createRig(
 
   return {
     rig,
+    focus,
     // The calibre runs in real time, slowed when held.
     tick(delta: number) {
       const moving = mechanism.tick(Math.min(delta, 1 / 20));
@@ -420,6 +433,8 @@ export function Rig() {
   const gltf = useGltf(HERO_ASSETS.watch);
   const size = useRef(canvas);
   const ticker = useRef<((delta: number) => void) | null>(null);
+  const focus = useRef<{ distance: number; aperture: number } | null>(null);
+  const dof = useRef<ReturnType<typeof createDof> | null>(null);
   const opened = useIntro((s) => reached(s.stage, "opened"));
 
   useLayoutEffect(() => {
@@ -436,17 +451,40 @@ export function Rig() {
       built = rig;
       if (!live) return rig.dispose();
       ticker.current = rig.tick;
+      focus.current = rig.focus;
       setSceneRig(rig.rig);
     });
     return () => {
       live = false;
       ticker.current = null;
+      focus.current = null;
       built?.dispose();
       setSceneRig(null);
     };
   }, [opened, gltf, gl, scene, camera, invalidate]);
 
   useFrame((_, delta) => ticker.current?.(delta));
+
+  // Draws each frame (after every other frame callback): through the depth
+  // of field while the path asks for it, straight otherwise.
+  useFrame(() => {
+    const at = focus.current;
+    if (!at?.aperture) return gl.render(scene, camera);
+    dof.current ??= createDof(gl, scene, camera);
+    dof.current.render(at.distance, at.aperture);
+  }, 1);
+
+  useLayoutEffect(() => {
+    dof.current?.setSize(canvas.width, canvas.height, gl.getPixelRatio());
+  }, [canvas, gl]);
+
+  useEffect(
+    () => () => {
+      dof.current?.dispose();
+      dof.current = null;
+    },
+    [],
+  );
 
   return null;
 }

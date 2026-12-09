@@ -93,6 +93,8 @@ export function createMechanism(watch: Object3D) {
 
   let wound = 0;
   let ratchetTurns = 0;
+  let windingAt = -1;
+  let lifted = 0;
   let onBack = false;
   let waking = new Set<string>();
   let stillAt = -1;
@@ -120,11 +122,24 @@ export function createMechanism(watch: Object3D) {
     swing: 0,
     beat: 0,
 
+    // What moves now, by part, for ?debug=movement.
+    active() {
+      return [
+        ...(clock - windingAt < 0.2
+          ? ["crown", "wheel_crown", "wheel_ratchet", "click"]
+          : []),
+        ...(lifted > 0 ? [`train bridge +${lifted.toFixed(1)} mm`] : []),
+        ...wheels.filter((wheel) => wheel.level > 0).map((wheel) => wheel.name),
+        ...(frozen ? [] : ["pallet", "balance"]),
+      ];
+    },
+
     // From the section's state; scroll-driven parts move here.
     set(m: MovementState) {
       const { path } = m;
       const w = woundAt(path);
       if (w > wound) ratchetTurns += (w - wound) * wind.turns;
+      if (w !== wound) windingAt = clock;
       wound = w;
       const teeth = ratchetTurns * wind.ratchet;
       ratchet(wind.direction * ratchetTurns * TURN);
@@ -137,13 +152,13 @@ export function createMechanism(watch: Object3D) {
       click(wind.click * (teeth - Math.floor(teeth)));
 
       const { at, length, lift: mm } = train.bridge;
-      lift(
+      lifted =
         mm *
-          Math.min(
-            smooth((path - at[0]) / length),
-            1 - smooth((path - at[1]) / length),
-          ),
-      );
+        Math.min(
+          smooth((path - at[0]) / length),
+          1 - smooth((path - at[1]) / length),
+        );
+      lift(lifted);
 
       // The balance runs on the back before the lid lifts, and from its
       // first beat on (tick); at its stop all stands still first.

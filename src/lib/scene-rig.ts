@@ -65,6 +65,8 @@ export type SceneRig = {
     readonly beat: number;
     readonly timeScale: number;
   };
+  // The parts moving now, by name (?debug=movement).
+  active(): string[];
   // Calls `listener` after each frame the scene draws; returns its removal.
   onFrame(listener: () => void): () => void;
   update(): CaseBox;

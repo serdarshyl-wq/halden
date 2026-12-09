@@ -16,10 +16,11 @@ import { useSceneRig } from "@/lib/scene-rig";
 import { INTRO } from "@/config/intro";
 import { Feature, FEATURE_PLACE } from "./feature";
 import { META } from "./meta";
+import { MovementDebug } from "./movement-debug";
 import { buildMovement } from "./movement-timeline";
 import { SlowControl } from "./slow-control";
 import { STATS_PLACE, Stats } from "./stats";
-import stillFrame from "../../public/images/movement_still.webp";
+import stillFrame from "../../public/images/movement_macro.webp";
 
 // Time's voices: the opening's label and title, a feature's line (lit word
 // by word as the scroll goes on) and meta for the intro. The title a size
@@ -74,6 +75,7 @@ const SECTION_STYLE = {
 } as CSSProperties;
 
 const REDUCED = "(prefers-reduced-motion: reduce)";
+const noChange = () => () => {};
 const onMotionChange = (change: () => void) => {
   const query = matchMedia(REDUCED);
   query.addEventListener("change", change);
@@ -90,6 +92,39 @@ function Lines({ lines }: { lines: string[] }) {
   ));
 }
 
+// Hours wound, in the intro's counter. In the scene it rolls with the
+// winding and, in the closing, its number moves into the stats; without it,
+// wound full under the still.
+function Counter({ scene }: { scene: boolean }) {
+  const hours = scene ? "00" : String(INTRO.hours);
+  return (
+    <div
+      data-counter={scene || undefined}
+      data-tone={scene || undefined}
+      aria-hidden
+      className={`text-right font-mono uppercase ${COUNTER_TEXT} ${scene ? "absolute right-10 bottom-9 opacity-0" : "mt-6"}`}
+    >
+      <p data-fade className="mb-3 text-[0.6875rem] tracking-[0.24em]">
+        {content.counter}
+      </p>
+      <div className="flex items-baseline justify-end gap-[0.9em] leading-none">
+        <span
+          data-number
+          className="relative inline-block origin-bottom-left overflow-hidden text-[clamp(3.5rem,5.2vw,6.5rem)] font-normal tracking-[-0.04em] text-fg tabular-nums"
+        >
+          <span className="opacity-0">{hours}</span>
+          <span data-digits className="absolute inset-0">
+            {hours}
+          </span>
+        </span>
+        <span data-fade className="text-[0.8125rem] tracking-[0.2em]">
+          / {INTRO.hours} H
+        </span>
+      </div>
+    </div>
+  );
+}
+
 export function MovementSection() {
   const section = useRef<HTMLElement>(null);
   const rig = useSceneRig();
@@ -101,6 +136,11 @@ export function MovementSection() {
     () => false,
   );
   const scene = webgl && motion;
+  const debug = useSyncExternalStore(
+    noChange,
+    () => new URLSearchParams(location.search).get("debug") === "movement",
+    () => false,
+  );
   // Known once the intro has checked for WebGL; the server leaves it out.
   const still = useIntro((s) => s.webgl || s.sceneReady) && !scene;
 
@@ -207,6 +247,19 @@ export function MovementSection() {
             </div>
           )}
         </div>
+        {/* Without the scene: the calibre close up, wound full. */}
+        {still && (
+          <figure className="mx-auto mt-20 max-w-5xl">
+            <Image
+              src={stillFrame}
+              alt="Halden One, calibre H-01 close up through the sapphire caseback"
+              sizes="(min-width: 1024px) 64rem, 100vw"
+              className="h-auto w-full"
+            />
+            <Counter scene={false} />
+          </figure>
+        )}
+
         {/* Over the movement a veil from the left keeps the stops' text
           readable: ink fading out by the middle of the page. */}
         {scene && (
@@ -264,43 +317,8 @@ export function MovementSection() {
           />
         </div>
 
-        {/* Hours wound, in the intro's counter. In the closing its number
-          moves into the stats, as the power reserve. */}
-        {scene && (
-          <div
-            data-counter
-            data-tone
-            aria-hidden
-            className={`absolute right-10 bottom-9 text-right font-mono uppercase opacity-0 ${COUNTER_TEXT}`}
-          >
-            <p data-fade className="mb-3 text-[0.6875rem] tracking-[0.24em]">
-              {content.counter}
-            </p>
-            <div className="flex items-baseline gap-[0.9em] leading-none">
-              <span
-                data-number
-                className="relative inline-block origin-bottom-left overflow-hidden text-[clamp(3.5rem,5.2vw,6.5rem)] font-normal tracking-[-0.04em] text-fg tabular-nums"
-              >
-                <span className="opacity-0">00</span>
-                <span data-digits className="absolute inset-0">
-                  00
-                </span>
-              </span>
-              <span data-fade className="text-[0.8125rem] tracking-[0.2em]">
-                / {INTRO.hours} H
-              </span>
-            </div>
-          </div>
-        )}
-
-        {still && (
-          <Image
-            src={stillFrame}
-            alt="Halden One, the movement through the sapphire caseback"
-            sizes="(min-width: 768px) 27rem, 80vw"
-            className="mx-auto mt-20 h-auto w-[min(27rem,80vw)]"
-          />
-        )}
+        {scene && <Counter scene />}
+        {scene && debug && <MovementDebug />}
       </div>
     </section>
   );
