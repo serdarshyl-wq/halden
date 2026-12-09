@@ -6,6 +6,7 @@ import { MOVEMENT, woundAt } from "@/config/movement";
 import { TIME } from "@/config/time";
 import content from "@/content/movement.json";
 import type { MovementState, SceneRig } from "@/lib/scene-rig";
+import { fitMeta } from "./feature";
 
 gsap.registerPlugin(SplitText);
 
@@ -36,6 +37,7 @@ export function buildMovement(rig: SceneRig, section: HTMLElement) {
     counter,
   ];
   const tones = [...zones, ...stops];
+  fitMeta(section);
   const mark = zones[1];
   const { lid, path, text: stopText, closing: end } = MOVEMENT;
   const onPath = (at: number) => path.at + at;
@@ -351,9 +353,43 @@ export function buildMovement(rig: SceneRig, section: HTMLElement) {
     { opacity: 1, duration: screens(text.in) },
     MOVEMENT.counter.at,
   );
+  // The last stat, the power reserve, takes the counter's number: it moves
+  // from the corner into the stat's place (measured before any stat moves)
+  // as the counter's words fade, then hands over to the stat's own.
+  const statEls = [...close.querySelectorAll<HTMLElement>("[data-stat]")];
+  const slot = statEls.length - 1;
+  const number = counter.querySelector<HTMLElement>("[data-number]")!;
+  const words = counter.querySelectorAll<HTMLElement>("[data-fade]");
+  const target = statEls[slot].querySelector<HTMLElement>("[data-count]")!;
+  const from = number.getBoundingClientRect();
+  const to = target.getBoundingClientRect();
+  const scale =
+    parseFloat(getComputedStyle(target).fontSize) /
+    parseFloat(getComputedStyle(number).fontSize);
   const closeAt = onPath(path.length - end.rise);
   beat(close, closeAt, closeAt + end.rise);
-  [...close.querySelectorAll<HTMLElement>("[data-stat]")].forEach((stat, i) => {
+  const handAt = closeAt + end.stats + slot * end.step;
+  timeline
+    .to(words, { opacity: 0, duration: end.count / 2 }, handAt)
+    .to(
+      number,
+      {
+        x: to.left - from.left,
+        y: to.bottom - from.bottom,
+        scale,
+        duration: end.count,
+        ease: "power2.inOut",
+      },
+      handAt,
+    )
+    .fromTo(
+      target,
+      { opacity: 0 },
+      { opacity: 1, duration: 0.01 },
+      handAt + end.count,
+    )
+    .set(number, { opacity: 0 }, handAt + end.count);
+  statEls.forEach((stat, i) => {
     const start = closeAt + end.stats + i * end.step;
     const { value } = content.stats[i];
     timeline.fromTo(
@@ -362,8 +398,8 @@ export function buildMovement(rig: SceneRig, section: HTMLElement) {
       { opacity: 1, yPercent: 0, duration: end.count, ease: text.ease },
       start,
     );
-    if (typeof value !== "number") return;
-    const number = stat.querySelector<HTMLElement>("[data-count]")!;
+    if (typeof value !== "number" || i === slot) return;
+    const figure = stat.querySelector<HTMLElement>("[data-count]")!;
     const shownValue = { value: 0 };
     timeline.to(
       shownValue,
@@ -372,7 +408,7 @@ export function buildMovement(rig: SceneRig, section: HTMLElement) {
         duration: end.count,
         ease: "power2.out",
         onUpdate: () => {
-          number.textContent = String(Math.round(shownValue.value));
+          figure.textContent = String(Math.round(shownValue.value));
         },
       },
       start,
@@ -391,9 +427,22 @@ export function buildMovement(rig: SceneRig, section: HTMLElement) {
     trigger.kill();
     timeline.kill();
     for (const split of splits) split.revert();
-    gsap.set([closing, stats, ...meta, ...stops, close, counter], {
-      clearProps: "transform,opacity",
-    });
+    gsap.set(
+      [
+        closing,
+        stats,
+        ...meta,
+        ...stops,
+        close,
+        counter,
+        number,
+        target,
+        ...words,
+      ],
+      {
+        clearProps: "transform,opacity",
+      },
+    );
     for (const el of tones) el.style.removeProperty("--theme");
     control.inert = false;
     root.style.removeProperty("--theme");

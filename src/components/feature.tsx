@@ -16,6 +16,15 @@ export const FEATURE_PLACE = {
   stack: { block: "mx-auto w-full max-w-[46ch]", title: "" },
 };
 
+// In a scene, meta lines that would not fit on one line stack (read from
+// the layout when a section's timeline is built).
+export function fitMeta(root: ParentNode) {
+  for (const list of root.querySelectorAll<HTMLElement>("[data-meta-list]")) {
+    list.removeAttribute("data-stack");
+    list.toggleAttribute("data-stack", list.scrollWidth > list.clientWidth);
+  }
+}
+
 export type FeatureCopy = { title: string; line: string; meta: string[] };
 
 // A feature's block. In a scene its title sits at `place.title`; the meta

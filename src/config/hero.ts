@@ -1,7 +1,11 @@
+// The watch export's version (first 8 of its md5): a new export gets a new
+// URL, so no cached copy is served. Change it with every copy from web/dist.
+const WATCH_VERSION = "843e4678";
+
 // Files the hero scene needs before it can draw (public/ paths).
 export const HERO_ASSETS = {
   roll: "/models/halden_roll.glb",
-  watch: "/models/halden_one.glb",
+  watch: `/models/halden_one.glb?v=${WATCH_VERSION}`,
   envDawn: "/env/env_dawn.hdr",
   envStudio: {
     env_main: "/env/env_main_2k.hdr",

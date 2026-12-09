@@ -1,6 +1,13 @@
 const LABEL =
   "font-mono text-[0.8125rem] font-[450] tracking-[0.2em] text-fg/50 uppercase";
 
+// In a scene the row sits along the foot, spread across the content's
+// width; without one, four columns.
+export const STATS_PLACE = {
+  scene: "absolute inset-x-[8vw] bottom-[8svh] flex justify-between",
+  stack: "mt-20 grid grid-cols-4 gap-8",
+};
+
 type Stat = { value: number | string; unit: string; label: string };
 
 // A section's figures: each value over its label. Numbers count up

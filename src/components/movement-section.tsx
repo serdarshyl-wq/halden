@@ -18,7 +18,7 @@ import { Feature, FEATURE_PLACE } from "./feature";
 import { META } from "./meta";
 import { buildMovement } from "./movement-timeline";
 import { SlowControl } from "./slow-control";
-import { Stats } from "./stats";
+import { STATS_PLACE, Stats } from "./stats";
 import stillFrame from "../../public/images/movement_still.webp";
 
 // Time's voices: the opening's label and title, a feature's line (lit word
@@ -61,11 +61,6 @@ const DOT = "not-first:before:mx-3 not-first:before:content-['·']";
 const CLOSING =
   "text-[clamp(2.5rem,3.6vw,4.5rem)] leading-[1.1] font-[300] tracking-[-0.015em]";
 const COUNTER_TEXT = "text-fg/50";
-
-// In the scene the stats sit in pairs either side of the case, in columns
-// of one width, clear of the watch below it and of the counter.
-const STATS_AROUND =
-  "grid-cols-[1fr_repeat(2,9rem)_calc(var(--case-right)-var(--case-left)-5rem)_repeat(2,9rem)_1fr] gap-x-10 [&>:nth-child(1)]:col-start-2 [&>:nth-child(3)]:col-start-5";
 
 const split = content.title.lastIndexOf(" ");
 const lead = content.title.slice(0, split);
@@ -255,15 +250,12 @@ export function MovementSection() {
           </p>
           <Stats
             stats={content.stats}
-            className={
-              scene
-                ? `absolute inset-x-0 bottom-[8svh] grid ${STATS_AROUND}`
-                : "mt-20 grid grid-cols-4 gap-8"
-            }
+            className={STATS_PLACE[scene ? "scene" : "stack"]}
           />
         </div>
 
-        {/* Hours wound, in the intro's counter. */}
+        {/* Hours wound, in the intro's counter. In the closing its number
+          moves into the stats, as the power reserve. */}
         {scene && (
           <div
             data-counter
@@ -271,17 +263,20 @@ export function MovementSection() {
             aria-hidden
             className={`absolute right-10 bottom-9 text-right font-mono uppercase opacity-0 ${COUNTER_TEXT}`}
           >
-            <p className="mb-3 text-[0.6875rem] tracking-[0.24em]">
+            <p data-fade className="mb-3 text-[0.6875rem] tracking-[0.24em]">
               {content.counter}
             </p>
             <div className="flex items-baseline gap-[0.9em] leading-none">
-              <span className="relative inline-block overflow-hidden text-[clamp(3.5rem,5.2vw,6.5rem)] font-normal tracking-[-0.04em] text-fg tabular-nums">
+              <span
+                data-number
+                className="relative inline-block origin-bottom-left overflow-hidden text-[clamp(3.5rem,5.2vw,6.5rem)] font-normal tracking-[-0.04em] text-fg tabular-nums"
+              >
                 <span className="opacity-0">00</span>
                 <span data-digits className="absolute inset-0">
                   00
                 </span>
               </span>
-              <span className="text-[0.8125rem] tracking-[0.2em]">
+              <span data-fade className="text-[0.8125rem] tracking-[0.2em]">
                 / {INTRO.hours} H
               </span>
             </div>

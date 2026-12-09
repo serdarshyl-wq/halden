@@ -4,6 +4,7 @@ import { SplitText } from "gsap/SplitText";
 import { type Shot, TIME, TURN_AT, watchPoint } from "@/config/time";
 import content from "@/content/time.json";
 import type { SceneRig, TimeState } from "@/lib/scene-rig";
+import { fitMeta } from "./feature";
 
 gsap.registerPlugin(SplitText);
 
@@ -77,11 +78,7 @@ export function buildTime(
     shown: "",
   }));
 
-  // Meta lines that would not fit on one line stack.
-  for (const list of queryAll<HTMLElement>(stage, "[data-meta-list]")) {
-    list.removeAttribute("data-stack");
-    list.toggleAttribute("data-stack", list.scrollWidth > list.clientWidth);
-  }
+  fitMeta(stage);
 
   // Lines in masks; [data-words] lines are split into words too.
   const splits: SplitText[] = [];

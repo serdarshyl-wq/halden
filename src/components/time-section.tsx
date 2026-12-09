@@ -13,7 +13,7 @@ import { reached, useIntro } from "@/lib/intro-store";
 import { useSceneRig } from "@/lib/scene-rig";
 import { META } from "./meta";
 import { Feature, FEATURE_PLACE } from "./feature";
-import { Stats } from "./stats";
+import { STATS_PLACE, Stats } from "./stats";
 import { buildTime } from "./time-timeline";
 import stillFrame from "../../public/images/time_still.webp";
 
@@ -32,15 +32,12 @@ const PLACE = {
   intro: "absolute inset-x-0 bottom-[9svh] mx-auto max-w-[46ch] text-center",
   // Right of the case, level with it: set from its projection.
   closing: "absolute top-(--closing-y) left-(--closing-x) -translate-y-1/2",
-  // Across the content width, from the watch's left edge.
-  stats: "absolute inset-x-[8vw] bottom-[8svh] flex justify-between",
 };
 const STACK = {
   label: "mb-8 text-center",
   settle: "text-center",
   intro: "mx-auto mt-10 max-w-[46ch] text-center",
   closing: "text-center",
-  stats: "mt-20 grid grid-cols-4 gap-8",
 };
 
 // The dial's watch reaches into the column: its meta breaks from this item.
@@ -229,7 +226,10 @@ export function TimeSection() {
               </span>
             ))}
           </p>
-          <Stats stats={content.stats} className={place("stats")} />
+          <Stats
+            stats={content.stats}
+            className={STATS_PLACE[scene ? "scene" : "stack"]}
+          />
         </div>
 
         {debugging && (
