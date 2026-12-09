@@ -1,0 +1,122 @@
+// Bracelet section: the camera comes down on to the bracelet, laid flat, and
+// travels along it from the case to the clasp. Positions and durations are
+// in screens of the section's pinned scroll; places in the watch frame (mm:
+// x towards three, y off the dial, z towards six; the twelve side, with
+// the clasp, runs towards −z).
+
+type Vec = readonly [number, number, number];
+export type FlyKey = {
+  at: number;
+  aim: Vec;
+  from: Vec;
+  distance: number;
+  up: Vec;
+  fov: number;
+};
+
+// The camera's way down, then along.
+const FLY = { at: 0.5, length: 2.6 };
+const TRAVEL = { at: FLY.at + FLY.length + 0.3, length: 4.6 };
+const ARRIVE = { at: TRAVEL.at + TRAVEL.length - 0.6, length: 1.1 };
+
+export const BRACELET = {
+  // Pinned scroll, in viewport heights.
+  length: ARRIVE.at + ARRIVE.length + 1,
+
+  // Movement's closing (held pinned under this section's first screen)
+  // leaves: its halves out to either side, its stats sinking.
+  exit: { at: 0.1, length: 0.35, shift: 6, ease: "power2.in" },
+
+  // The way down (`fly`, 0–1 over its screens): the watch rolls over on to
+  // its dial about its twelve–six axis, by the crown, then the camera comes
+  // down behind the twelve lug on to the bracelet. Shares of the way: the
+  // finish goes from Graphite to Gold (`gold`) while the back or the side
+  // faces the camera; the bracelet opens flat; the back's shadow goes as the
+  // case turns side on, the bracelet's comes in on the ground as the dial
+  // faces up; fog and depth of field come in as the camera lands.
+  fly: {
+    ...FLY,
+    ease: "sine.inOut",
+    gold: [0.08, 0.32],
+    flat: [0.2, 0.7],
+    backShadow: [0, 0.18],
+    shadow: [0.55, 0.95],
+    land: [0.75, 1],
+    // The calibre stops being drawn once the back is out of sight; the
+    // crystal's reflection goes by `glass` (from above, the dawn's bright
+    // horizon would lie across the dial).
+    still: 0.3,
+    glass: 0.3,
+  },
+
+  // Keys of the way down, `at` a share of it, between Movement's back shot
+  // (first) and the camera on the bracelet (last), both filled in as they
+  // stand. Each as Movement's path keys: the camera aims at `aim` from the
+  // direction `from`, `distance` mm off, `up` up the screen, with a vertical
+  // field of view of `fov` degrees.
+  // prettier-ignore
+  keys: [
+    // Side on, the crown towards the camera.
+    { at: 0.3, aim: [0, 4.9, 0], from: [1, -0.1, 0.12], distance: 330, up: [0, 0, -1], fov: 16 },
+    // Over the dial, the bracelet flat either side.
+    { at: 0.58, aim: [0, 3, -12], from: [0.1, 1, 0.3], distance: 300, up: [0, 0, -1], fov: 20 },
+    // Low behind the case, the bracelet ahead.
+    { at: 0.82, aim: [0, 3, -48], from: [0, 0.55, 0.84], distance: 90, up: [0, 0.84, -0.55], fov: 34 },
+  ] as FlyKey[],
+
+  // On the bracelet: the eye `height` mm over its top, looking `pitch`
+  // degrees down (the horizon about a third down the screen), `fov`
+  // degrees; its aim `ahead` mm along its view. It starts over the first
+  // link (`from`, z) and travels to `to` as the scroll goes, a slight
+  // sway either side (`sway` mm) and roll (`roll` degrees), `waves` times
+  // over the way.
+  camera: {
+    height: 5,
+    pitch: 11,
+    fov: 52,
+    ahead: 30,
+    from: -23,
+    to: -64,
+    sway: 0.35,
+    roll: 0.6,
+    waves: 1.5,
+    // Near and far planes (mm) while the camera is down.
+    near: 0.3,
+    far: 600,
+  },
+  travel: { ...TRAVEL, ease: "power1.inOut" },
+
+  // At the clasp the camera slows, rises a little and looks down on the
+  // H emblem, centred: `pitch` degrees down, `distance` mm off.
+  arrive: { ...ARRIVE, pitch: 34, distance: 36, fov: 46, ease: "power2.inOut" },
+
+  // The far bracelet melts into the page (mm from the eye), its sharpness
+  // past `focus` mm softening: `blur` of the frame's width at `at` mm off
+  // focus, at most `max`.
+  fog: { near: 26, far: 78 },
+  dof: { focus: 14, blur: 9 / 1600, at: 10, max: 0.012 },
+
+  // Light on the gold: the environment at `intensity`, tilted and turned
+  // (degrees) as Movement's, turning `flow` degrees more over the way so
+  // the reflections run along the links.
+  env: { intensity: 1.15, tilt: -30, turn: 70, flow: 40 },
+
+  // Contact shadow on the ground under the flat bracelet.
+  shadow: { opacity: 0.55, size: 1024, blur: 5, pad: 8 },
+
+  // The title in the scene, word by word on the ground under the bracelet,
+  // read from the camera: Chillax 500 caps, `size` mm, drawn `stretch`
+  // times longer along the way (as road markings), centred at each `at`
+  // (z), `lift` mm over the ground.
+  words: {
+    size: 10,
+    stretch: 1.5,
+    at: [-36, -58, -80, -102],
+    lift: 0.03,
+    color: "#0e0c0a",
+  },
+
+  // The label and intro halves, either side of the screen as the camera
+  // comes down (shares of the way down), gone as it starts along.
+  intro: { at: 0.5, lit: 0.85, out: TRAVEL.at - 0.15 },
+} as const;

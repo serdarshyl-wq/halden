@@ -6,13 +6,12 @@ import { MOVEMENT, woundAt } from "@/config/movement";
 import { TIME } from "@/config/time";
 import content from "@/content/movement.json";
 import type { MovementState, SceneRig } from "@/lib/scene-rig";
+import { beat, screens } from "./beat";
 import { fitMeta } from "./feature";
 
 gsap.registerPlugin(SplitText);
 
-// Time's text timings, from shares of its pinned scroll to screens.
 const { text } = TIME;
-const screens = (share: number) => share * TIME.length;
 
 // Builds the section's scrubbed timeline, in screens of its pinned
 // scroll: Time's closing leaves, the watch turns on to its back as the page
@@ -256,87 +255,8 @@ export function buildMovement(rig: SceneRig, section: HTMLElement) {
     .to(state, { lid: 0, duration: lid.back }, path.at + path.length - lid.back)
     .set({}, {}, MOVEMENT.length);
 
-  // A beat of text, as Time's: its lines rise out of their masks in turn,
-  // a line of words lights word by word to `lit`, then the meta rises in;
-  // all leave upwards at `out` (if any).
-  const beat = (el: HTMLElement, start: number, lit: number, out?: number) => {
-    const parts = [...el.querySelectorAll("[data-lines]")].map((line) =>
-      SplitText.create(line, {
-        type: line.hasAttribute("data-words") ? "lines,words" : "lines",
-        mask: "lines",
-      }),
-    );
-    splits.push(...parts);
-    const meta = el.querySelectorAll("[data-meta]");
-    timeline.set(el, { opacity: 1 }, start);
-    parts.forEach((part, i) => {
-      const rise = start + i * screens(text.step);
-      timeline.fromTo(
-        part.lines,
-        { yPercent: 110 },
-        {
-          yPercent: 0,
-          duration: screens(text.in),
-          stagger: screens(text.stagger),
-          ease: text.ease,
-        },
-        rise,
-      );
-      if (part.words.length) {
-        timeline.fromTo(
-          part.words,
-          { opacity: text.dim },
-          {
-            opacity: 1,
-            duration: (lit - rise) * 0.3,
-            stagger: { amount: (lit - rise) * 0.7 },
-          },
-          rise,
-        );
-      }
-      if (out !== undefined) {
-        timeline.to(
-          part.lines,
-          {
-            yPercent: -110,
-            duration: screens(text.out),
-            stagger: screens(text.stagger) / 2,
-            ease: "power2.in",
-          },
-          out,
-        );
-      }
-    });
-    if (meta.length) {
-      timeline.fromTo(
-        meta,
-        { opacity: 0, yPercent: 100 },
-        {
-          opacity: 1,
-          yPercent: 0,
-          duration: screens(text.meta),
-          stagger: screens(text.stagger),
-          ease: text.ease,
-        },
-        lit,
-      );
-      if (out !== undefined) {
-        timeline.to(
-          meta,
-          {
-            opacity: 0,
-            yPercent: -100,
-            duration: screens(text.out),
-            ease: "power2.in",
-          },
-          out,
-        );
-      }
-    }
-    if (out !== undefined) {
-      timeline.set(el, { opacity: 0 }, out + screens(text.out));
-    }
-  };
+  const addBeat = (el: HTMLElement, start: number, lit: number, out?: number) =>
+    splits.push(...beat(timeline, el, start, lit, out));
 
   // The stops' text: in ahead of the camera, lit through the stop, out as
   // it leaves. The slow control works while the balance's is up.
@@ -345,7 +265,7 @@ export function buildMovement(rig: SceneRig, section: HTMLElement) {
       stop.from + (stopText.late[stop.name] ?? -stopText.before),
     );
     const out = onPath(stop.to + stopText.after);
-    beat(stops[i], start, start + (out - start) * text.lit, out);
+    addBeat(stops[i], start, start + (out - start) * text.lit, out);
     if (stop.name === "balance") shown = [start, out];
     timeline
       .to(veiled, { level: 1, duration: screens(text.in) }, start)
@@ -375,7 +295,7 @@ export function buildMovement(rig: SceneRig, section: HTMLElement) {
     parseFloat(getComputedStyle(target).fontSize) /
     parseFloat(getComputedStyle(number).fontSize);
   const closeAt = onPath(path.length - end.rise);
-  beat(close, closeAt, closeAt + end.rise);
+  addBeat(close, closeAt, closeAt + end.rise);
   const handAt = closeAt + end.stats + slot * end.step;
   timeline
     .to(words, { opacity: 0, duration: end.count / 2 }, handAt)
@@ -426,7 +346,8 @@ export function buildMovement(rig: SceneRig, section: HTMLElement) {
   const trigger = ScrollTrigger.create({
     trigger: section,
     start: "top top",
-    end: "bottom bottom",
+    // The beats; the stage stays pinned on through the hold.
+    end: () => `+=${MOVEMENT.length * stage.offsetHeight}`,
     scrub: true,
     animation: timeline,
   });

@@ -1,6 +1,5 @@
 import {
   type Color,
-  type Material,
   type Mesh,
   type MeshPhysicalMaterial,
   type Object3D,
@@ -64,10 +63,13 @@ const read = (material: Physical): Values => ({
   ]),
 });
 
-// Blends the watch from its Steel finish (0) to Graphite (1), from the
-// GLB's KHR_materials_variants. Materials whose two variants share a shader
-// are interpolated in place; the rest (the hand's lacquer, the click's
-// polish) swap halfway, their Graphite shaders compiled ahead.
+// The finishes in order: the watch blends from one to the next (set's t,
+// 0 Steel, 1 Graphite, 2 Gold), from the GLB's KHR_materials_variants.
+const ORDER = ["Steel", "Graphite", "Gold"];
+
+// Where a material's variants share a shader they are interpolated in
+// place; where one does not (the hand's lacquer, the click's polish), its
+// own copy is swapped in halfway, compiled ahead.
 export async function createFinish(
   gltf: GLTF,
   gl: WebGLRenderer,
@@ -77,17 +79,16 @@ export async function createFinish(
   const { parser } = gltf;
   const { variants } = parser.json.extensions
     .KHR_materials_variants as Variants;
-  const index = (name: string) => variants.findIndex((v) => v.name === name);
-  const steel = index("Steel");
-  const graphite = index("Graphite");
+  const order = ORDER.map((name) => variants.findIndex((v) => v.name === name));
 
   const meshes: Mesh[] = [];
   gltf.scene.traverse((object) => {
     if ((object as Mesh).isMesh) meshes.push(object as Mesh);
   });
 
-  const blends = new Map<Physical, { from: Values; to: Values }>();
-  const swaps: { mesh: Mesh; from: Material; to: Material }[] = [];
+  // Per mesh, the material shown for each finish and its values.
+  const tracks: { mesh: Mesh; shown: Physical[]; values: Values[] }[] = [];
+  const swapped = new Set<Physical>();
   const compile = new Scene();
 
   await Promise.all(
@@ -95,54 +96,73 @@ export async function createFinish(
       const ext = mesh.userData.gltfExtensions?.KHR_materials_variants as
         Mappings | undefined;
       if (!ext) return;
-      const pick = (variant: number) =>
-        ext.mappings.find((m) => m.variants.includes(variant))?.material;
-      const [a, b] = [pick(steel), pick(graphite)];
-      if (a === undefined || b === undefined || a === b) return;
+      const picks = order.map(
+        (variant) =>
+          ext.mappings.find((m) => m.variants.includes(variant))?.material,
+      );
+      if (picks.some((pick) => pick === undefined)) return;
+      if (picks.every((pick) => pick === picks[0])) return;
 
       const current = mesh.material as Physical;
-      const target = (await parser.getDependency("material", b)) as Physical;
-      // The variant copies use the same environment as the shown material.
-      target.envMap = current.envMap;
-      target.envMapRotation.copy(current.envMapRotation);
-      target.envMapIntensity = current.envMapIntensity;
-
-      if (programKey(current) === programKey(target)) {
-        if (!blends.has(current)) {
-          blends.set(current, { from: read(current), to: read(target) });
+      const shown: Physical[] = [current];
+      const values: Values[] = [read(current)];
+      for (const pick of picks.slice(1)) {
+        const target = (await parser.getDependency(
+          "material",
+          pick!,
+        )) as Physical;
+        // The variant copies use the same environment as the shown material.
+        target.envMap = current.envMap;
+        target.envMapRotation.copy(current.envMapRotation);
+        target.envMapIntensity = current.envMapIntensity;
+        values.push(read(target));
+        const last = shown.at(-1)!;
+        if (programKey(last) === programKey(target)) {
+          shown.push(last);
+          continue;
         }
-        return;
+        mesh.material = target;
+        parser.assignFinalMaterial(mesh);
+        const own = mesh.material as Physical;
+        mesh.material = current;
+        shown.push(own);
+        swapped.add(own);
+        compile.add(new ThreeMesh(mesh.geometry, own));
       }
-      mesh.material = target;
-      parser.assignFinalMaterial(mesh);
-      const to = mesh.material as Material;
-      mesh.material = current;
-      swaps.push({ mesh, from: current, to });
-      compile.add(new ThreeMesh(mesh.geometry, to));
+      tracks.push({ mesh, shown, values });
     }),
   );
   await gl.compileAsync(compile, camera, scene as Scene);
 
-  let shown = -1;
+  const apply = (material: Physical, from: Values, to: Values, t: number) => {
+    from.colors.forEach(([key, color], i) =>
+      material[key].lerpColors(color, to.colors[i][1], t),
+    );
+    from.scalars.forEach(([key, value], i) => {
+      material[key] = value + (to.scalars[i][1] - value) * t;
+    });
+  };
+
+  let at = -1;
+  const done = new Set<Physical>();
   return {
-    // Graphite materials swapped in: not in the scene until then.
-    swapped: swaps.map((swap) => swap.to as Physical),
+    // Finish materials swapped in: not in the scene until then.
+    swapped: [...swapped],
     set(t: number) {
-      if (t === shown) return;
-      shown = t;
-      for (const [material, { from, to }] of blends) {
-        from.colors.forEach(([key, color], i) =>
-          material[key].lerpColors(color, to.colors[i][1], t),
-        );
-        from.scalars.forEach(([key, value], i) => {
-          material[key] = value + (to.scalars[i][1] - value) * t;
-        });
-      }
-      for (const { mesh, from, to } of swaps) {
-        mesh.material = t < 0.5 ? from : to;
+      if (t === at) return;
+      at = t;
+      const i = Math.min(Math.floor(t), ORDER.length - 2);
+      const f = t - i;
+      done.clear();
+      for (const { mesh, shown, values } of tracks) {
+        const [a, b] = [shown[i], shown[i + 1]];
+        const material = a === b || f < 0.5 ? a : b;
+        mesh.material = material;
+        if (done.has(material)) continue;
+        done.add(material);
+        if (a === b) apply(a, values[i], values[i + 1], f);
+        else if (material === a) apply(a, values[i], values[i], 0);
       }
     },
   };
 }
-
-export type Finish = Awaited<ReturnType<typeof createFinish>>;

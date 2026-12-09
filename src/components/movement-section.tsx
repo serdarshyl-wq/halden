@@ -71,6 +71,7 @@ const introMeta = [...content.introMeta.left, ...content.introMeta.right];
 
 const SECTION_STYLE = {
   "--movement-length": MOVEMENT.length,
+  "--movement-hold": MOVEMENT.hold,
   "--time-hold": TIME.hold,
 } as CSSProperties;
 
@@ -182,7 +183,7 @@ export function MovementSection() {
       style={SECTION_STYLE}
       className={`relative [--title:clamp(4rem,5vw,7.5rem)] ${
         scene
-          ? "-mt-[calc((var(--time-hold)+1)*100svh)] h-[calc((var(--movement-length)+1)*100svh)]"
+          ? "-mt-[calc((var(--time-hold)+1)*100svh)] h-[calc((var(--movement-length)+var(--movement-hold)+1)*100svh)]"
           : "bg-bg px-10 py-32 text-fg"
       }`}
     >
@@ -297,7 +298,10 @@ export function MovementSection() {
 
         {/* The closing either side of the case, the stats along the foot. */}
         <div data-beat="close" className={scene ? "opacity-0" : "mt-28"}>
-          <p className={`${CLOSING} ${scene ? "" : "text-center"}`}>
+          <p
+            data-closing
+            className={`${CLOSING} ${scene ? "" : "text-center"}`}
+          >
             {content.closing.map((line, i) => (
               <Fragment key={line}>
                 {i > 0 && " "}

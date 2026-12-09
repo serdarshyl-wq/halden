@@ -135,7 +135,8 @@ export function createMechanism(watch: Object3D) {
     },
 
     // From the section's state; scroll-driven parts move here.
-    set(m: MovementState) {
+    // Off the back (`shown` false) the balance is left at rest.
+    set(m: MovementState, shown = true) {
       const { path } = m;
       const w = woundAt(path);
       if (w > wound) ratchetTurns += (w - wound) * wind.turns;
@@ -162,7 +163,7 @@ export function createMechanism(watch: Object3D) {
 
       // The balance runs on the back before the lid lifts, and from its
       // first beat on (tick); at its stop all stands still first.
-      onBack = m.back >= BALANCE.from && !m.lid && !path;
+      onBack = shown && m.back >= BALANCE.from && !m.lid && !path;
       const atBalance = path >= BALANCE.beat;
       if (!atBalance) stillAt = -1;
       else if (stillAt < 0) {

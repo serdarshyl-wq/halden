@@ -231,6 +231,10 @@ export const MOVEMENT = {
   // most `max`; it eases in and out over `ramp` screens at the path's ends.
   dof: { blur: 9 / 1600, at: 10, max: 0.02, ramp: 1 },
 
+  // After the beats the stage stays pinned this many screens, under the
+  // Bracelet section, while its closing leaves.
+  hold: 1,
+
   // The closing, as the camera comes back: its lines rise either side of
   // the case `rise` screens before the path's end, the stats `stats` after
   // them, one by one `step` apart, counting over `count`.

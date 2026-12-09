@@ -3,7 +3,6 @@ import { BokehPass } from "three/addons/postprocessing/BokehPass.js";
 import { EffectComposer } from "three/addons/postprocessing/EffectComposer.js";
 import { OutputPass } from "three/addons/postprocessing/OutputPass.js";
 import { RenderPass } from "three/addons/postprocessing/RenderPass.js";
-import { MOVEMENT } from "@/config/movement";
 
 // Depth of field for the macro shots: the scene drawn into a target, blurred
 // by its depth around `focus`, then tone-mapped to the canvas (OutputPass
@@ -17,7 +16,7 @@ export function createDof(
   const bokeh = new BokehPass(scene, camera, {
     focus: 1,
     aperture: 0,
-    maxblur: MOVEMENT.dof.max,
+    maxblur: 0,
   });
   // Keeps the canvas transparent where nothing is drawn: the page shows.
   bokeh.materialBokeh.fragmentShader =
@@ -28,9 +27,10 @@ export function createDof(
   composer.addPass(new OutputPass());
 
   return {
-    render(focus: number, aperture: number) {
+    render(focus: number, aperture: number, max: number) {
       uniforms.focus.value = focus;
       uniforms.aperture.value = aperture;
+      uniforms.maxblur.value = max;
       composer.render();
     },
     setSize(width: number, height: number, dpr: number) {

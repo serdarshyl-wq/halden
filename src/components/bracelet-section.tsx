@@ -1,0 +1,201 @@
+"use client";
+
+import {
+  type CSSProperties,
+  Fragment,
+  useEffect,
+  useRef,
+  useSyncExternalStore,
+} from "react";
+import { BRACELET } from "@/config/bracelet";
+import { MOVEMENT } from "@/config/movement";
+import content from "@/content/bracelet.json";
+import { reached, useIntro } from "@/lib/intro-store";
+import { useSceneRig } from "@/lib/scene-rig";
+import { BraceletDebug } from "./bracelet-debug";
+import { buildBracelet } from "./bracelet-timeline";
+import { Feature, FEATURE_PLACE } from "./feature";
+import { META } from "./meta";
+import { STATS_PLACE, Stats } from "./stats";
+
+// Movement's voices: label, title, a feature's line and meta.
+const LABEL =
+  "font-mono text-[2.125rem] font-[600] tracking-[0.2em] text-accent-text uppercase";
+const TITLE =
+  "text-[clamp(4rem,5vw,7.5rem)] leading-[0.88] font-[500] tracking-[-0.02em] uppercase";
+const LINE =
+  "text-[clamp(2rem,2.3vw,3rem)] leading-[1.15] font-[350] tracking-[-0.01em] whitespace-nowrap";
+const CLOSING =
+  "text-[clamp(2.5rem,3.6vw,4.5rem)] leading-[1.1] font-[300] tracking-[-0.015em]";
+const DOT = "not-first:before:mx-3 not-first:before:content-['·']";
+
+// In the scene the intro's halves stand either side of the screen, level
+// with its middle, as the camera comes down.
+const HALF = {
+  left: "absolute top-1/2 left-[8vw] -translate-y-1/2",
+  right: "absolute top-1/2 right-[8vw] -translate-y-1/2 text-right",
+};
+
+const intro = [...content.intro.left, ...content.intro.right];
+const introMeta = [...content.introMeta.left, ...content.introMeta.right];
+
+const SECTION_STYLE = {
+  "--bracelet-length": BRACELET.length,
+  "--movement-hold": MOVEMENT.hold,
+} as CSSProperties;
+
+const REDUCED = "(prefers-reduced-motion: reduce)";
+const noChange = () => () => {};
+const onMotionChange = (change: () => void) => {
+  const query = matchMedia(REDUCED);
+  query.addEventListener("change", change);
+  return () => query.removeEventListener("change", change);
+};
+
+// Set lines, a space apart in the text.
+function Lines({ lines }: { lines: string[] }) {
+  return lines.map((line, i) => (
+    <Fragment key={line}>
+      {i > 0 && " "}
+      <span className="block">{line}</span>
+    </Fragment>
+  ));
+}
+
+export function BraceletSection() {
+  const section = useRef<HTMLElement>(null);
+  const rig = useSceneRig();
+  const opened = useIntro((s) => reached(s.stage, "opened"));
+  const webgl = useIntro((s) => s.webgl);
+  const motion = useSyncExternalStore(
+    onMotionChange,
+    () => !matchMedia(REDUCED).matches,
+    () => false,
+  );
+  const scene = webgl && motion;
+  const debug = useSyncExternalStore(
+    noChange,
+    () => new URLSearchParams(location.search).get("debug") === "bracelet",
+    () => false,
+  );
+
+  // Built once the rig is ready; rebuilt on resize, as Movement's is.
+  useEffect(() => {
+    if (!scene || !opened || !rig) return;
+    let cleanup = () => {};
+    let timer = 0;
+    let live = true;
+    const build = () => {
+      cleanup();
+      cleanup = buildBracelet(rig, section.current!);
+    };
+    const onResize = () => {
+      clearTimeout(timer);
+      timer = window.setTimeout(build, 200);
+    };
+    document.fonts.ready.then(() => {
+      if (!live) return;
+      build();
+      addEventListener("resize", onResize);
+    });
+    return () => {
+      live = false;
+      clearTimeout(timer);
+      removeEventListener("resize", onResize);
+      cleanup();
+    };
+  }, [scene, opened, rig]);
+
+  return (
+    <section
+      ref={section}
+      id="bracelet"
+      aria-labelledby="bracelet-title"
+      data-theme={scene ? undefined : "light"}
+      style={SECTION_STYLE}
+      className={`relative ${
+        scene
+          ? "-mt-[calc((var(--movement-hold)+1)*100svh)] h-[calc((var(--bracelet-length)+1)*100svh)]"
+          : "bg-bg px-10 py-32 text-fg"
+      }`}
+    >
+      {/* Over Movement's stage, pinned under it while its closing leaves. */}
+      <div
+        className={
+          scene
+            ? "pointer-events-none sticky top-0 h-svh overflow-hidden"
+            : "mx-auto max-w-4xl"
+        }
+      >
+        {/* The title is the scene's words on the ground; here, read only. */}
+        <div data-beat="intro" className={scene ? "opacity-0" : ""}>
+          <p
+            data-lines
+            className={`${LABEL} ${scene ? "absolute right-10 bottom-9 -mr-[0.2em]" : "mb-8 text-center"}`}
+          >
+            {content.label}
+          </p>
+          <h2
+            id="bracelet-title"
+            className={scene ? "sr-only" : `${TITLE} text-center`}
+          >
+            <Lines lines={content.title} />
+          </h2>
+          <p className={scene ? "sr-only" : `${LINE} mt-10 text-center`}>
+            <Lines lines={intro} />
+          </p>
+          <ul
+            className={scene ? "sr-only" : `mt-8 flex justify-center ${META}`}
+          >
+            {introMeta.map((item) => (
+              <li key={item} className={DOT}>
+                {item}
+              </li>
+            ))}
+          </ul>
+          {scene && (
+            <div aria-hidden>
+              {(["left", "right"] as const).map((half) => (
+                <div key={half} className={HALF[half]}>
+                  <p data-lines data-words className={LINE}>
+                    <Lines lines={content.intro[half]} />
+                  </p>
+                  <ul
+                    data-meta
+                    className={`mt-8 flex whitespace-nowrap ${META} ${half === "right" ? "justify-end" : ""}`}
+                  >
+                    {content.introMeta[half].map((item) => (
+                      <li key={item} className={DOT}>
+                        {item}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+
+        {/* The stops, the closing and the figures: in the scene for now
+          read only, until their captions and measures come in. */}
+        <div className={scene ? "sr-only" : ""}>
+          {content.features.map((feature) => (
+            <div key={feature.title} className="mt-28">
+              <Feature
+                feature={feature}
+                place={FEATURE_PLACE.stack}
+                scene={false}
+              />
+            </div>
+          ))}
+          <p className={`${CLOSING} mt-28 text-center`}>
+            <Lines lines={content.closing} />
+          </p>
+          <Stats stats={content.stats} className={STATS_PLACE.stack} />
+        </div>
+
+        {scene && debug && <BraceletDebug />}
+      </div>
+    </section>
+  );
+}

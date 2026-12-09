@@ -34,18 +34,21 @@ void main() {
 
 type Options = {
   // Long side of the outline texture (px), blur passes, padding round the
-  // watch (mm), distance past the crystal and towards six (mm).
+  // watch (mm), distance past the crystal and towards six (mm); or, with
+  // `at`, the plane's height (watch y, mm) instead.
   size: number;
   blur: number;
   pad: number;
   gap: number;
   offset: number;
   color: string;
+  at?: number;
 };
 
 // A soft contact shadow under the watch as it lies on its dial: its outline
 // along the dial's axis (y in the watch frame), drawn once small, blurred,
-// and laid on a plane past the crystal. The watch keeps the pose it has now.
+// and laid on a plane past the crystal (or at `at`, under the back). The
+// watch keeps the pose it has now.
 export function createShadow(
   gl: WebGLRenderer,
   scene: Scene,
@@ -163,7 +166,7 @@ export function createShadow(
   plane.rotation.x = -Math.PI / 2;
   plane.position.set(
     (box.min.x + box.max.x) / 2,
-    box.max.y + options.gap,
+    options.at ?? box.max.y + options.gap,
     (box.min.z + box.max.z) / 2 + options.offset,
   );
   plane.visible = false;

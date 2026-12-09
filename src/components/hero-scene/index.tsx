@@ -1,6 +1,7 @@
 "use client";
 
 import "./tone-mapping";
+import "./fog";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import {
   Suspense,
@@ -96,6 +97,9 @@ export default function HeroScene() {
         gl={{ toneMapping: CustomToneMapping }}
       >
         <FrameFit />
+        {/* Off until the camera is down on the bracelet (its range set
+          there); in the scene from the start, so no shader recompiles. */}
+        <fog attach="fog" args={["#000000", 1e6, 2e6]} />
         {bytesDone && (
           <Suspense fallback={null}>
             <group scale={SCALE}>

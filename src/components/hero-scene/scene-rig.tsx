@@ -2,6 +2,7 @@ import { useFrame, useThree } from "@react-three/fiber";
 import gsap from "gsap";
 import { useEffect, useLayoutEffect, useRef } from "react";
 import {
+  type Fog,
   MathUtils,
   Matrix4,
   type Mesh,
@@ -14,12 +15,15 @@ import {
   type WebGLRenderer,
 } from "three";
 import type { GLTF } from "three/addons/loaders/GLTFLoader.js";
+import type { Text } from "troika-three-text";
+import { BRACELET } from "@/config/bracelet";
 import { HERO_ASSETS, LIFT } from "@/config/hero";
 import { BACK_SHOT, MOVEMENT, MOVEMENT_TURN } from "@/config/movement";
 import { TIME, watchPoint } from "@/config/time";
 import { reached, useIntro } from "@/lib/intro-store";
 import { type CaseBox, type SceneRig, setSceneRig } from "@/lib/scene-rig";
 import { boxInWatch } from "./bounds";
+import { createBracelet, type View } from "./bracelet";
 import { sampleCurve } from "./curve";
 import { createDof } from "./dof";
 import { createFinish } from "./finish";
@@ -125,12 +129,15 @@ async function createRig(
 
   const fileReading =
     (-(hand.userData.angle_in_file_rad as number) / HOUR + 12) % 12;
+  // Lit materials, the section's light turning them; the crystal keeps
+  // the hero's dawn, fading on the bracelet's way down.
   const materials: [MeshPhysicalMaterial, number][] = [];
+  let glass: MeshPhysicalMaterial | undefined;
   scene.traverse((object) => {
     const material = (object as Mesh).material as MeshPhysicalMaterial;
-    if ((object as Mesh).isMesh && material.envMap) {
-      materials.push([material, material.userData.env_gain ?? 1]);
-    }
+    if (!(object as Mesh).isMesh || !material.envMap) return;
+    if (material.name === "sapphire") glass = material;
+    else materials.push([material, material.userData.env_gain ?? 1]);
   });
 
   const identity = new Quaternion();
@@ -185,6 +192,9 @@ async function createRig(
     ...MOVEMENT.shadow,
     color: "#0e0c0a",
   });
+  // Bracelet: the flat bracelet measured, its shadow drawn, its words laid.
+  pose(1, 1);
+  const flat = createBracelet(gl, scene, watch, invalidate);
   for (const [object, quaternion] of joints) object.quaternion.copy(quaternion);
   watch.updateWorldMatrix(false, true);
 
@@ -219,13 +229,34 @@ async function createRig(
   const frames = new Set<() => void>();
   // Depth of field: where the camera looks, and how fast it blurs off it
   // (none off the path).
-  const focus = { distance: 1, aperture: 0 };
+  const focus = { distance: 1, aperture: 0, max: 0 };
   const tone: SceneRig["tone"] = [1, 1, 1, 1, 1];
 
   const back = BACK_SHOT;
   const [bx, by, bz] = watchPoint(back.at);
   const mix = (from: number, to: number, t: number) => from + (to - from) * t;
   const clamp = (t: number) => Math.min(Math.max(t, 0), 1);
+
+  // The way down: Movement's back shot first (filled in as it stands), the
+  // camera on the bracelet last.
+  const fly = BRACELET.keys;
+  const flyTimes = [0, ...fly.map((key) => key.at), 1];
+  const flyValues: View[] = [
+    [],
+    ...fly.map((key) => [
+      ...key.aim,
+      ...new Vector3(...key.from).normalize().toArray(),
+      key.distance,
+      ...key.up,
+      0,
+      0,
+      key.fov,
+    ]),
+    flat.onBracelet(0, []),
+  ];
+  const view: View = [];
+  const fog = scene.fog as Fog;
+  let envKey = "";
 
   const rig: SceneRig = {
     reserve: reserveHours(reserveHand.userData.angle_in_file_rad),
@@ -240,6 +271,17 @@ async function createRig(
       lid: 0,
       path: 0,
     },
+    bracelet: {
+      fly: 0,
+      gold: 0,
+      flat: 0,
+      back: 0,
+      shadow: 0,
+      land: 0,
+      travel: 0,
+      arrive: 0,
+    },
+    eye: { z: 0, width: 0 },
     tone,
     balance: mechanism,
     active: mechanism.active,
@@ -259,6 +301,7 @@ async function createRig(
     update(): CaseBox {
       const s = rig.time;
       const m = rig.movement;
+      const b = rig.bracelet;
       if (!s) return [0, 0, 0, 0];
       roll.position.y = rollShadow.position.y = -s.sink * drop;
       roll.visible = rollShadow.visible = s.fade < 1;
@@ -268,26 +311,43 @@ async function createRig(
       settle.quaternion.slerpQuaternions(identity, to.quaternion, s.settle);
       settle.scale.lerpVectors(one, to.scale, s.settle);
       const total = s.turn + m.back * MOVEMENT_TURN;
-      if (total !== turn || m.theme !== theme) {
+      const key = `${total} ${m.theme} ${b.fly} ${b.travel}`;
+      if (key !== envKey) {
+        envKey = key;
         turn = total;
         theme = m.theme;
         spin.rotation.y = MathUtils.degToRad(turn);
+        // Movement's light on paper, then the bracelet's as the camera
+        // comes down, turning as it travels.
         const { env } = MOVEMENT;
+        const lit = BRACELET.env;
         const k = mix(
-          mix(ENV_INTENSITY.front, ENV_INTENSITY.back, turn / 180),
-          env.intensity,
-          theme,
+          mix(
+            mix(ENV_INTENSITY.front, ENV_INTENSITY.back, turn / 180),
+            env.intensity,
+            theme,
+          ),
+          lit.intensity,
+          b.fly,
         );
-        const tilt = Math.PI / 2 + MathUtils.degToRad(env.tilt) * theme;
-        const yaw = MathUtils.degToRad(env.turn) * theme;
+        const tilt =
+          Math.PI / 2 +
+          MathUtils.degToRad(mix(env.tilt * theme, lit.tilt, b.fly));
+        const yaw = MathUtils.degToRad(
+          mix(env.turn * theme, lit.turn + lit.flow * b.travel, b.fly),
+        );
+        if (glass) {
+          glass.envMapIntensity =
+            ENV_INTENSITY.front * (1 - clamp(b.fly / BRACELET.fly.glass));
+        }
         for (const [material, gain] of materials) {
           material.envMapIntensity = k * gain;
           material.envMapRotation.set(tilt, yaw, 0);
         }
       }
       // Left alone until the section opens it, so the hero's lift keeps
-      // its own pose.
-      const opened = m.open * MOVEMENT.open;
+      // its own pose; flat on the bracelet's way down.
+      const opened = mix(m.open * MOVEMENT.open, 1, b.flat);
       if (opened !== open) {
         open = opened;
         pose(1, open);
@@ -303,9 +363,14 @@ async function createRig(
           part.visible = part.name === lid.glass ? !m.lid : m.lid < 1;
         });
       }
-      finish.set(m.finish);
-      shadow.set(m.shadow * MOVEMENT.shadow.opacity);
-      mechanism.set(m);
+      finish.set(m.finish + b.gold);
+      shadow.set(m.shadow * MOVEMENT.shadow.opacity * (1 - b.back));
+      flat.shadow.set(b.shadow * BRACELET.shadow.opacity);
+      flat.words.visible = b.shadow > 0;
+      for (const word of flat.words.children) {
+        (word as Text).fillOpacity = b.shadow;
+      }
+      mechanism.set(m, b.fly < BRACELET.fly.still);
 
       // The hand only ever moves forward to the visitor's time.
       const ahead = (((s.local - fileReading) % 12) + 12) % 12;
@@ -375,9 +440,60 @@ async function createRig(
         const ramp = clamp(Math.min(m.path, path.length - m.path) / dof.ramp);
         focus.distance = distance;
         focus.aperture = (ramp * dof.blur) / (0.4 * dof.at * unit);
+        focus.max = dof.max;
       } else {
         tone.fill(1);
         focus.aperture = 0;
+      }
+
+      // The Bracelet section: from here down on to the bracelet and along
+      // it, in the watch frame; closer, wider, the far end fogged.
+      camera.fov = CAMERA.fov;
+      camera.near = CAMERA.near;
+      camera.far = CAMERA.far;
+      fog.near = 1e6;
+      fog.far = 2e6;
+      if (b.fly > 0) {
+        const unit = seen.getMaxScaleOnAxis();
+        toWatch.copy(seen).invert();
+        if (b.arrive > 0) flat.arriving(b.arrive, view);
+        else if (b.fly >= 1) flat.onBracelet(b.travel, view);
+        else {
+          flyValues[0] = [
+            ...point.copy(aim).applyMatrix4(toWatch).toArray(),
+            ...dir.copy(offset).transformDirection(toWatch).toArray(),
+            distance / unit,
+            ...dir.copy(up).transformDirection(toWatch).toArray(),
+            framing.x,
+            framing.y,
+            CAMERA.fov,
+          ];
+          sampleCurve(flyTimes, flyValues, b.fly, view);
+        }
+        aim.fromArray(view).applyMatrix4(seen);
+        offset.fromArray(view, 3).transformDirection(seen);
+        distance = view[6] * unit;
+        up.fromArray(view, 7).transformDirection(seen);
+        framing.x = view[10];
+        framing.y = view[11];
+        camera.fov = view[12];
+        const { camera: eye, fog: far, dof } = BRACELET;
+        camera.near = eye.near * unit;
+        camera.far = eye.far * unit;
+        if (b.land > 0) {
+          fog.near = (far.near * unit) / b.land;
+          fog.far = (far.far * unit) / b.land;
+        }
+        focus.distance = dof.focus * unit;
+        focus.aperture = (b.land * dof.blur) / (0.4 * dof.at * unit);
+        focus.max = dof.max;
+        // Over the bracelet: the eye's z, and the width there.
+        const z = point
+          .copy(aim)
+          .addScaledVector(offset, distance)
+          .applyMatrix4(toWatch).z;
+        rig.eye.z = z;
+        rig.eye.width = flat.widthAt(z);
       }
       camera.position.copy(aim).addScaledVector(offset, distance);
       camera.up.copy(up);
@@ -418,6 +534,7 @@ async function createRig(
     dispose() {
       gsap.killTweensOf(mechanism);
       shadow.dispose();
+      flat.dispose();
     },
   };
 }
@@ -433,7 +550,11 @@ export function Rig() {
   const gltf = useGltf(HERO_ASSETS.watch);
   const size = useRef(canvas);
   const ticker = useRef<((delta: number) => void) | null>(null);
-  const focus = useRef<{ distance: number; aperture: number } | null>(null);
+  const focus = useRef<{
+    distance: number;
+    aperture: number;
+    max: number;
+  } | null>(null);
   const dof = useRef<ReturnType<typeof createDof> | null>(null);
   const opened = useIntro((s) => reached(s.stage, "opened"));
 
@@ -471,7 +592,7 @@ export function Rig() {
     const at = focus.current;
     if (!at?.aperture) return gl.render(scene, camera);
     dof.current ??= createDof(gl, scene, camera);
-    dof.current.render(at.distance, at.aperture);
+    dof.current.render(at.distance, at.aperture, at.max);
   }, 1);
 
   useLayoutEffect(() => {

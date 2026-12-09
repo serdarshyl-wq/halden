@@ -43,6 +43,21 @@ export type MovementState = {
   path: number;
 };
 
+// What the Bracelet section's timeline drives, each 0–1: the camera's way
+// down (its keys), Graphite → Gold, the bracelet opening flat, the back's
+// shadow going, the bracelet's coming, fog and depth of field coming in as
+// the camera lands; then along the bracelet, and over the clasp.
+export type BraceletState = {
+  fly: number;
+  gold: number;
+  flat: number;
+  back: number;
+  shadow: number;
+  land: number;
+  travel: number;
+  arrive: number;
+};
+
 // The case on screen (canvas px): left, top, right, bottom.
 export type CaseBox = [number, number, number, number];
 
@@ -53,6 +68,9 @@ export type SceneRig = {
   // together, whichever section scrolled.
   time: TimeState | null;
   movement: MovementState;
+  bracelet: BraceletState;
+  // Where the camera is over the bracelet (z, mm) and its width there.
+  eye: { z: number; width: number };
   // Along the movement's path, what lies behind the header's left links,
   // mark, right links, the counter and the stops' text: 1 paper, 0 the
   // movement.
