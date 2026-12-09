@@ -10,17 +10,23 @@ const LUT_OUT = [
   0.698, 0.7333, 0.7608, 0.7804, 0.8157, 0.8471, 0.8745, 0.898, 1,
 ];
 
-const n = LUT_IN.length;
-const list = (values: number[]) => values.map((v) => v.toFixed(4)).join(", ");
+// The curve as one comparison per segment: no array constants, so it also
+// compiles in GLSL ES 1.0 shaders (three's OutputPass, behind the depth of
+// field).
+const f = (v: number) => v.toFixed(4);
+const segments = LUT_IN.slice(1)
+  .map(
+    (x, i) =>
+      `  if ( x <= ${f(x)} ) return mix( ${f(LUT_OUT[i])}, ${f(LUT_OUT[i + 1])}, ( x - ${f(LUT_IN[i])} ) / ${f(x - LUT_IN[i])} );`,
+  )
+  .join("\n");
 
 // Must run before the first shader compiles; used with CustomToneMapping.
 ShaderChunk.tonemapping_pars_fragment =
   ShaderChunk.tonemapping_pars_fragment.replace(
     "vec3 CustomToneMapping( vec3 color ) { return color; }",
     `float mhcCurve( float x ) {
-  const float I[${n}] = float[${n}]( ${list(LUT_IN)} );
-  const float O[${n}] = float[${n}]( ${list(LUT_OUT)} );
-  for ( int i = 1; i < ${n}; i ++ ) if ( x <= I[ i ] ) return mix( O[ i - 1 ], O[ i ], ( x - I[ i - 1 ] ) / ( I[ i ] - I[ i - 1 ] ) );
+${segments}
   return 1.0;
 }
 vec3 mhcEnc( vec3 c ) { return mix( c * 12.92, 1.055 * pow( c, vec3( 1.0 / 2.4 ) ) - 0.055, step( vec3( 0.0031308 ), c ) ); }
