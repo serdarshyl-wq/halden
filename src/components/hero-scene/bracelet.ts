@@ -186,21 +186,30 @@ export function createBracelet(
   const words = new Group();
   words.visible = false;
   watch.add(words);
+  // Left, right, left, right: each from the bracelet's edge outwards, the
+  // edge as the camera on it sees it (its sight past the top's edge meets
+  // the ground further out).
+  const sideOf = (i: number) => (i % 2 ? 1 : -1);
   const place = () =>
     words.children.forEach((text, i) => {
-      text.position.set(0, ground + lay.lift, linkZ(lay.links[i]));
+      const z = linkZ(lay.links[i]);
+      const top = along(z, "top");
+      const seen = (eye.height + top - ground) / eye.height;
+      const x = (along(z, "width") / 2) * seen + lay.gap;
+      text.position.set(sideOf(i) * x, ground + lay.lift, z);
     });
   import("troika-three-text").then(({ Text }) => {
-    for (const word of WORDS) {
+    for (const [i, word] of WORDS.entries()) {
       const text = new Text();
       text.text = word;
       text.font = FONT;
       text.fontSize = lay.size;
       text.letterSpacing = -0.02;
-      text.anchorX = "center";
+      text.anchorX = sideOf(i) > 0 ? "left" : "right";
       text.anchorY = "middle";
       text.color = lay.color;
-      text.material = new MeshBasicMaterial({ toneMapped: false });
+      // Unfogged: read on the paper while the far bracelet melts into it.
+      text.material = new MeshBasicMaterial({ toneMapped: false, fog: false });
       // Flat on the ground, read from the camera: tops towards the clasp.
       text.rotation.x = -Math.PI / 2;
       text.scale.set(1, lay.stretch, 1);

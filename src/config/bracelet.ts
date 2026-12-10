@@ -138,18 +138,22 @@ export const BRACELET = {
   // Contact shadow on the ground under the flat bracelet.
   shadow: { opacity: 0.55, size: 1024, blur: 5, pad: 8 },
 
-  // The title in the scene, word by word on the ground under the bracelet,
-  // read from the camera: Chillax 500 caps, `size` mm, drawn `stretch`
-  // times longer along the way (as road markings), each centred on a link
-  // of the long bracelet (number, 1–67; on the real one, the link as far
-  // along), `lift` mm over the ground. Each comes in once the camera is
-  // down, as it nears: whole from `near` mm ahead of the eye, gone `fade`
-  // mm further.
+  // The title in the scene, word by word on the ground beside the
+  // bracelet, read from the camera: Chillax 500 caps, `size` mm, drawn
+  // `stretch` times longer along the way (as road markings). Left, right,
+  // left, right, each from `gap` mm off the bracelet's edge outwards, in
+  // two rows, the first further on, at links of the long bracelet (number,
+  // 1–67; on the real one, the link as far along), `lift` mm over the
+  // ground: read at mid distance as the camera lands, gone out of the
+  // sides as it sets off, before the intro's halves. Each comes in once the
+  // camera is down: whole from `near` mm ahead of the eye, gone `fade` mm
+  // further.
   words: {
-    reveal: { near: 40, fade: 12 },
-    size: 10,
-    stretch: 1.5,
-    links: [8, 17, 26, 35],
+    reveal: { near: 60, fade: 12 },
+    size: 3,
+    stretch: 4.2,
+    links: [27.5, 27.5, 21.5, 21.5],
+    gap: 0.3,
     lift: 0.03,
     color: "#0e0c0a",
   },
