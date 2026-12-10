@@ -95,11 +95,7 @@ export function buildBracelet(rig: SceneRig, section: HTMLElement) {
       { arrive: 1, duration: arrive.length, ease: arrive.ease },
       arrive.at,
     )
-    .to(
-      state,
-      { close: 1, duration: close.length, ease: close.ease },
-      close.at,
-    );
+    .to(state, { close: 1, duration: close.length, ease: "none" }, close.at);
 
   // The closing, and what changes along it (shares of it).
   const closeShare = ([from, to]: readonly [number, number]) => ({

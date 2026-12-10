@@ -2,7 +2,7 @@ import {
   type Camera,
   Group,
   MathUtils,
-  type Matrix4,
+  Matrix4,
   type Mesh,
   MeshBasicMaterial,
   type Object3D,
@@ -48,6 +48,31 @@ const FROM = 3;
 const DISTANCE = 6;
 const UP = 7;
 const FOV = 12;
+
+const basis = new Matrix4();
+const side = new Vector3();
+const turns = [new Quaternion(), new Quaternion()];
+const axis = new Vector3();
+const up = new Vector3();
+
+// Between two views by `t`: the camera's turn the short way round, its
+// distance by ratio, the rest linear.
+export function blendViews(a: View, b: View, t: number, out: View) {
+  [a, b].forEach((view, i) => {
+    axis.fromArray(view, FROM).normalize();
+    up.fromArray(view, UP);
+    side.crossVectors(up, axis).normalize();
+    up.crossVectors(axis, side);
+    turns[i].setFromRotationMatrix(basis.makeBasis(side, up, axis));
+  });
+  const distance = a[DISTANCE] * (b[DISTANCE] / a[DISTANCE]) ** t;
+  for (let i = 0; i < 13; i++) out[i] = MathUtils.lerp(a[i], b[i], t);
+  turns[0].slerp(turns[1], t);
+  axis.set(0, 0, 1).applyQuaternion(turns[0]).toArray(out, FROM);
+  up.set(0, 1, 0).applyQuaternion(turns[0]).toArray(out, UP);
+  out[DISTANCE] = distance;
+  return out;
+}
 
 // Along a bracelet, case to clasp: its parts (centre z, top, width), its
 // links' z by number, the emblem's top.
@@ -121,6 +146,15 @@ export function createBracelet(
     );
   const twelve = find(watch, "bracelet_12_end");
   let track = real;
+  // The real clasp as it lies flat, in the watch frame: the camera keeps on
+  // it as the bracelet closes.
+  const claspNode = find(watch, "clasp_emblem_mesh");
+  const claspAt = (out: Matrix4) => {
+    claspNode.updateWorldMatrix(true, false);
+    return out.copy(watch.matrixWorld).invert().multiply(claspNode.matrixWorld);
+  };
+  const claspRest = claspAt(new Matrix4()).invert();
+  const claspMoved = new Matrix4();
 
   const shadowAt = () =>
     createShadow(gl, scene, watch, {
@@ -246,6 +280,19 @@ export function createBracelet(
       track.emblem.toArray(atClasp, AIM);
       for (let i = 0; i < 13; i++) {
         out[i] = MathUtils.lerp(travelled[i], atClasp[i], t);
+      }
+      return out;
+    },
+    // Over the real clasp as the camera arrived there, held to it as the
+    // bracelet's pose moves it.
+    onClasp(out: View) {
+      real.emblem.toArray(atClasp, AIM);
+      out.splice(0, 13, ...atClasp);
+      claspAt(claspMoved).multiply(claspRest);
+      point.fromArray(atClasp, AIM).applyMatrix4(claspMoved).toArray(out, AIM);
+      for (const at of [FROM, UP]) {
+        point.fromArray(atClasp, at).transformDirection(claspMoved);
+        point.toArray(out, at);
       }
       return out;
     },

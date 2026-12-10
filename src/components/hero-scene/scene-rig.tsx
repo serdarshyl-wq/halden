@@ -25,7 +25,7 @@ import { STOPS } from "@/lib/bracelet-plan";
 import { reached, useIntro } from "@/lib/intro-store";
 import { type CaseBox, type SceneRig, setSceneRig } from "@/lib/scene-rig";
 import { boxInWatch } from "./bounds";
-import { createBracelet, type View } from "./bracelet";
+import { blendViews, createBracelet, type View } from "./bracelet";
 import { sampleCurve } from "./curve";
 import { createDof } from "./dof";
 import { createFinish } from "./finish";
@@ -261,11 +261,12 @@ async function createRig(
     key.fov,
   ];
   const flyValues: View[] = [[], ...fly.map(toView), flat.onBracelet(0, [])];
-  // The closing: from over the clasp (filled in as it stands) back over
-  // the case, then to the front.
+  // The closing: on the clasp, at its side (aimed where it is), then to
+  // the watch's front.
   const { close } = BRACELET;
-  const closeTimes = [0, close.over.at, 1];
-  const closeValues: View[] = [[], toView(close.over), toView(close.front)];
+  const side = toView({ ...close.side, aim: [0, 0, 0] });
+  const front = toView(close.front);
+  const turnEase = gsap.parseEase("sine.inOut");
   const view: View = [];
   const anchor = new Vector3();
   const fog = scene.fog as Fog;
@@ -410,7 +411,7 @@ async function createRig(
       // where the scroll jumped there (a reload, a link), as the camera does.
       const jumped = Number.isNaN(along) || Math.abs(b.travel - along) > 0.05;
       along = b.flat < 1 ? NaN : b.travel;
-      if (b.flat < 1 || b.wrap > 0) flat.show(false);
+      if (b.flat < 1 || b.close > 0) flat.show(false);
       else if (b.travel && jumped) flat.show(true);
       finish.set(m.finish + b.gold);
       shadow.set(m.shadow * MOVEMENT.shadow.opacity * (1 - b.back));
@@ -501,8 +502,17 @@ async function createRig(
         const unit = seen.getMaxScaleOnAxis();
         toWatch.copy(seen).invert();
         if (b.close > 0) {
-          flat.arriving(1, 1, closeValues[0]);
-          sampleCurve(closeTimes, closeValues, b.close, view);
+          // Held to the clasp, turning to its side as the bracelet closes;
+          // then to the front.
+          flat.onClasp(view);
+          side.splice(0, 3, view[0], view[1], view[2]);
+          for (const [range, to] of [
+            [close.wrap, side],
+            [close.open, front],
+          ] as const) {
+            const t = clamp((b.close - range[0]) / (range[1] - range[0]));
+            if (t > 0) blendViews(view, to, turnEase(t), view);
+          }
         } else if (b.arrive > 0) flat.arriving(b.arrive, b.travel, view);
         else if (b.fly >= 1) flat.onBracelet(b.travel, view);
         else {
@@ -552,7 +562,7 @@ async function createRig(
 
       // Before the travel, the long bracelet once the real one's tail is
       // out of the frame.
-      if (b.flat >= 1 && !b.wrap && !flat.tailSeen(seen, camera)) {
+      if (b.flat >= 1 && !b.close && !flat.tailSeen(seen, camera)) {
         flat.show(true);
       }
       flat.shadow.set(b.shadow * BRACELET.shadow.opacity);

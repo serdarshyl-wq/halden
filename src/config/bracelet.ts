@@ -97,25 +97,26 @@ export const BRACELET = {
   // H emblem, centred: `pitch` degrees down, `distance` mm off.
   arrive: { ...ARRIVE, pitch: 34, distance: 36, fov: 46, ease: "power2.inOut" },
 
-  // The closing (`close`, 0–1 over its screens): the camera rises off the
-  // clasp and back over the case, close enough that the bracelet's far
-  // end is out of the frame (`over`, as the way down's key); there the
-  // long bracelet gives way to the real one, which curls into its loop
-  // (`wrap`) as the camera pulls back to the watch's front, centred
-  // (`front`). Shares of it: fog and depth of field go (`land`), the
-  // contact shadow goes (`shadow`), the closing lines come in (`lines`,
-  // fully lit at `lit`); the watch then holds for the next section.
+  // The closing (`close`, 0–1 over its screens, linear): over the clasp
+  // the long bracelet gives way to the real one, the two clasps being the
+  // same; as the bracelet closes into its loop (`wrap`) the camera, held
+  // to the clasp, turns to its side (`side`, from the crown), where the
+  // six side's end comes in to it; then it turns and pulls back to the
+  // watch's front, centred (`open`, to `front`). Shares of it: fog and depth of field go
+  // (`land`), the contact shadow goes (`shadow`) before the bracelet
+  // lifts, the closing lines come in (`lines`, fully lit at `lit`); the
+  // watch then holds for the next section.
   // prettier-ignore
   close: {
     ...CLOSE,
-    ease: "sine.inOut",
-    over: { at: 0.5, aim: [0, 3, -8], from: [0, 1, 0.35], distance: 150, up: [0, 0, -1], fov: 20 },
+    side: { from: [1, -0.25, 0], distance: 80, up: [0, 1, 0], fov: 40 },
     front: { aim: [0, 4, 0], from: [0, 1, 0], distance: 380, up: [0, 0, -1], fov: 16 },
-    land: [0, 0.12],
-    shadow: [0.4, 0.55],
-    wrap: [0.55, 0.95],
-    lines: 0.72,
-    lit: 0.95,
+    land: [0, 0.1],
+    shadow: [0, 0.06],
+    wrap: [0.06, 0.55],
+    open: [0.58, 0.94],
+    lines: 0.84,
+    lit: 0.97,
   },
 
   // The far bracelet melts into the page (mm from the eye), its sharpness
