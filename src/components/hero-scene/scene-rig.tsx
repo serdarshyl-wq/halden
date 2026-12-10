@@ -17,7 +17,7 @@ import {
 } from "three";
 import { type GLTF, GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
-import { BRACELET } from "@/config/bracelet";
+import { BRACELET, type FlyKey } from "@/config/bracelet";
 import { HERO_ASSETS, LIFT, ROAD } from "@/config/hero";
 import { BACK_SHOT, MOVEMENT, MOVEMENT_TURN } from "@/config/movement";
 import { TIME, watchPoint } from "@/config/time";
@@ -251,19 +251,21 @@ async function createRig(
   // camera on the bracelet last.
   const fly = BRACELET.keys;
   const flyTimes = [0, ...fly.map((key) => key.at), 1];
-  const flyValues: View[] = [
-    [],
-    ...fly.map((key) => [
-      ...key.aim,
-      ...new Vector3(...key.from).normalize().toArray(),
-      key.distance,
-      ...key.up,
-      0,
-      0,
-      key.fov,
-    ]),
-    flat.onBracelet(0, []),
+  const toView = (key: Omit<FlyKey, "at">) => [
+    ...key.aim,
+    ...new Vector3(...key.from).normalize().toArray(),
+    key.distance,
+    ...key.up,
+    0,
+    0,
+    key.fov,
   ];
+  const flyValues: View[] = [[], ...fly.map(toView), flat.onBracelet(0, [])];
+  // The closing: from over the clasp (filled in as it stands) back over
+  // the case, then to the front.
+  const { close } = BRACELET;
+  const closeTimes = [0, close.over.at, 1];
+  const closeValues: View[] = [[], toView(close.over), toView(close.front)];
   const view: View = [];
   const anchor = new Vector3();
   const fog = scene.fog as Fog;
@@ -295,6 +297,8 @@ async function createRig(
       land: 0,
       travel: 0,
       arrive: 0,
+      close: 0,
+      wrap: 0,
     },
     eye: { z: 0, width: 0 },
     tone,
@@ -386,7 +390,7 @@ async function createRig(
       }
       // Left alone until the section opens it, so the hero's lift keeps
       // its own pose; flat on the bracelet's way down.
-      const opened = mix(m.open * MOVEMENT.open, 1, b.flat);
+      const opened = mix(mix(m.open * MOVEMENT.open, 1, b.flat), 0, b.wrap);
       if (opened !== open) {
         open = opened;
         pose(1, open);
@@ -406,7 +410,7 @@ async function createRig(
       // where the scroll jumped there (a reload, a link), as the camera does.
       const jumped = Number.isNaN(along) || Math.abs(b.travel - along) > 0.05;
       along = b.flat < 1 ? NaN : b.travel;
-      if (b.flat < 1) flat.show(false);
+      if (b.flat < 1 || b.wrap > 0) flat.show(false);
       else if (b.travel && jumped) flat.show(true);
       finish.set(m.finish + b.gold);
       shadow.set(m.shadow * MOVEMENT.shadow.opacity * (1 - b.back));
@@ -496,7 +500,10 @@ async function createRig(
       if (b.fly > 0) {
         const unit = seen.getMaxScaleOnAxis();
         toWatch.copy(seen).invert();
-        if (b.arrive > 0) flat.arriving(b.arrive, b.travel, view);
+        if (b.close > 0) {
+          flat.arriving(1, 1, closeValues[0]);
+          sampleCurve(closeTimes, closeValues, b.close, view);
+        } else if (b.arrive > 0) flat.arriving(b.arrive, b.travel, view);
         else if (b.fly >= 1) flat.onBracelet(b.travel, view);
         else {
           flat.onBracelet(0, flyValues[flyValues.length - 1]);
@@ -535,7 +542,7 @@ async function createRig(
           .applyMatrix4(toWatch).z;
         rig.eye.z = z;
         rig.eye.width = flat.widthAt(z);
-        flat.cull(b.fly < 1 ? null : z);
+        flat.cull(b.fly < 1 || b.close > 0 ? null : z);
       }
       camera.position.copy(aim).addScaledVector(offset, distance);
       camera.up.copy(up);
@@ -545,7 +552,7 @@ async function createRig(
 
       // Before the travel, the long bracelet once the real one's tail is
       // out of the frame.
-      if (b.flat >= 1 && !b.travel && !flat.tailSeen(seen, camera)) {
+      if (b.flat >= 1 && !b.wrap && !flat.tailSeen(seen, camera)) {
         flat.show(true);
       }
       flat.shadow.set(b.shadow * BRACELET.shadow.opacity);

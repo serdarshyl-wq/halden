@@ -28,6 +28,13 @@ const LINE =
   "text-[clamp(2rem,2.3vw,3rem)] leading-[1.15] font-[350] tracking-[-0.01em] whitespace-nowrap";
 const CLOSING =
   "text-[clamp(2.5rem,3.6vw,4.5rem)] leading-[1.1] font-[300] tracking-[-0.015em]";
+// In the scene, its two lines either side of the watch, level with the
+// case (its box set by the timeline).
+const CLOSING_SIDE = {
+  left: "absolute top-(--case-y) right-[calc(100%-var(--case-left)+3.5vw)] -translate-y-1/2 text-right",
+  right:
+    "absolute top-(--case-y) left-[calc(var(--case-right)+3.5vw)] -translate-y-1/2",
+};
 const DOT = "not-first:before:mx-3 not-first:before:content-['·']";
 
 // In the scene the intro's halves stand either side of the screen, level
@@ -229,8 +236,22 @@ export function BraceletSection() {
           </>
         )}
 
-        {/* The closing and the figures: in the scene for now read only,
-          until the measures and the closing come in. */}
+        {scene && (
+          <p
+            data-closing
+            className="absolute inset-0 text-[clamp(2rem,2.4vw,3.5rem)] leading-[1.1] font-[300] tracking-[-0.015em] whitespace-nowrap opacity-0"
+          >
+            <span data-lines className={CLOSING_SIDE.left}>
+              {content.closing[0]}
+            </span>{" "}
+            <span data-lines className={CLOSING_SIDE.right}>
+              {content.closing[1]}
+            </span>
+          </p>
+        )}
+
+        {/* The figures: in the scene for now read only, until the measures
+          come in. */}
         <div className={scene ? "sr-only" : ""}>
           {!scene &&
             content.features.map((feature) => (
@@ -242,9 +263,11 @@ export function BraceletSection() {
                 />
               </div>
             ))}
-          <p className={`${CLOSING} mt-28 text-center`}>
-            <Lines lines={content.closing} />
-          </p>
+          {!scene && (
+            <p className={`${CLOSING} mt-28 text-center`}>
+              <Lines lines={content.closing} />
+            </p>
+          )}
           <Stats stats={content.stats} className={STATS_PLACE.stack} />
         </div>
 

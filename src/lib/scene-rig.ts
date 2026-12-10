@@ -46,7 +46,8 @@ export type MovementState = {
 // What the Bracelet section's timeline drives, each 0–1: the camera's way
 // down (its keys), Graphite → Gold, the bracelet opening flat, the back's
 // shadow going, the bracelet's coming, fog and depth of field coming in as
-// the camera lands; then along the bracelet, and over the clasp.
+// the camera lands; then along the bracelet, over the clasp, and the
+// closing: back to the watch's front as the bracelet curls into its loop.
 export type BraceletState = {
   fly: number;
   gold: number;
@@ -56,6 +57,8 @@ export type BraceletState = {
   land: number;
   travel: number;
   arrive: number;
+  close: number;
+  wrap: number;
 };
 
 // The case on screen (canvas px): left, top, right, bottom.

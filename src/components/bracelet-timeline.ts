@@ -17,6 +17,7 @@ export function buildBracelet(rig: SceneRig, section: HTMLElement) {
     "[data-beat='close'] [data-stats]",
   )!;
   const intro = section.querySelector<HTMLElement>("[data-beat='intro']")!;
+  const closeLines = section.querySelector<HTMLElement>("[data-closing]")!;
 
   const state: BraceletState = {
     fly: 0,
@@ -27,17 +28,27 @@ export function buildBracelet(rig: SceneRig, section: HTMLElement) {
     land: 0,
     travel: 0,
     arrive: 0,
+    close: 0,
+    wrap: 0,
   };
   rig.bracelet = state;
 
   const timeline = gsap.timeline({
     paused: true,
     defaults: { ease: "none" },
-    onUpdate: () => rig.update(),
+    onUpdate: () => {
+      // The closing lines either side of the case, as it stands: its rim
+      // is round, as wide as tall (the crown sits in the gap).
+      const [left, top, , bottom] = rig.update();
+      if (!state.close) return;
+      closeLines.style.setProperty("--case-left", `${left}px`);
+      closeLines.style.setProperty("--case-right", `${left + bottom - top}px`);
+      closeLines.style.setProperty("--case-y", `${(top + bottom) / 2}px`);
+    },
   });
 
   // Movement's closing: its halves out to either side, the stats sink.
-  const { exit, fly, travel, arrive } = BRACELET;
+  const { exit, fly, travel, arrive, close } = BRACELET;
   timeline
     .fromTo(
       halves,
@@ -84,7 +95,26 @@ export function buildBracelet(rig: SceneRig, section: HTMLElement) {
       { arrive: 1, duration: arrive.length, ease: arrive.ease },
       arrive.at,
     )
-    .set({}, {}, BRACELET.length);
+    .to(
+      state,
+      { close: 1, duration: close.length, ease: close.ease },
+      close.at,
+    );
+
+  // The closing, and what changes along it (shares of it).
+  const closeShare = ([from, to]: readonly [number, number]) => ({
+    at: close.at + from * close.length,
+    duration: (to - from) * close.length,
+  });
+  for (const [key, range, value] of [
+    ["land", close.land, 0],
+    ["shadow", close.shadow, 0],
+    ["wrap", close.wrap, 1],
+  ] as const) {
+    const { at, duration } = closeShare(range);
+    timeline.to(state, { [key]: value, duration, ease: "sine.inOut" }, at);
+  }
+  timeline.set({}, {}, BRACELET.length);
 
   // The label and intro halves as the camera comes down; gone as it sets
   // off along the bracelet.
@@ -105,7 +135,7 @@ export function buildBracelet(rig: SceneRig, section: HTMLElement) {
       `[data-stop="${stop.feature}"]`,
     )!;
     const [a, b] = stop.dwell.map((at) => travel.at + at * travel.length);
-    const out = k < STOPS.length - 1 ? b : undefined;
+    const out = k < STOPS.length - 1 ? b : close.at;
     splits.push(
       ...beat(
         timeline,
@@ -120,9 +150,7 @@ export function buildBracelet(rig: SceneRig, section: HTMLElement) {
       { value: 1, duration: screens(0.03) },
       a - BRACELET.stops.enter / 2,
     );
-    if (out !== undefined) {
-      timeline.to(shown[k], { value: 0, duration: screens(0.02) }, out);
-    }
+    timeline.to(shown[k], { value: 0, duration: screens(0.02) }, out);
     const rect = caption.getBoundingClientRect();
     const line = caption.querySelector("[data-words]")!.getBoundingClientRect();
     const gap = 24;
@@ -131,6 +159,17 @@ export function buildBracelet(rig: SceneRig, section: HTMLElement) {
       line.top + line.height / 2 - box.top,
     ];
   });
+  // The closing lines as the watch comes round to face the page; they
+  // stay for the next section.
+  splits.push(
+    ...beat(
+      timeline,
+      closeLines,
+      close.at + close.lines * close.length,
+      close.at + close.lit * close.length,
+    ),
+  );
+
   const offFrame = rig.onFrame(() => {
     leaders.forEach((leader, k) => {
       const at = shown[k].value > 0 ? rig.stopPoint(k) : null;
@@ -170,7 +209,7 @@ export function buildBracelet(rig: SceneRig, section: HTMLElement) {
     load.kill();
     timeline.kill();
     for (const split of splits) split.revert();
-    gsap.set([...halves, stats, intro, ...leaders], {
+    gsap.set([...halves, stats, intro, closeLines, ...leaders], {
       clearProps: "transform,opacity",
     });
     gsap.set(stage.querySelectorAll("[data-stop]"), { clearProps: "opacity" });

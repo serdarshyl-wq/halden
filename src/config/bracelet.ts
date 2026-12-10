@@ -19,10 +19,11 @@ export type FlyKey = {
 const FLY = { at: 0.5, length: 2.6 };
 const TRAVEL = { at: FLY.at + FLY.length + 0.3, length: 8.5 };
 const ARRIVE = { at: TRAVEL.at + TRAVEL.length - 0.6, length: 1.1 };
+const CLOSE = { at: ARRIVE.at + ARRIVE.length + 0.3, length: 3.2 };
 
 export const BRACELET = {
   // Pinned scroll, in viewport heights.
-  length: ARRIVE.at + ARRIVE.length + 1,
+  length: CLOSE.at + CLOSE.length + 1,
 
   // Movement's closing (held pinned under this section's first screen)
   // leaves: its halves out to either side, its stats sinking.
@@ -95,6 +96,27 @@ export const BRACELET = {
   // At the clasp the camera slows, rises a little and looks down on the
   // H emblem, centred: `pitch` degrees down, `distance` mm off.
   arrive: { ...ARRIVE, pitch: 34, distance: 36, fov: 46, ease: "power2.inOut" },
+
+  // The closing (`close`, 0–1 over its screens): the camera rises off the
+  // clasp and back over the case, close enough that the bracelet's far
+  // end is out of the frame (`over`, as the way down's key); there the
+  // long bracelet gives way to the real one, which curls into its loop
+  // (`wrap`) as the camera pulls back to the watch's front, centred
+  // (`front`). Shares of it: fog and depth of field go (`land`), the
+  // contact shadow goes (`shadow`), the closing lines come in (`lines`,
+  // fully lit at `lit`); the watch then holds for the next section.
+  // prettier-ignore
+  close: {
+    ...CLOSE,
+    ease: "sine.inOut",
+    over: { at: 0.5, aim: [0, 3, -8], from: [0, 1, 0.35], distance: 150, up: [0, 0, -1], fov: 20 },
+    front: { aim: [0, 4, 0], from: [0, 1, 0], distance: 380, up: [0, 0, -1], fov: 16 },
+    land: [0, 0.12],
+    shadow: [0.4, 0.55],
+    wrap: [0.55, 0.95],
+    lines: 0.72,
+    lit: 0.95,
+  },
 
   // The far bracelet melts into the page (mm from the eye), its sharpness
   // past `focus` mm softening: `blur` of the frame's width at `at` mm off
