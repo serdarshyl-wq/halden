@@ -49,6 +49,7 @@ const DISTANCE = 6;
 const UP = 7;
 const FOV = 12;
 
+const X_AXIS = new Vector3(1, 0, 0);
 const basis = new Matrix4();
 const side = new Vector3();
 const turns = [new Quaternion(), new Quaternion()];
@@ -155,6 +156,8 @@ export function createBracelet(
   };
   const claspRest = claspAt(new Matrix4()).invert();
   const claspMoved = new Matrix4();
+  const held: View = [];
+  const spin = new Quaternion();
 
   const shadowAt = () =>
     createShadow(gl, scene, watch, {
@@ -283,16 +286,25 @@ export function createBracelet(
       }
       return out;
     },
-    // Over the real clasp as the camera arrived there, held to it as the
-    // bracelet's pose moves it.
-    onClasp(out: View) {
+    // On the real clasp, aimed where the bracelet's pose has moved it: the
+    // view the camera arrived with, turned `t` of the way to `side`, and
+    // with the clasp, less as it does. The clasp turns about x (its joints'
+    // axis), face down by the end; the turn is kept as an angle, so the
+    // camera never goes the short way round past half a turn.
+    onClasp(t: number, side: View, out: View) {
       real.emblem.toArray(atClasp, AIM);
-      out.splice(0, 13, ...atClasp);
+      held.splice(0, 13, ...atClasp);
       claspAt(claspMoved).multiply(claspRest);
-      point.fromArray(atClasp, AIM).applyMatrix4(claspMoved).toArray(out, AIM);
+      point.fromArray(atClasp, AIM).applyMatrix4(claspMoved).toArray(held, AIM);
+      held.slice(0, 3).forEach((value, i) => (side[i] = value));
+      blendViews(held, side, t, out);
+      const face = point.set(0, 1, 0).transformDirection(claspMoved).y;
+      spin.setFromAxisAngle(
+        X_AXIS,
+        -Math.acos(MathUtils.clamp(face, -1, 1)) * (1 - t),
+      );
       for (const at of [FROM, UP]) {
-        point.fromArray(atClasp, at).transformDirection(claspMoved);
-        point.toArray(out, at);
+        point.fromArray(out, at).applyQuaternion(spin).toArray(out, at);
       }
       return out;
     },

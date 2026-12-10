@@ -504,15 +504,11 @@ async function createRig(
         if (b.close > 0) {
           // Held to the clasp, turning to its side as the bracelet closes;
           // then to the front.
-          flat.onClasp(view);
-          side.splice(0, 3, view[0], view[1], view[2]);
-          for (const [range, to] of [
-            [close.wrap, side],
-            [close.open, front],
-          ] as const) {
-            const t = clamp((b.close - range[0]) / (range[1] - range[0]));
-            if (t > 0) blendViews(view, to, turnEase(t), view);
-          }
+          const share = ([from, to]: readonly [number, number]) =>
+            turnEase(clamp((b.close - from) / (to - from)));
+          flat.onClasp(share(close.wrap), side, view);
+          const t = share(close.open);
+          if (t > 0) blendViews(view, front, t, view);
         } else if (b.arrive > 0) flat.arriving(b.arrive, b.travel, view);
         else if (b.fly >= 1) flat.onBracelet(b.travel, view);
         else {
