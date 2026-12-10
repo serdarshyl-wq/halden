@@ -384,9 +384,16 @@ async function createRig(
           glass.envMapIntensity =
             ENV_INTENSITY.front * (1 - clamp(b.fly / BRACELET.fly.glass));
         }
+        // The polished centre links reflect the floor card on the road,
+        // not the dark between the panels.
+        const mirror = MathUtils.degToRad(lit.mirror) * b.fly;
         for (const [material, gain] of materials) {
           material.envMapIntensity = k * gain;
-          material.envMapRotation.set(tilt, yaw, 0);
+          material.envMapRotation.set(
+            tilt + (material.userData.env === "env_mirror" ? mirror : 0),
+            yaw,
+            0,
+          );
         }
       }
       // Left alone until the section opens it, so the hero's lift keeps

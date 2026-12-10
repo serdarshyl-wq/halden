@@ -127,8 +127,9 @@ export const BRACELET = {
 
   // Light on the gold: the environment at `intensity`, tilted and turned
   // (degrees) as Movement's, turning `flow` degrees more over the way so
-  // the reflections run along the links.
-  env: { intensity: 1.15, tilt: -30, turn: 70, flow: 40 },
+  // the reflections run along the links; the polished centre links' tilted
+  // `mirror` degrees more, on to the bright floor of their map.
+  env: { intensity: 1.15, tilt: -30, turn: 70, flow: 40, mirror: 90 },
 
   // On the long bracelet, only its links from `behind` mm behind the eye
   // to `beyond` mm ahead (past the fog) are drawn.
