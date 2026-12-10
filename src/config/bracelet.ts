@@ -176,7 +176,14 @@ export const BRACELET = {
     enter: 0.35,
   },
 
-  // The label and intro halves, either side of the screen as the camera
-  // comes down (shares of the way down), gone as it starts along.
-  intro: { at: 0.5, lit: 0.85, out: TRAVEL.at - 0.15 },
+  // The label as the camera comes down (shares of the way down), gone as
+  // it starts along. The intro's halves, either side of the screen, once
+  // the title on the ground has been read (screens), gone `gap` before the
+  // first stop's caption.
+  intro: {
+    at: 0.5,
+    lit: 0.85,
+    out: TRAVEL.at - 0.15,
+    halves: { at: 4.7, lit: 5.0, gap: 0.3 },
+  },
 } as const;

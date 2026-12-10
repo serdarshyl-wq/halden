@@ -38,7 +38,7 @@ const CLOSING_SIDE = {
 const DOT = "not-first:before:mx-3 not-first:before:content-['·']";
 
 // In the scene the intro's halves stand either side of the screen, level
-// with its middle, as the camera comes down.
+// with its middle, once the title on the ground has been read.
 const HALF = {
   left: "absolute top-1/2 left-[8vw] -translate-y-1/2",
   right: "absolute top-1/2 right-[8vw] -translate-y-1/2 text-right",
@@ -175,28 +175,29 @@ export function BraceletSection() {
               </li>
             ))}
           </ul>
-          {scene && (
-            <div aria-hidden>
-              {(["left", "right"] as const).map((half) => (
-                <div key={half} className={HALF[half]}>
-                  <p data-lines data-words className={LINE}>
-                    <Lines lines={content.intro[half]} />
-                  </p>
-                  <ul
-                    data-meta
-                    className={`mt-8 flex whitespace-nowrap ${META} ${half === "right" ? "justify-end" : ""}`}
-                  >
-                    {content.introMeta[half].map((item) => (
-                      <li key={item} className={DOT}>
-                        {item}
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              ))}
-            </div>
-          )}
         </div>
+        {/* The intro's halves, once the title on the ground has been read. */}
+        {scene && (
+          <div data-beat="halves" aria-hidden className="opacity-0">
+            {(["left", "right"] as const).map((half) => (
+              <div key={half} className={HALF[half]}>
+                <p data-lines data-words className={LINE}>
+                  <Lines lines={content.intro[half]} />
+                </p>
+                <ul
+                  data-meta
+                  className={`mt-8 flex whitespace-nowrap ${META} ${half === "right" ? "justify-end" : ""}`}
+                >
+                  {content.introMeta[half].map((item) => (
+                    <li key={item} className={DOT}>
+                      {item}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </div>
+        )}
 
         {/* Along the bracelet, each feature's caption at its stop, a gold
           leader to what it names (drawn by the timeline). */}

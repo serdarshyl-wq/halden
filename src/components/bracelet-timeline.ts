@@ -8,7 +8,8 @@ import { beat, screens } from "./beat";
 // Builds the section's scrubbed timeline, in screens of its pinned scroll:
 // Movement's closing leaves; the watch rolls over on to its dial, gold now,
 // its bracelet laid flat, and the camera comes down on to the bracelet
-// as the intro stands either side; then along the bracelet to the clasp.
+// and along it to the clasp: the title on the ground, then the intro
+// either side, then the stops.
 export function buildBracelet(rig: SceneRig, section: HTMLElement) {
   const movement = document.querySelector<HTMLElement>("#movement")!;
   const closing = movement.querySelector<HTMLElement>("[data-closing]")!;
@@ -17,6 +18,7 @@ export function buildBracelet(rig: SceneRig, section: HTMLElement) {
     "[data-beat='close'] [data-stats]",
   )!;
   const intro = section.querySelector<HTMLElement>("[data-beat='intro']")!;
+  const sides = section.querySelector<HTMLElement>("[data-beat='halves']")!;
   const closeLines = section.querySelector<HTMLElement>("[data-closing]")!;
 
   const state: BraceletState = {
@@ -112,11 +114,18 @@ export function buildBracelet(rig: SceneRig, section: HTMLElement) {
   }
   timeline.set({}, {}, BRACELET.length);
 
-  // The label and intro halves as the camera comes down; gone as it sets
-  // off along the bracelet.
+  // The label as the camera comes down; gone as it sets off along the
+  // bracelet. The intro's halves once the title on the ground has been
+  // read; gone `gap` before the first stop's caption.
   const start = share([BRACELET.intro.at, 1]).at;
   const lit = share([BRACELET.intro.lit, 1]).at;
   const splits = beat(timeline, intro, start, lit, BRACELET.intro.out);
+  const after = BRACELET.intro.halves;
+  const firstCaption =
+    travel.at + STOPS[0].dwell[0] * travel.length - BRACELET.stops.enter;
+  splits.push(
+    ...beat(timeline, sides, after.at, after.lit, firstCaption - after.gap),
+  );
 
   // Each stop's caption as the camera slows there, its words lit through
   // the stop; gone as the camera moves on (the last stays). Its leader
@@ -205,7 +214,7 @@ export function buildBracelet(rig: SceneRig, section: HTMLElement) {
     load.kill();
     timeline.kill();
     for (const split of splits) split.revert();
-    gsap.set([...halves, stats, intro, closeLines, ...leaders], {
+    gsap.set([...halves, stats, intro, sides, closeLines, ...leaders], {
       clearProps: "transform,opacity",
     });
     gsap.set(stage.querySelectorAll("[data-stop]"), { clearProps: "opacity" });
