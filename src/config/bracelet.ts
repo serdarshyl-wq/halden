@@ -72,17 +72,17 @@ export const BRACELET = {
 
   // On the bracelet: the eye `height` mm over its top, looking `pitch`
   // degrees down (the horizon about a third down the screen), `fov`
-  // degrees; its aim `ahead` mm along its view. It starts over the first
-  // link (`from`, z) and travels to `stop` mm short of the clasp's emblem
-  // as the scroll goes, a slight sway either side (`sway` mm) and roll
-  // (`roll` degrees), `waves` times over the way.
+  // degrees; its aim `ahead` mm along its view. It travels from over
+  // link `from` to over link `to` (numbers on the long bracelet, 1–67; on
+  // the real one, as far along), a slight sway either side (`sway` mm) and
+  // roll (`roll` degrees), `waves` times over the way.
   camera: {
     height: 5,
     pitch: 11,
     fov: 52,
     ahead: 30,
-    from: -23,
-    stop: 25,
+    from: 0.5,
+    to: 59.5,
     sway: 0.35,
     roll: 0.6,
     waves: 1.5,
@@ -90,7 +90,7 @@ export const BRACELET = {
     near: 0.3,
     far: 600,
   },
-  travel: { ...TRAVEL, ease: "power1.inOut" },
+  travel: TRAVEL,
 
   // At the clasp the camera slows, rises a little and looks down on the
   // H emblem, centred: `pitch` degrees down, `distance` mm off.
@@ -125,13 +125,32 @@ export const BRACELET = {
     reveal: { near: 40, fade: 12 },
     size: 10,
     stretch: 1.5,
-    links: [10, 25, 40, 55],
+    links: [8, 17, 26, 35],
     lift: 0.03,
     color: "#0e0c0a",
   },
 
-  // The four captions' stops, by link as the words (stage two).
-  captions: { links: [6, 22, 38, 54] },
+  // The features' stops, after the words, in the content's order: the
+  // link the camera stops over and what its caption points at (`centre`,
+  // a polished centre link; `edge`, the bracelet's outer edge; `pin`, a
+  // pin between two links; `clasp`, the clasp's cover), `lead` mm ahead
+  // of the eye. Along the way, by share of it: the words take `title`;
+  // the camera slows at each stop over `dwell`, drifting `drift` links.
+  // Each caption comes in `enter` screens before its stop and leaves as
+  // it ends; one at a time, right then left.
+  stops: {
+    list: [
+      { link: 40, anchor: "centre" },
+      { link: 46, anchor: "edge" },
+      { link: 58, anchor: "clasp" },
+      { link: 52, anchor: "pin" },
+    ],
+    lead: 18,
+    title: 0.3,
+    dwell: 0.1,
+    drift: 1.5,
+    enter: 0.35,
+  },
 
   // The label and intro halves, either side of the screen as the camera
   // comes down (shares of the way down), gone as it starts along.

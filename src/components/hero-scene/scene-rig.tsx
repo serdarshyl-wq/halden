@@ -21,6 +21,7 @@ import { BRACELET } from "@/config/bracelet";
 import { HERO_ASSETS, LIFT, ROAD } from "@/config/hero";
 import { BACK_SHOT, MOVEMENT, MOVEMENT_TURN } from "@/config/movement";
 import { TIME, watchPoint } from "@/config/time";
+import { STOPS } from "@/lib/bracelet-plan";
 import { reached, useIntro } from "@/lib/intro-store";
 import { type CaseBox, type SceneRig, setSceneRig } from "@/lib/scene-rig";
 import { boxInWatch } from "./bounds";
@@ -264,6 +265,7 @@ async function createRig(
     flat.onBracelet(0, []),
   ];
   const view: View = [];
+  const anchor = new Vector3();
   const fog = scene.fog as Fog;
   let envKey = "";
   let road: Promise<void> | null = null;
@@ -296,6 +298,12 @@ async function createRig(
     },
     eye: { z: 0, width: 0 },
     tone,
+    stopPoint(i) {
+      flat.anchor(STOPS[i], anchor).applyMatrix4(seen).project(camera);
+      if (anchor.z > 1) return null;
+      const { width, height } = size.current;
+      return [((anchor.x + 1) / 2) * width, ((1 - anchor.y) / 2) * height];
+    },
     road() {
       road ??= new GLTFLoader()
         .setMeshoptDecoder(MeshoptDecoder)
@@ -488,7 +496,7 @@ async function createRig(
       if (b.fly > 0) {
         const unit = seen.getMaxScaleOnAxis();
         toWatch.copy(seen).invert();
-        if (b.arrive > 0) flat.arriving(b.arrive, view);
+        if (b.arrive > 0) flat.arriving(b.arrive, b.travel, view);
         else if (b.fly >= 1) flat.onBracelet(b.travel, view);
         else {
           flat.onBracelet(0, flyValues[flyValues.length - 1]);

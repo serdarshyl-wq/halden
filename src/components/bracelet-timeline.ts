@@ -1,8 +1,9 @@
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { BRACELET } from "@/config/bracelet";
+import { STOPS } from "@/lib/bracelet-plan";
 import type { BraceletState, SceneRig } from "@/lib/scene-rig";
-import { beat } from "./beat";
+import { beat, screens } from "./beat";
 
 // Builds the section's scrubbed timeline, in screens of its pinned scroll:
 // Movement's closing leaves; the watch rolls over on to its dial, gold now,
@@ -77,11 +78,7 @@ export function buildBracelet(rig: SceneRig, section: HTMLElement) {
 
   // Along the bracelet, then over the clasp.
   timeline
-    .to(
-      state,
-      { travel: 1, duration: travel.length, ease: travel.ease },
-      travel.at,
-    )
+    .to(state, { travel: 1, duration: travel.length }, travel.at)
     .to(
       state,
       { arrive: 1, duration: arrive.length, ease: arrive.ease },
@@ -94,6 +91,62 @@ export function buildBracelet(rig: SceneRig, section: HTMLElement) {
   const start = share([BRACELET.intro.at, 1]).at;
   const lit = share([BRACELET.intro.lit, 1]).at;
   const splits = beat(timeline, intro, start, lit, BRACELET.intro.out);
+
+  // Each stop's caption as the camera slows there, its words lit through
+  // the stop; gone as the camera moves on (the last stays). Its leader
+  // with it, drawn each frame from the caption's inner edge to what it
+  // names.
+  const stage = section.firstElementChild as HTMLElement;
+  const box = stage.getBoundingClientRect();
+  const leaders = [...stage.querySelectorAll<SVGGElement>("[data-leader]")];
+  const shown = STOPS.map(() => ({ value: 0 }));
+  const from = STOPS.map((stop, k) => {
+    const caption = stage.querySelector<HTMLElement>(
+      `[data-stop="${stop.feature}"]`,
+    )!;
+    const [a, b] = stop.dwell.map((at) => travel.at + at * travel.length);
+    const out = k < STOPS.length - 1 ? b : undefined;
+    splits.push(
+      ...beat(
+        timeline,
+        caption,
+        a - BRACELET.stops.enter,
+        a + (b - a) * 0.3,
+        out,
+      ),
+    );
+    timeline.to(
+      shown[k],
+      { value: 1, duration: screens(0.03) },
+      a - BRACELET.stops.enter / 2,
+    );
+    if (out !== undefined) {
+      timeline.to(shown[k], { value: 0, duration: screens(0.02) }, out);
+    }
+    const rect = caption.getBoundingClientRect();
+    const line = caption.querySelector("[data-words]")!.getBoundingClientRect();
+    const gap = 24;
+    return [
+      (stop.side > 0 ? rect.left - gap : rect.right + gap) - box.left,
+      line.top + line.height / 2 - box.top,
+    ];
+  });
+  const offFrame = rig.onFrame(() => {
+    leaders.forEach((leader, k) => {
+      const at = shown[k].value > 0 ? rig.stopPoint(k) : null;
+      leader.style.opacity = at ? String(shown[k].value) : "0";
+      if (!at) return;
+      const [shade, line, dot] = leader.children;
+      for (const stroke of [shade, line]) {
+        stroke.setAttribute("x1", String(from[k][0]));
+        stroke.setAttribute("y1", String(from[k][1]));
+        stroke.setAttribute("x2", String(at[0]));
+        stroke.setAttribute("y2", String(at[1]));
+      }
+      dot.setAttribute("cx", String(at[0]));
+      dot.setAttribute("cy", String(at[1]));
+    });
+  });
 
   const trigger = ScrollTrigger.create({
     trigger: section,
@@ -112,10 +165,14 @@ export function buildBracelet(rig: SceneRig, section: HTMLElement) {
   });
 
   return () => {
+    offFrame();
     trigger.kill();
     load.kill();
     timeline.kill();
     for (const split of splits) split.revert();
-    gsap.set([...halves, stats, intro], { clearProps: "transform,opacity" });
+    gsap.set([...halves, stats, intro, ...leaders], {
+      clearProps: "transform,opacity",
+    });
+    gsap.set(stage.querySelectorAll("[data-stop]"), { clearProps: "opacity" });
   };
 }

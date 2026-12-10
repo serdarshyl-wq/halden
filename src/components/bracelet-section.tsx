@@ -10,6 +10,7 @@ import {
 import { BRACELET } from "@/config/bracelet";
 import { MOVEMENT } from "@/config/movement";
 import content from "@/content/bracelet.json";
+import { STOPS } from "@/lib/bracelet-plan";
 import { reached, useIntro } from "@/lib/intro-store";
 import { useSceneRig } from "@/lib/scene-rig";
 import { BraceletDebug } from "./bracelet-debug";
@@ -35,6 +36,20 @@ const HALF = {
   left: "absolute top-1/2 left-[8vw] -translate-y-1/2",
   right: "absolute top-1/2 right-[8vw] -translate-y-1/2 text-right",
 };
+
+// A stop's caption, on the paper over the horizon on its side: a mono
+// title, the line, the meta; its gold leader drawn from its inner edge
+// down to what it names.
+const CAPTION = {
+  right: "absolute top-[26%] right-[8vw] -translate-y-1/2 text-right",
+  left: "absolute top-[26%] left-[8vw] -translate-y-1/2",
+};
+const CAPTION_TITLE =
+  "font-mono text-[0.9375rem] font-[600] tracking-[0.24em] uppercase";
+const CAPTION_LINE =
+  "mt-5 text-[clamp(2rem,2.1vw,2.5rem)] leading-[1.18] font-[300] tracking-[-0.01em]";
+const sideOf = (feature: number) =>
+  STOPS.find((stop) => stop.feature === feature)!.side > 0 ? "right" : "left";
 
 const intro = [...content.intro.left, ...content.intro.right];
 const introMeta = [...content.introMeta.left, ...content.introMeta.right];
@@ -176,18 +191,57 @@ export function BraceletSection() {
           )}
         </div>
 
-        {/* The stops, the closing and the figures: in the scene for now
-          read only, until their captions and measures come in. */}
+        {/* Along the bracelet, each feature's caption at its stop, a gold
+          leader to what it names (drawn by the timeline). */}
+        {scene && (
+          <>
+            <svg aria-hidden className="absolute inset-0 size-full">
+              {STOPS.map((stop) => (
+                <g key={stop.feature} data-leader className="opacity-0">
+                  {/* A faint dark line under the gold reads on the metal. */}
+                  <line strokeWidth={3} className="stroke-ink/25" />
+                  <line strokeWidth={1} className="stroke-accent" />
+                  <circle r={3.5} className="fill-accent stroke-ink/40" />
+                </g>
+              ))}
+            </svg>
+            {content.features.map((feature, i) => (
+              <div
+                key={feature.title}
+                data-stop={i}
+                className={`${CAPTION[sideOf(i)]} w-max max-w-[min(30rem,26vw)] opacity-0`}
+              >
+                <h3 data-lines className={CAPTION_TITLE}>
+                  {feature.title}
+                </h3>
+                <p data-lines data-words className={CAPTION_LINE}>
+                  {feature.line}
+                </p>
+                <ul className={`mt-6 flex flex-col gap-2 ${META}`}>
+                  {feature.meta.map((item) => (
+                    <li key={item} data-meta>
+                      {item}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </>
+        )}
+
+        {/* The closing and the figures: in the scene for now read only,
+          until the measures and the closing come in. */}
         <div className={scene ? "sr-only" : ""}>
-          {content.features.map((feature) => (
-            <div key={feature.title} className="mt-28">
-              <Feature
-                feature={feature}
-                place={FEATURE_PLACE.stack}
-                scene={false}
-              />
-            </div>
-          ))}
+          {!scene &&
+            content.features.map((feature) => (
+              <div key={feature.title} className="mt-28">
+                <Feature
+                  feature={feature}
+                  place={FEATURE_PLACE.stack}
+                  scene={false}
+                />
+              </div>
+            ))}
           <p className={`${CLOSING} mt-28 text-center`}>
             <Lines lines={content.closing} />
           </p>

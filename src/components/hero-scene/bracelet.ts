@@ -14,6 +14,7 @@ import {
 import type { Text } from "troika-three-text";
 import { BRACELET } from "@/config/bracelet";
 import content from "@/content/bracelet.json";
+import { linkAt, type Stop } from "@/lib/bracelet-plan";
 import settings from "../../../public/models/road_settings.json";
 import { boxInWatch } from "./bounds";
 import { createShadow } from "./shadow";
@@ -95,10 +96,12 @@ export function createBracelet(
   const boxes = CHAIN.map((name) =>
     boxInWatch(watch, find(watch, `${name}_mesh`)),
   ).sort((a, b) => b.max.z + b.min.z - (a.max.z + a.min.z));
-  const parts = boxes.map((box) => ({
+  // Widths: the bracelet's, the centre links' neighbours giving theirs.
+  const sizes = boxes.map((box) => box.max.x - box.min.x);
+  const parts = boxes.map((box, i) => ({
     z: (box.min.z + box.max.z) / 2,
     top: box.max.y,
-    width: box.max.x - box.min.x,
+    width: Math.max(...sizes.slice(Math.max(i - 1, 0), i + 2)),
   }));
   const ground = Math.min(...boxes.slice(1, 28).map((b) => b.min.y)) - 0.02;
   const emblem = boxInWatch(watch, find(watch, "clasp_emblem_mesh"));
@@ -133,14 +136,13 @@ export function createBracelet(
   };
   const shadow = () => (track === LONG ? shadows.road! : shadows.real);
 
-  // A link's z by its number on the long bracelet; on the real one, the
-  // link as far along.
+  // The z of link `n` (fractional) on the long bracelet; on the real one,
+  // as far along. Past either end, at the first links' pitch.
   const linkZ = (n: number) => {
     const { links } = track;
-    const i = Math.round(
-      ((n - 1) * (links.length - 1)) / (LONG.links.length - 1),
-    );
-    return links[MathUtils.clamp(i, 0, links.length - 1)];
+    const i = ((n - 1) * (links.length - 1)) / (LONG.links.length - 1);
+    const at = MathUtils.clamp(Math.floor(i), 0, links.length - 2);
+    return links[at] + (links[at + 1] - links[at]) * (i - at);
   };
 
   // The words, once their font is read (troika, loaded with them).
@@ -193,10 +195,9 @@ export function createBracelet(
   const up = new Vector3();
   const point = new Vector3();
 
-  // The camera on the bracelet `travel` (0–1) of the way, as a view: from
-  // the case to `stop` mm short of the emblem.
+  // The camera on the bracelet `travel` (0–1) of the way, as a view.
   const onBracelet = (travel: number, out: View) => {
-    const z = MathUtils.lerp(eye.from, track.emblem.z + eye.stop, travel);
+    const z = linkZ(linkAt(travel));
     const wave = Math.PI * 2 * eye.waves * travel;
     const pitch = MathUtils.degToRad(eye.pitch);
     forward.set(0, -Math.sin(pitch), -Math.cos(pitch));
@@ -238,9 +239,10 @@ export function createBracelet(
 
   return {
     onBracelet,
-    // On the bracelet at the travel's end, then over the clasp by `t`.
-    arriving(t: number, out: View) {
-      onBracelet(1, travelled);
+    // From where the camera is on the bracelet (`travel`) over the clasp,
+    // by `t`.
+    arriving(t: number, travel: number, out: View) {
+      onBracelet(travel, travelled);
       track.emblem.toArray(atClasp, AIM);
       for (let i = 0; i < 13; i++) {
         out[i] = MathUtils.lerp(travelled[i], atClasp[i], t);
@@ -262,6 +264,40 @@ export function createBracelet(
           link.center[2],
         ]),
       };
+    },
+    // What stop's caption points at (watch frame), `lead` mm ahead of the
+    // eye over its link: a centre link's top, the outer edge, an outer
+    // link's pin at the side, the clasp's cover beside the emblem.
+    anchor(stop: Stop, out: Vector3) {
+      const { links, emblem } = track;
+      const z = linkZ(stop.link) - BRACELET.stops.lead;
+      // The nearest link of a kind (on the long bracelet, outer links are
+      // odd, centre ones even).
+      const nearest = (odd: boolean) => {
+        let best = links[odd ? 0 : 1];
+        links.forEach((at, i) => {
+          if ((i % 2 === 0) === odd && Math.abs(at - z) < Math.abs(best - z)) {
+            best = at;
+          }
+        });
+        return best;
+      };
+      if (stop.anchor === "clasp") {
+        return out.set(stop.side * 4, emblem.y - 0.08, emblem.z);
+      }
+      if (stop.anchor === "centre") {
+        const at = nearest(false);
+        return out.set(0, along(at, "top"), at);
+      }
+      const at =
+        stop.anchor === "pin"
+          ? nearest(true) + Math.abs(links[1] - links[0]) / 2
+          : z;
+      return out.set(
+        (stop.side * along(at, "width")) / 2,
+        along(at, "top") - (stop.anchor === "pin" ? 1.75 : 0.15),
+        at,
+      );
     },
     // Whether any of the real bracelet's tail is in the frame (`seen`, the
     // watch frame to the world).

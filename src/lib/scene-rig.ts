@@ -75,6 +75,9 @@ export type SceneRig = {
   // mark, right links, the counter and the stops' text: 1 paper, 0 the
   // movement.
   tone: [number, number, number, number, number];
+  // Where the `i`th stop's caption points (canvas px), as the camera
+  // stands; null when behind it.
+  stopPoint(i: number): [number, number] | null;
   // Loads the Bracelet section's long bracelet in the background (once);
   // until it is in, the camera travels the watch's own.
   road(): void;
