@@ -39,7 +39,7 @@ export const BRACELET = {
     ...FLY,
     ease: "sine.inOut",
     gold: [0.08, 0.32],
-    flat: [0.2, 0.7],
+    flat: [0.2, 0.55],
     backShadow: [0, 0.18],
     shadow: [0.55, 0.95],
     land: [0.75, 1],
@@ -48,6 +48,9 @@ export const BRACELET = {
     // horizon would lie across the dial).
     still: 0.3,
     glass: 0.3,
+    // The long bracelet swaps in once the bracelet is flat and none of it
+    // past `swap` (z, mm; where the two tapers part) is in the frame.
+    swap: -40,
   },
 
   // Keys of the way down, `at` a share of it, between Movement's back shot
@@ -61,6 +64,8 @@ export const BRACELET = {
     { at: 0.3, aim: [0, 4.9, 0], from: [1, -0.1, 0.12], distance: 330, up: [0, 0, -1], fov: 16 },
     // Over the dial, the bracelet flat either side.
     { at: 0.58, aim: [0, 3, -12], from: [0.1, 1, 0.3], distance: 300, up: [0, 0, -1], fov: 20 },
+    // Closer over the case, the twelve side's far end out of the frame.
+    { at: 0.68, aim: [0, 3, -8], from: [0, 1, 0.35], distance: 150, up: [0, 0, -1], fov: 20 },
     // Low behind the case, the bracelet ahead.
     { at: 0.82, aim: [0, 3, -48], from: [0, 0.55, 0.84], distance: 90, up: [0, 0.84, -0.55], fov: 34 },
   ] as FlyKey[],
@@ -113,8 +118,11 @@ export const BRACELET = {
   // read from the camera: Chillax 500 caps, `size` mm, drawn `stretch`
   // times longer along the way (as road markings), each centred on a link
   // of the long bracelet (number, 1–67; on the real one, the link as far
-  // along), `lift` mm over the ground.
+  // along), `lift` mm over the ground. Each comes in once the camera is
+  // down, as it nears: whole from `near` mm ahead of the eye, gone `fade`
+  // mm further.
   words: {
+    reveal: { near: 40, fade: 12 },
     size: 10,
     stretch: 1.5,
     links: [10, 25, 40, 55],

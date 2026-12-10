@@ -17,7 +17,6 @@ import {
 } from "three";
 import { type GLTF, GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
-import type { Text } from "troika-three-text";
 import { BRACELET } from "@/config/bracelet";
 import { HERO_ASSETS, LIFT, ROAD } from "@/config/hero";
 import { BACK_SHOT, MOVEMENT, MOVEMENT_TURN } from "@/config/movement";
@@ -269,6 +268,8 @@ async function createRig(
   let envKey = "";
   let road: Promise<void> | null = null;
   let live = true;
+  // The scroll's last place along the bracelet (none before it).
+  let along = NaN;
 
   const rig: SceneRig = {
     reserve: reserveHours(reserveHand.userData.angle_in_file_rad),
@@ -393,16 +394,14 @@ async function createRig(
           part.visible = part.name === lid.glass ? !m.lid : m.lid < 1;
         });
       }
-      // The long bracelet as this one lies flat; never once along it.
+      // The long bracelet only while this one lies flat; along it, only
+      // where the scroll jumped there (a reload, a link), as the camera does.
+      const jumped = Number.isNaN(along) || Math.abs(b.travel - along) > 0.05;
+      along = b.flat < 1 ? NaN : b.travel;
       if (b.flat < 1) flat.show(false);
-      else if (!b.travel) flat.show(true);
+      else if (b.travel && jumped) flat.show(true);
       finish.set(m.finish + b.gold);
       shadow.set(m.shadow * MOVEMENT.shadow.opacity * (1 - b.back));
-      flat.shadow.set(b.shadow * BRACELET.shadow.opacity);
-      flat.words.visible = b.shadow > 0;
-      for (const word of flat.words.children) {
-        (word as Text).fillOpacity = b.shadow;
-      }
       mechanism.set(m, b.fly < BRACELET.fly.still);
 
       // The hand only ever moves forward to the visitor's time.
@@ -535,6 +534,14 @@ async function createRig(
       camera.lookAt(aim);
       frame(camera, size.current.width, size.current.height);
       camera.updateMatrixWorld();
+
+      // Before the travel, the long bracelet once the real one's tail is
+      // out of the frame.
+      if (b.flat >= 1 && !b.travel && !flat.tailSeen(seen, camera)) {
+        flat.show(true);
+      }
+      flat.shadow.set(b.shadow * BRACELET.shadow.opacity);
+      flat.reveal(rig.eye.z, b.fly > 0 ? b.land : 0);
 
       invalidate();
 

@@ -1,6 +1,8 @@
 import {
+  type Camera,
   Group,
   MathUtils,
+  type Matrix4,
   type Mesh,
   MeshBasicMaterial,
   type Object3D,
@@ -105,6 +107,15 @@ export function createBracelet(
     links: parts.slice(1, 28).map((part) => part.z),
     emblem: new Vector3(0, emblem.max.y, (emblem.min.z + emblem.max.z) / 2),
   };
+  // Where the real bracelet differs from the long one (it tapers faster):
+  // its top corners past `swap` (z).
+  const tail = boxes
+    .filter((box) => box.max.z < BRACELET.fly.swap)
+    .flatMap((box) =>
+      [box.min.x, box.max.x].flatMap((x) =>
+        [box.min.z, box.max.z].map((z) => new Vector3(x, box.max.y, z)),
+      ),
+    );
   const twelve = find(watch, "bracelet_12_end");
   let track = real;
 
@@ -252,6 +263,30 @@ export function createBracelet(
         ]),
       };
     },
+    // Whether any of the real bracelet's tail is in the frame (`seen`, the
+    // watch frame to the world).
+    tailSeen(seen: Matrix4, camera: Camera) {
+      return tail.some((corner) => {
+        point.copy(corner).applyMatrix4(seen).project(camera);
+        return (
+          Math.abs(point.x) <= 1 &&
+          Math.abs(point.y) <= 1 &&
+          Math.abs(point.z) <= 1
+        );
+      });
+    },
+    // The words, each coming in as the eye (z) nears it, by `gate`.
+    reveal(z: number, gate: number) {
+      const { near, fade } = lay.reveal;
+      words.visible = gate > 0;
+      for (const word of words.children) {
+        const ahead = z - word.position.z;
+        const shown =
+          gate * MathUtils.clamp((near + fade - ahead) / fade, 0, 1);
+        (word as Text).fillOpacity = shown;
+        word.visible = shown > 0;
+      }
+    },
     // The long bracelet in place of the twelve side, or not; its shadow
     // drawn the first time, as it lies.
     show(onRoad: boolean) {
@@ -283,7 +318,6 @@ export function createBracelet(
     },
     // The bracelet's width (mm) at z.
     widthAt: (z: number) => along(z, "width"),
-    words,
     dispose() {
       shadows.real.dispose();
       shadows.road?.dispose();
