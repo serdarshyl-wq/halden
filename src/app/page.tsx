@@ -1,6 +1,7 @@
 import { statSync } from "node:fs";
 import { join } from "node:path";
 import { BraceletSection } from "@/components/bracelet-section";
+import { FinishesSection } from "@/components/finishes-section";
 import { Hero } from "@/components/hero";
 import { Intro } from "@/components/intro";
 import { MovementSection } from "@/components/movement-section";
@@ -31,6 +32,7 @@ export default function Home() {
         <TimeSection />
         <MovementSection />
         <BraceletSection />
+        <FinishesSection />
       </main>
     </>
   );

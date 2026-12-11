@@ -217,7 +217,8 @@ export function buildBracelet(rig: SceneRig, section: HTMLElement) {
   const trigger = ScrollTrigger.create({
     trigger: section,
     start: "top top",
-    end: "bottom bottom",
+    // The beats; the stage stays pinned on through the hold.
+    end: () => `+=${BRACELET.length * stage.offsetHeight}`,
     scrub: true,
     animation: timeline,
   });

@@ -18,6 +18,7 @@ import {
 import { type GLTF, GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { BRACELET, type FlyKey } from "@/config/bracelet";
+import { FINISHES } from "@/config/finishes";
 import { HERO_ASSETS, LIFT, ROAD } from "@/config/hero";
 import { BACK_SHOT, MOVEMENT, MOVEMENT_TURN } from "@/config/movement";
 import { TIME, watchPoint } from "@/config/time";
@@ -27,11 +28,12 @@ import { boxInWatch } from "./bounds";
 import { blendViews, createBracelet, type View } from "./bracelet";
 import { sampleCurve } from "./curve";
 import { createDof } from "./dof";
-import { createFinish } from "./finish";
+import { createFinish, finishAt } from "./finish";
 import { createMechanism } from "./mechanism";
-import { CAMERA, frame, framing } from "./frame";
+import { CAMERA, frame, framing, IMAGE } from "./frame";
 import { rollFade } from "./roll";
 import { createShadow } from "./shadow";
+import { createStrips } from "./strips";
 import { createSweep } from "./sweep";
 import { useGltf } from "./use-gltf";
 import { bracelet, ENV_INTENSITY } from "./watch";
@@ -69,6 +71,8 @@ async function createRig(
   const settle = find(scene, "time_settle");
   const spin = find(scene, "time_spin");
   const watch = find(scene, "watch");
+  // Its own parts, before the sections add theirs (shadows, words).
+  const parts = [...watch.children];
   const hand = find(scene, "hand_main");
   const reserveHand = find(scene, "hand_reserve");
   const roll = find(scene, "halden_roll");
@@ -163,13 +167,15 @@ async function createRig(
     .union(bounds("case_back"));
   const radius = Math.max(body.max.x, -body.min.x, body.max.z, -body.min.z);
   const crown = bounds("crown");
-  const shape = [
-    ...[body.min.y, body.max.y].flatMap((y) =>
+  const ring = (r: number) =>
+    [body.min.y, body.max.y].flatMap((y) =>
       Array.from({ length: RIM }, (_, i) => {
         const a = (i / RIM) * Math.PI * 2;
-        return new Vector3(radius * Math.sin(a), y, radius * Math.cos(a));
+        return new Vector3(r * Math.sin(a), y, r * Math.cos(a));
       }),
-    ),
+    );
+  const shape = [
+    ...ring(radius),
     ...[0, 1, 2, 3, 4, 5, 6, 7].map(
       (i) =>
         new Vector3(
@@ -179,6 +185,10 @@ async function createRig(
         ),
     ),
   ];
+  // Finishes: the case alone (no lugs, no crown), whose width the strips
+  // share; the dial, whose size sets the comparison's.
+  const round = ring(-body.min.x);
+  const dial = bounds("dial_mesh").max.x;
 
   // Movement: the Graphite finish, the bracelet's poses, the contact shadow
   // drawn once in the pose the back shows, the balance's loop.
@@ -286,6 +296,12 @@ async function createRig(
   const turnEase = gsap.parseEase("sine.inOut");
   const view: View = [];
   const fog = scene.fog as Fog;
+  // Finishes: the strips (made as the bracelet's closing begins), the
+  // watch's sway under them, on its own clock.
+  let strips: ReturnType<typeof createStrips> | null = null;
+  let swayTime = 0;
+  const sway = new Quaternion();
+  const axis = new Vector3();
   let envKey = "";
   let road: Promise<void> | null = null;
   let live = true;
@@ -315,6 +331,14 @@ async function createRig(
       close: 0,
       wrap: 0,
     },
+    finishes: {
+      frame: 0,
+      split: 0,
+      shares: { left: 1 / 3, middle: 1 / 3, right: 1 / 3 },
+      room: [0, 0],
+    },
+    edges: [0, 0],
+    rim: [0, 0],
     eye: { z: 0, width: 0 },
     tone,
     sweep(at, strength) {
@@ -449,6 +473,19 @@ async function createRig(
       // way back finds it as the way down left it.
       flat.show(b.flat >= 1 && b.fly >= BRACELET.fly.swap && !b.close);
       finish.set(m.finish + b.gold);
+      const f = rig.finishes;
+      if (!strips && (b.close > 0 || f.frame > 0)) {
+        strips = createStrips(
+          watch,
+          parts,
+          finish,
+          FINISHES.strips.order.map(finishAt),
+          m.finish + b.gold,
+          gl,
+          camera,
+          scene,
+        );
+      }
       shadow.set(m.shadow * MOVEMENT.shadow.opacity * (1 - b.back));
       mechanism.set(m, b.fly < BRACELET.fly.still);
 
@@ -566,6 +603,30 @@ async function createRig(
         const { camera: eye, fog: far, dof } = BRACELET;
         camera.near = eye.near * unit;
         camera.far = eye.far * unit;
+        // Finishes: back from the front for the title, then in as the
+        // strips form, the dial `dial` of the canvas high, unless the case
+        // (lugs and all) would overflow its room.
+        if (f.frame > 0) {
+          const { distance: back, near } = FINISHES.camera;
+          distance = mix(distance, back * unit, f.frame);
+          if (f.split > 0) {
+            const { width: w, height: h } = size.current;
+            const [top, bottom] = f.room;
+            const tan =
+              (Math.tan(MathUtils.degToRad(camera.fov) / 2) * h) /
+              ((IMAGE.height * w) / IMAGE.width);
+            const close =
+              (Math.max(
+                dial / FINISHES.compare.dial,
+                (FINISHES.compare.front * radius * h) / (bottom - top),
+              ) *
+                unit) /
+              tan;
+            distance = mix(distance, close, f.split);
+          }
+          camera.near = mix(camera.near, near * distance, f.frame);
+          camera.far = Math.max(camera.far, 2 * distance);
+        }
         if (b.land > 0) {
           fog.near = (far.near * unit) / b.land;
           fog.far = (far.far * unit) / b.land;
@@ -582,10 +643,11 @@ async function createRig(
         rig.eye.width = flat.widthAt(z);
         flat.cull(b.fly < 1 || b.close > 0 ? null : z);
       }
+      const { width, height } = size.current;
       camera.position.copy(aim).addScaledVector(offset, distance);
       camera.up.copy(up);
       camera.lookAt(aim);
-      frame(camera, size.current.width, size.current.height);
+      frame(camera, width, height);
       camera.updateMatrixWorld();
 
       flat.shadow.set(b.shadow * BRACELET.shadow.opacity);
@@ -593,20 +655,58 @@ async function createRig(
 
       invalidate();
 
-      const { width, height } = size.current;
-      const canvas = (local: Vector3) => {
-        point.copy(local).applyMatrix4(seen).project(camera);
-        point.x = ((point.x + 1) / 2) * width;
-        point.y = ((1 - point.y) / 2) * height;
-        return point;
-      };
       const box: CaseBox = [Infinity, Infinity, -Infinity, -Infinity];
       for (const local of shape) {
-        canvas(local);
-        box[0] = Math.min(box[0], point.x);
-        box[1] = Math.min(box[1], point.y);
-        box[2] = Math.max(box[2], point.x);
-        box[3] = Math.max(box[3], point.y);
+        point.copy(local).applyMatrix4(seen).project(camera);
+        box[0] = Math.min(box[0], ((point.x + 1) / 2) * width);
+        box[1] = Math.min(box[1], ((1 - point.y) / 2) * height);
+        box[2] = Math.max(box[2], ((point.x + 1) / 2) * width);
+        box[3] = Math.max(box[3], ((1 - point.y) / 2) * height);
+      }
+
+      // Compared, the case down out of the header (or up off the names)
+      // into its room.
+      if (f.split > 0) {
+        const [top, bottom] = f.room;
+        const shift =
+          box[1] < top ? top - box[1] : box[3] > bottom ? bottom - box[3] : 0;
+        if (shift) {
+          framing.y += shift / height;
+          frame(camera, width, height);
+          camera.updateMatrixWorld();
+          box[1] += shift;
+          box[3] += shift;
+        }
+      }
+
+      // The strips' edges share the case's width, at rest; under them the
+      // watch sways about its twelve–six axis.
+      rig.rim[0] = Infinity;
+      rig.rim[1] = -Infinity;
+      for (const local of round) {
+        point.copy(local).applyMatrix4(seen).project(camera);
+        const x = ((point.x + 1) / 2) * width;
+        rig.rim[0] = Math.min(rig.rim[0], x);
+        rig.rim[1] = Math.max(rig.rim[1], x);
+      }
+      const across = rig.rim[1] - rig.rim[0];
+      const { left, middle } = f.shares;
+      rig.edges[0] = rig.rim[0] + left * across;
+      rig.edges[1] = rig.rim[0] + (left + middle) * across;
+      strips?.show(f.split > 0);
+      if (strips && f.split > 0) {
+        const { angle, period } = FINISHES.sway;
+        const turn =
+          angle * f.split * Math.sin((2 * Math.PI * swayTime) / period);
+        sway.setFromAxisAngle(
+          axis.set(0, 0, 1).transformDirection(seen),
+          MathUtils.degToRad(turn),
+        );
+        camera.position.sub(aim).applyQuaternion(sway).add(aim);
+        camera.up.applyQuaternion(sway);
+        camera.lookAt(aim);
+        camera.updateMatrixWorld();
+        strips.cut(camera, rig.edges, f.split * height, width, height);
       }
       return box;
     },
@@ -615,9 +715,15 @@ async function createRig(
   return {
     rig,
     focus,
-    // The calibre runs in real time, slowed when held.
+    // The calibre runs in real time, slowed when held; the watch sways
+    // while the strips are up.
     tick(delta: number) {
-      const moving = mechanism.tick(Math.min(delta, 1 / 20));
+      const step = Math.min(delta, 1 / 20);
+      const moving = mechanism.tick(step);
+      if (rig.finishes.split > 0) {
+        swayTime += step;
+        rig.update();
+      }
       frames.forEach((listener) => listener());
       if (moving) invalidate();
     },
@@ -626,6 +732,7 @@ async function createRig(
       gsap.killTweensOf(mechanism);
       shadow.dispose();
       flat.dispose();
+      strips?.dispose();
     },
   };
 }

@@ -66,6 +66,7 @@ const read = (material: Physical): Values => ({
 // The finishes in order: the watch blends from one to the next (set's t,
 // 0 Steel, 1 Graphite, 2 Gold), from the GLB's KHR_materials_variants.
 const ORDER = ["Steel", "Graphite", "Gold"];
+export const finishAt = (name: string) => ORDER.indexOf(name);
 
 // Where a material's variants share a shader they are interpolated in
 // place; where one does not (the hand's lacquer, the click's polish), its

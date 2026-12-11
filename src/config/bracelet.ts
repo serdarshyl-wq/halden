@@ -22,8 +22,11 @@ const ARRIVE = { at: TRAVEL.at + TRAVEL.length - 0.6, length: 1.1 };
 const CLOSE = { at: ARRIVE.at + ARRIVE.length + 0.3, length: 3.2 };
 
 export const BRACELET = {
-  // Pinned scroll, in viewport heights.
+  // Pinned scroll, in viewport heights. After it the stage stays pinned
+  // `hold` screens more, under the Finishes section, while its closing
+  // leaves.
   length: CLOSE.at + CLOSE.length + 1,
+  hold: 1,
 
   // Movement's closing (held pinned under this section's first screen)
   // leaves: its halves out to either side, its stats sinking.

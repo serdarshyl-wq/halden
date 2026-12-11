@@ -1,14 +1,6 @@
 {
   "label": "04 — FINISHES",
   "title": ["One watch,", "three lights."],
-  "intro": {
-    "left": ["The same case,", "the same calibre,"],
-    "right": ["finished three ways."]
-  },
-  "introMeta": {
-    "left": ["39 MM", "CALIBRE H-01"],
-    "right": ["GRAPHITE", "STEEL", "GOLD"]
-  },
   "features": [
     {
       "title": "GRAPHITE",

@@ -78,6 +78,7 @@ const introMeta = [...content.introMeta.left, ...content.introMeta.right];
 
 const SECTION_STYLE = {
   "--bracelet-length": BRACELET.length,
+  "--bracelet-hold": BRACELET.hold,
   "--movement-hold": MOVEMENT.hold,
 } as CSSProperties;
 
@@ -180,7 +181,7 @@ export function BraceletSection() {
       style={SECTION_STYLE}
       className={`relative ${
         scene
-          ? "-mt-[calc((var(--movement-hold)+1)*100svh)] h-[calc((var(--bracelet-length)+1)*100svh)]"
+          ? "-mt-[calc((var(--movement-hold)+1)*100svh)] h-[calc((var(--bracelet-length)+var(--bracelet-hold)+1)*100svh)]"
           : "bg-bg px-10 py-32 text-fg"
       }`}
     >

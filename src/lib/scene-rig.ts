@@ -61,6 +61,17 @@ export type BraceletState = {
   wrap: number;
 };
 
+// What the Finishes section's timeline drives: the camera back from the
+// closing's front and the lines down the page (each 0–1; above the lines'
+// tips the strips' finishes), the strips' widths as shares of the case,
+// and the room (canvas px, top and bottom) the case keeps to as compared.
+export type FinishesState = {
+  frame: number;
+  split: number;
+  shares: { left: number; middle: number; right: number };
+  room: [number, number];
+};
+
 // The case on screen (canvas px): left, top, right, bottom.
 export type CaseBox = [number, number, number, number];
 
@@ -72,6 +83,11 @@ export type SceneRig = {
   time: TimeState | null;
   movement: MovementState;
   bracelet: BraceletState;
+  finishes: FinishesState;
+  // The strips' edges on the canvas (px, left to right) and the case's
+  // sides they share (no lugs, no crown), set by update(), at rest.
+  edges: [number, number];
+  rim: [number, number];
   // Where the camera is over the bracelet (z, mm) and its width there.
   eye: { z: number; width: number };
   // Along the movement's path, what lies behind the header's left links,
