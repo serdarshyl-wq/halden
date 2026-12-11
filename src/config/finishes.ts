@@ -19,9 +19,14 @@ export const FINISHES = {
   // dial's print fights the dial for depth.
   camera: { at: 0.15, length: 1, distance: 600, near: 0.5, ease: "sine.inOut" },
 
-  // As it pulls back the dawn light's colour goes (`neutral` of it, 0–1),
-  // its shape kept: from here each finish shows its own colour.
-  neutral: 1,
+  // As it pulls back the dawn light's colour goes, the light as bright and
+  // its contrast about `mid` up to `contrast`; each finish keeps `warm` of
+  // the dawn's colour (Gold's own). So the finishes read apart, and lit.
+  light: {
+    contrast: 1.2,
+    mid: 0.3,
+    warm: { Graphite: 0, Steel: 0, Gold: 1 },
+  },
 
   // Compared, the watch comes in as the strips form, its dial `dial` of
   // the screen's height. The case and its lugs (their nearer front drawn

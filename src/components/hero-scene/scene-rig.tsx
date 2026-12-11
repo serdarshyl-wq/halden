@@ -204,7 +204,15 @@ async function createRig(
   }
   const reflections = createReflections(
     materials.map(([material]) => material),
+    FINISHES.light,
   );
+  // A finish's share of the dawn's warmth, by its t (blended between).
+  const warmth: number[] = [];
+  for (const name of FINISHES.strips.order) {
+    warmth[finishAt(name)] = FINISHES.light.warm[name];
+  }
+  const warmAt = (t: number) =>
+    mix(warmth[Math.floor(t)], warmth[Math.ceil(t)], t % 1);
   // The dial enamel's coat and its ripple: facing the camera in Finishes,
   // the ripple breaks the light's reflection into patches, so it goes flat.
   const coats = materials
@@ -495,7 +503,6 @@ async function createRig(
       // Compared and picked, the pick's finish: in from the Bracelet's with
       // the lines' way down, or from the last one with a change.
       const f = rig.finishes;
-      reflections.neutral(f.frame * FINISHES.neutral);
       if (1 - f.frame !== ripple) {
         ripple = 1 - f.frame;
         for (const [material, scale] of coats) {
@@ -506,9 +513,14 @@ async function createRig(
       if (f.pick >= 0 && f.split > 0) {
         const { order } = FINISHES.strips;
         const to = finishAt(order[f.pick]);
-        if (f.from >= 0) finish.blend(finishAt(order[f.from]), to, f.change);
-        else finish.blend(Math.round(base), to, f.split);
-      } else finish.set(base);
+        const from = f.from >= 0 ? finishAt(order[f.from]) : Math.round(base);
+        const k = f.from >= 0 ? f.change : f.split;
+        finish.blend(from, to, k);
+        reflections.neutral(f.frame, mix(warmAt(from), warmAt(to), k));
+      } else {
+        finish.set(base);
+        reflections.neutral(f.frame, warmAt(base));
+      }
       if (!strips && (b.close > 0 || f.frame > 0)) {
         strips = createStrips(
           watch,
@@ -516,6 +528,7 @@ async function createRig(
           finish,
           FINISHES.strips.order.map(finishAt),
           base,
+          (copy, t) => reflections.copy(copy, warmAt(t)),
           gl,
           camera,
           scene,

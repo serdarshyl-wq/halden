@@ -1,36 +1,56 @@
-import type { MeshPhysicalMaterial } from "three";
+import type {
+  MeshPhysicalMaterial,
+  WebGLProgramParametersWithUniforms,
+} from "three";
 
-// What the watch reflects, patched into its materials (and their strip
-// copies, which take the same patch). Its colour: the dawn's cast taken
-// out by `neutral` (0–1), the light's shape kept, so a finish shows its
-// own. A band of light passing over it: added to what its metals reflect,
-// at a height of the view, the way a strip light passing over it would
-// show; a surface facing up catches it a little early, a rough one
-// spreads it, as dim. Each does nothing at 0.
-export function createReflections(materials: MeshPhysicalMaterial[]) {
+// What the watch reflects, patched into its materials and their strip
+// copies. In Finishes (`neutral`, 0–1) the dawn's colour goes, the light
+// keeping its brightest channel, but for `warm` of it (each finish its
+// own: Gold keeps the warmth that is its colour), and the light's
+// contrast about `mid` rises to `contrast`: each finish in its own colour,
+// lit as brightly. A band of light passing over it: added to what its
+// metals reflect, at a height of the view, the way a strip light passing
+// over it would show; a surface facing up catches it a little early, a
+// rough one spreads it, as dim. Each does nothing at 0.
+export function createReflections(
+  materials: MeshPhysicalMaterial[],
+  { contrast, mid }: { contrast: number; mid: number },
+) {
   const uniforms = {
-    neutral: { value: 0 },
+    lightNeutral: { value: 0 },
+    lightContrast: { value: contrast },
+    lightMid: { value: mid },
     sweepAt: { value: 0 },
     sweepWidth: { value: 1 },
     sweepFacing: { value: 0 },
     sweepStrength: { value: 0 },
   };
-  for (const material of materials) {
-    material.onBeforeCompile = (shader) => {
-      Object.assign(shader.uniforms, uniforms);
-      shader.fragmentShader =
-        "uniform float neutral, sweepAt, sweepWidth, sweepFacing, sweepStrength;\n" +
-        shader.fragmentShader.replace(
-          "#include <lights_fragment_maps>",
-          `#include <lights_fragment_maps>
-#define GREY( c ) mix( c, vec3( dot( c, vec3( 0.2126, 0.7152, 0.0722 ) ) ), neutral )
+  const warm = { value: 0 };
+
+  const patch = (
+    shader: WebGLProgramParametersWithUniforms,
+    lightWarm: { value: number },
+  ) => {
+    Object.assign(shader.uniforms, uniforms, { lightWarm });
+    shader.fragmentShader =
+      `uniform float lightNeutral, lightWarm, lightContrast, lightMid;
+uniform float sweepAt, sweepWidth, sweepFacing, sweepStrength;
+vec3 finishLight( vec3 c ) {
+  vec3 lit = mix( vec3( max( c.r, max( c.g, c.b ) ) ), c, lightWarm );
+  lit = lightMid * pow( max( lit, vec3( 1e-6 ) ) / lightMid, vec3( lightContrast ) );
+  return mix( c, lit, lightNeutral );
+}
+` +
+      shader.fragmentShader.replace(
+        "#include <lights_fragment_maps>",
+        `#include <lights_fragment_maps>
 #if defined( RE_IndirectDiffuse )
-if ( neutral > 0.0 ) iblIrradiance = GREY( iblIrradiance );
+if ( lightNeutral > 0.0 ) iblIrradiance = finishLight( iblIrradiance );
 #endif
 #if defined( RE_IndirectSpecular )
-if ( neutral > 0.0 ) {
-  radiance = GREY( radiance );
-  clearcoatRadiance = GREY( clearcoatRadiance );
+if ( lightNeutral > 0.0 ) {
+  radiance = finishLight( radiance );
+  clearcoatRadiance = finishLight( clearcoatRadiance );
 }
 if ( sweepStrength > 0.0 ) {
   float spread = 1.0 + 2.0 * material.roughness;
@@ -39,14 +59,24 @@ if ( sweepStrength > 0.0 ) {
   radiance += sweepStrength / spread * exp( - d * d );
 }
 #endif`,
-        );
-    };
+      );
+  };
+  // One shader for all: the same patch, each material its own warmth.
+  const light = (material: MeshPhysicalMaterial, own = warm) => {
+    material.onBeforeCompile = (shader) => patch(shader, own);
     material.needsUpdate = true;
-  }
+  };
+  for (const material of materials) light(material);
 
   return {
-    neutral(k: number) {
-      uniforms.neutral.value = k;
+    // Into Finishes (0–1), the watch keeping `share` of the dawn's warmth.
+    neutral(k: number, share: number) {
+      uniforms.lightNeutral.value = k;
+      warm.value = share;
+    },
+    // A strip's copy of one of the materials, keeping `share` of it.
+    copy(material: MeshPhysicalMaterial, share: number) {
+      light(material, { value: share });
     },
     // The band's middle at `at`, `width` high, catching surfaces facing
     // up `facing` early (view units), at `strength`.

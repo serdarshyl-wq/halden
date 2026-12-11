@@ -39,7 +39,8 @@ function through(
 // The watch in three finishes at once, side by side in vertical strips
 // (left to right, `finishes` as the finish's t): copies of its parts
 // sharing their geometry and textures, each with its finish's materials,
-// copied, clipped by planes through the camera. Above the lines' tip the
+// copied (`light` lights each as its finish), clipped by planes through
+// the camera. Above the lines' tip the
 // strips; under it the last strip's finish, whole.
 export function createStrips(
   watch: Object3D,
@@ -47,6 +48,7 @@ export function createStrips(
   finish: { set(t: number): void },
   finishes: readonly number[],
   shown: number,
+  light: (copy: MeshPhysicalMaterial, t: number) => void,
   gl: WebGLRenderer,
   camera: PerspectiveCamera,
   scene: Scene,
@@ -81,7 +83,7 @@ export function createStrips(
       let copy = own.get(material);
       if (!copy) {
         copy = material.clone();
-        copy.onBeforeCompile = material.onBeforeCompile;
+        light(copy, t);
         copy.clippingPlanes = planes;
         copy.clipIntersection = union;
         own.set(material, copy);
