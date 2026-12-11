@@ -2,6 +2,7 @@
 
 import {
   type CSSProperties,
+  Fragment,
   useEffect,
   useRef,
   useSyncExternalStore,
@@ -15,6 +16,7 @@ import { Feature, FEATURE_PLACE } from "./feature";
 import { FinishesDebug } from "./finishes-debug";
 import { FinishesRow } from "./finishes-row";
 import { buildFinishes } from "./finishes-timeline";
+import { STATS_PLACE, Stats } from "./stats";
 
 // Movement's voices: the label, the title (a size down, --title on the
 // section, so its longer half fits beside the case).
@@ -23,9 +25,13 @@ const LABEL =
 const DISPLAY = "leading-[0.88] font-[500] tracking-[-0.02em] uppercase";
 const TITLE = `text-(length:--title) ${DISPLAY}`;
 const DOT = "not-first:before:mx-3 not-first:before:content-['·']";
+// The closing, Time's closing voice.
+const CLOSING =
+  "text-[clamp(2.5rem,3.6vw,4.5rem)] leading-[1.1] font-[300] tracking-[-0.015em]";
 
 // In the scene, as Movement's: the title split either side of the case,
 // level with it; it leaves outwards (`data-leave`) as the strips form.
+// The closing takes its place.
 const PLACE = {
   label: "absolute right-10 bottom-9 -mr-[0.2em]",
   lead: "absolute top-(--case-y) right-[calc(100%-var(--case-left))] -translate-y-1/2 whitespace-nowrap",
@@ -184,45 +190,50 @@ export function FinishesSection() {
 
         {scene ? (
           <>
-            <p
-              data-pick
-              className={`text-(length:--pick) opacity-0 ${DISPLAY}`}
-            >
-              <span className={PICK.lead}>
-                <span data-rise className="block">
-                  {content.pick[0]}
-                </span>
-              </span>{" "}
-              <span className={PICK.last}>
-                <span data-rise className="grid">
-                  <span data-word className={WORD}>
-                    {content.pick[1]}
+            {/* The pick: the sentence, its line, the row; they leave
+              together for the closing. */}
+            <div data-picked>
+              <p
+                data-pick
+                className={`text-(length:--pick) opacity-0 ${DISPLAY}`}
+              >
+                <span className={PICK.lead}>
+                  <span data-rise className="block">
+                    {content.pick[0]}
                   </span>
-                  {content.features.map((feature) => (
-                    <span
-                      key={feature.title}
-                      data-word
-                      aria-hidden
-                      className={WORD}
-                    >
-                      {feature.title}
-                      <span data-stop className="inline-block opacity-0">
-                        .
-                      </span>
+                </span>{" "}
+                <span className={PICK.last}>
+                  <span data-rise className="grid">
+                    <span data-word className={WORD}>
+                      {content.pick[1]}
                     </span>
-                  ))}
+                    {content.features.map((feature) => (
+                      <span
+                        key={feature.title}
+                        data-word
+                        aria-hidden
+                        className={WORD}
+                      >
+                        {feature.title}
+                        <span data-stop className="inline-block opacity-0">
+                          .
+                        </span>
+                      </span>
+                    ))}
+                  </span>
                 </span>
-              </span>
-            </p>
-            {FINISHES.choice.line && (
-              <div data-line-place aria-hidden className={LINE_PLACE}>
-                {content.features.map((feature) => (
-                  <p key={feature.title} data-line className={LINE}>
-                    {feature.line}
-                  </p>
-                ))}
-              </div>
-            )}
+              </p>
+              {FINISHES.choice.line && (
+                <div data-line-place aria-hidden className={LINE_PLACE}>
+                  {content.features.map((feature) => (
+                    <p key={feature.title} data-line className={LINE}>
+                      {feature.line}
+                    </p>
+                  ))}
+                </div>
+              )}
+              <FinishesRow className={ROW_PLACE} />
+            </div>
             <ul
               data-hint
               className="absolute bottom-3 left-1/2 flex -translate-x-1/2 font-mono text-[0.6875rem] font-[450] tracking-[0.2em] whitespace-nowrap text-fg/45 uppercase opacity-0"
@@ -233,7 +244,6 @@ export function FinishesSection() {
                 </li>
               ))}
             </ul>
-            <FinishesRow className={ROW_PLACE} />
             {/* Each finish's line and meta, read with its choice. */}
             <div data-strips role="radiogroup" aria-label="Finish" inert>
               {content.features.map((feature, i) => (
@@ -264,6 +274,29 @@ export function FinishesSection() {
             </div>
           ))
         )}
+
+        {/* The stats along the foot, then the closing either side of the
+          case. */}
+        <div data-close className={scene ? "opacity-0" : "mt-28"}>
+          <Stats
+            stats={content.stats}
+            className={STATS_PLACE[scene ? "scene" : "stack"]}
+          />
+          <p className={`${CLOSING} ${scene ? "" : "mt-20 text-center"}`}>
+            {content.closing.map((line, i) => (
+              <Fragment key={line}>
+                {i > 0 && " "}
+                <span
+                  data-lines
+                  data-words
+                  className={scene ? (i ? PLACE.last : PLACE.lead) : "block"}
+                >
+                  {line}
+                </span>
+              </Fragment>
+            ))}
+          </p>
+        </div>
 
         {scene && debug && <FinishesDebug />}
       </div>

@@ -27,7 +27,7 @@ export function Stats({
           data-stat
           className="flex flex-col-reverse items-start gap-3"
         >
-          <dt className={LABEL}>{stat.label}</dt>
+          <dt className={`min-h-lh ${LABEL}`}>{stat.label}</dt>
           <dd className="flex items-baseline gap-2 text-[3.5rem] leading-none font-[500] tracking-[-0.02em]">
             {typeof stat.value === "number" ? (
               <>

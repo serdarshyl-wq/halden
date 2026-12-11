@@ -81,6 +81,7 @@ export function createStrips(
       let copy = own.get(material);
       if (!copy) {
         copy = material.clone();
+        copy.onBeforeCompile = material.onBeforeCompile;
         copy.clippingPlanes = planes;
         copy.clipIntersection = union;
         own.set(material, copy);

@@ -33,8 +33,8 @@ import { createMechanism } from "./mechanism";
 import { CAMERA, frame, framing, IMAGE } from "./frame";
 import { rollFade } from "./roll";
 import { createShadow } from "./shadow";
+import { createReflections } from "./reflections";
 import { createStrips } from "./strips";
-import { createSweep } from "./sweep";
 import { useGltf } from "./use-gltf";
 import { bracelet, ENV_INTENSITY } from "./watch";
 
@@ -203,7 +203,9 @@ async function createRig(
   for (const material of finish.swapped) {
     materials.push([material, material.userData.env_gain ?? 1]);
   }
-  const band = createSweep(materials.map(([material]) => material));
+  const reflections = createReflections(
+    materials.map(([material]) => material),
+  );
   // The dial enamel's coat and its ripple: facing the camera in Finishes,
   // the ripple breaks the light's reflection into patches, so it goes flat.
   const coats = materials
@@ -357,6 +359,7 @@ async function createRig(
       from: -1,
       change: 0,
       turn: 0,
+      close: 0,
     },
     edges: [0, 0],
     rim: [0, 0],
@@ -365,7 +368,7 @@ async function createRig(
     sweep(at, strength) {
       const unit = seen.getMaxScaleOnAxis();
       const { width, facing } = BRACELET.close.sweep;
-      band.set(at * unit, width * unit, facing * unit, strength);
+      reflections.sweep(at * unit, width * unit, facing * unit, strength);
       invalidate();
     },
     road() {
@@ -496,6 +499,7 @@ async function createRig(
       // Compared and picked, the pick's finish: in from the Bracelet's with
       // the lines' way down, or from the last one with a change.
       const f = rig.finishes;
+      reflections.neutral(f.frame * FINISHES.neutral);
       if (1 - f.frame !== ripple) {
         ripple = 1 - f.frame;
         for (const [material, scale] of coats) {
@@ -648,7 +652,7 @@ async function createRig(
         camera.far = eye.far * unit;
         // Finishes: back from the front for the title, then in as the
         // strips form, the dial `dial` of the canvas high, unless the case
-        // (lugs and all) would overflow its room.
+        // (lugs and all) would overflow its room; chosen, back out.
         if (f.frame > 0) {
           const { distance: back, near } = FINISHES.camera;
           distance = mix(distance, back * unit, f.frame);
@@ -667,6 +671,7 @@ async function createRig(
               tan;
             distance = mix(distance, close, f.split);
           }
+          if (f.close > 0) distance = mix(distance, back * unit, f.close);
           camera.near = mix(camera.near, near * distance, f.frame);
           camera.far = Math.max(camera.far, 2 * distance);
         }
@@ -747,7 +752,10 @@ async function createRig(
       if (f.split > 0) {
         const { angle, period } = FINISHES.sway;
         const turn =
-          angle * f.split * Math.sin((2 * Math.PI * swayTime) / period);
+          angle *
+          f.split *
+          (1 - f.close) *
+          Math.sin((2 * Math.PI * swayTime) / period);
         sway.setFromAxisAngle(
           axis.set(0, 0, 1).transformDirection(seen),
           MathUtils.degToRad(turn),
@@ -767,11 +775,11 @@ async function createRig(
     rig,
     focus,
     // The calibre runs in real time, slowed when held; the watch sways
-    // while the strips are up.
+    // from the strips to the closing.
     tick(delta: number) {
       const step = Math.min(delta, 1 / 20);
       const moving = mechanism.tick(step);
-      if (rig.finishes.split > 0) {
+      if (rig.finishes.split > 0 && rig.finishes.close < 1) {
         swayTime += step;
         rig.update();
       }

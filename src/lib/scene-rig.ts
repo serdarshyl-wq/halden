@@ -68,7 +68,8 @@ export type BraceletState = {
 // the strip picked (-1 none) and its spread (0–1: the lines out to the
 // page's edges, then the watch whole, in its finish). A change from the
 // row: the finish it comes from (-1 the Bracelet's), the way to the pick
-// (0–1), the watch's turn (degrees).
+// (0–1), the watch's turn (degrees). The closing (0–1): the watch back to
+// the title's size, its sway out.
 export type FinishesState = {
   frame: number;
   split: number;
@@ -79,6 +80,7 @@ export type FinishesState = {
   from: number;
   change: number;
   turn: number;
+  close: number;
 };
 
 // The case on screen (canvas px): left, top, right, bottom.

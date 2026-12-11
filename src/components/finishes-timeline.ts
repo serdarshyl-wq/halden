@@ -17,7 +17,9 @@ const EVEN = 1 / 3;
 // widens, its finish's name for "yours"; a strip clicked is the pick: its
 // lines out to the page's edges, its finish over the watch, the page's
 // theme with it, then a light over the watch: "Make it Gold.", the row of
-// finishes under it to change it. The pick is the finish store's.
+// finishes under it to change it. The pick is the finish store's. Then
+// the closing: the pick leaves, the watch goes back to the title's size,
+// still; the stats come in along the foot, the closing either side.
 export function buildFinishes(rig: SceneRig, section: HTMLElement) {
   const bracelet = document.querySelector<HTMLElement>("#bracelet")!;
   const closing = bracelet.querySelector<HTMLElement>("[data-closing]")!;
@@ -30,7 +32,9 @@ export function buildFinishes(rig: SceneRig, section: HTMLElement) {
   const stage = section.firstElementChild as HTMLElement;
   const title = stage.querySelector<HTMLElement>("[data-beat='title']")!;
   const leaving = [...stage.querySelectorAll<HTMLElement>("[data-leave]")];
+  const picked = stage.querySelector<HTMLElement>("[data-picked]")!;
   const pick = stage.querySelector<HTMLElement>("[data-pick]")!;
+  const halves = [...pick.children] as HTMLElement[];
   const rises = [...pick.querySelectorAll<HTMLElement>("[data-rise]")];
   const words = [...pick.querySelectorAll<HTMLElement>("[data-word]")];
   const stops = [...pick.querySelectorAll<HTMLElement>("[data-stop]")];
@@ -43,6 +47,12 @@ export function buildFinishes(rig: SceneRig, section: HTMLElement) {
   const tips = [...hint.children];
   const group = stage.querySelector<HTMLElement>("[data-strips]")!;
   const buttons = [...group.querySelectorAll<HTMLButtonElement>("button")];
+  const ending = stage.querySelector<HTMLElement>("[data-close]")!;
+  const stats = [...ending.querySelectorAll<HTMLElement>("[data-stat]")];
+  const figures = stats.map((stat) => {
+    const el = stat.querySelector<HTMLElement>("[data-count]");
+    return el && { el, value: Number(el.textContent), shown: { value: 0 } };
+  });
 
   const state: FinishesState = {
     frame: 0,
@@ -54,6 +64,7 @@ export function buildFinishes(rig: SceneRig, section: HTMLElement) {
     from: -1,
     change: 0,
     turn: 0,
+    close: 0,
   };
   rig.finishes = state;
   // The page's theme as the pick leaves it, over the comparison only; as
@@ -114,7 +125,7 @@ export function buildFinishes(rig: SceneRig, section: HTMLElement) {
     const drawn = (state.split * height - from) / length;
     stage.style.setProperty("--draw", String(gsap.utils.clamp(0, 1, drawn)));
     group.inert = state.split < 1 || state.pick >= 0;
-    row.inert = state.split < 1 || state.pick < 0;
+    row.inert = state.split < 1 || state.pick < 0 || state.close > 0;
     if (state.split > 0 || themed) {
       themed = state.split > 0;
       const theme = gsap.utils.interpolate(
@@ -225,6 +236,65 @@ export function buildFinishes(rig: SceneRig, section: HTMLElement) {
   measure();
   draw();
   const splits = beat(timeline, title, FINISHES.title.at, FINISHES.title.lit);
+
+  // Chosen, the closing: the pick out to either side as the watch goes
+  // back to the title's size, its sway out; the stats one by one, counting
+  // up; the closing's lines either side of the case.
+  const { close } = FINISHES;
+  const out = { duration: close.leave, ease: "power2.in" };
+  timeline
+    .fromTo(picked, { opacity: 1 }, { opacity: 0, ...out }, close.at)
+    .fromTo(
+      [halves[0], row],
+      { x: 0 },
+      { x: `${-split.leave}vw`, ...out },
+      close.at,
+    )
+    .fromTo(
+      [halves[1], ...(lineBox ? [lineBox] : [])],
+      { x: 0 },
+      { x: `${split.leave}vw`, ...out },
+      close.at,
+    )
+    .fromTo(
+      state,
+      { close: 0 },
+      { close: 1, duration: close.length, ease: close.ease },
+      close.at,
+    )
+    .set(ending, { opacity: 1 }, close.at + close.stats);
+  stats.forEach((stat, i) => {
+    const start = close.at + close.stats + i * close.step;
+    const count = { duration: close.count, ease: TIME.text.ease };
+    timeline.fromTo(
+      stat,
+      { opacity: 0, yPercent: 30 },
+      { opacity: 1, yPercent: 0, ...count },
+      start,
+    );
+    const figure = figures[i];
+    if (!figure) return;
+    timeline.fromTo(
+      figure.shown,
+      { value: 0 },
+      {
+        value: figure.value,
+        ...count,
+        onUpdate: () => {
+          figure.el.textContent = String(Math.round(figure.shown.value));
+        },
+      },
+      start,
+    );
+  });
+  splits.push(
+    ...beat(
+      timeline,
+      ending.querySelector("p")!,
+      close.at + close.rise,
+      close.at + close.lit,
+    ),
+  );
 
   // The strip under the pointer (or focus) widens and its finish's name
   // rolls in from below as the word shown leaves over the top ("yours"
@@ -431,6 +501,9 @@ export function buildFinishes(rig: SceneRig, section: HTMLElement) {
   const unsubscribe = onFinish(sync);
 
   return () => {
+    for (const figure of figures) {
+      if (figure) figure.el.textContent = String(figure.value);
+    }
     trigger.kill();
     timeline.kill();
     clock.kill();
@@ -449,6 +522,8 @@ export function buildFinishes(rig: SceneRig, section: HTMLElement) {
         closing,
         title,
         ...leaving,
+        picked,
+        ...halves,
         pick,
         ...rises,
         ...words,
@@ -458,6 +533,8 @@ export function buildFinishes(rig: SceneRig, section: HTMLElement) {
         row,
         choices,
         ...(lineBox ? [lineBox] : []),
+        ending,
+        ...stats,
       ],
       {
         clearProps: "transform,opacity",

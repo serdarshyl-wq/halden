@@ -3,10 +3,12 @@
 // screens of the section's pinned scroll unless given in seconds.
 
 const SPLIT = 1.9;
+const CLOSE = SPLIT + 3;
 
 export const FINISHES = {
-  // Pinned scroll, in viewport heights: the entry, then the comparison.
-  length: SPLIT + 3,
+  // Pinned scroll, in viewport heights: the entry, the comparison, then
+  // the closing.
+  length: CLOSE + 2.2,
 
   // The Bracelet's closing (held pinned under this section's first screen)
   // leaves: its words out to either side.
@@ -16,6 +18,10 @@ export const FINISHES = {
   // `distance` mm; its near plane out to `near` of the distance, or the
   // dial's print fights the dial for depth.
   camera: { at: 0.15, length: 1, distance: 600, near: 0.5, ease: "sine.inOut" },
+
+  // As it pulls back the dawn light's colour goes (`neutral` of it, 0–1),
+  // its shape kept: from here each finish shows its own colour.
+  neutral: 1,
 
   // Compared, the watch comes in as the strips form, its dial `dial` of
   // the screen's height. The case and its lugs (their nearer front drawn
@@ -66,6 +72,24 @@ export const FINISHES = {
     default: "Graphite",
     auto: SPLIT + 2.6,
     turn: { duration: 1.6, ease: "power2.inOut" },
+  },
+
+  // Chosen, the closing: from `at` the sentence, its line and the row
+  // leave outwards over `leave`, as the title did, and the watch goes
+  // back to the title's size, still, over `length`. Then the stats come in
+  // along the foot (`stats` after `at`, `step` apart, counting over
+  // `count`), and the closing's lines either side of the case (in at
+  // `rise`, lit by `lit`). Its last frame is the next section's first.
+  close: {
+    at: CLOSE,
+    leave: 0.35,
+    length: 1,
+    ease: "sine.inOut",
+    stats: 0.85,
+    step: 0.12,
+    count: 0.5,
+    rise: 1.15,
+    lit: 1.7,
   },
 
   // While the strips are up the watch sways ±`angle` degrees about its
