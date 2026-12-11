@@ -105,8 +105,11 @@ export const BRACELET = {
   // six side's end comes in to it; then it turns and pulls back to the
   // watch's front, centred (`open`, to `front`). Shares of it: fog and depth of field go
   // (`land`), the contact shadow goes (`shadow`) before the bracelet
-  // lifts, the closing lines come in (`lines`, fully lit at `lit`); the
-  // watch then holds for the next section.
+  // lifts; the closing's lead is in from `lead[0]`, as the closing bracelet
+  // clears the lower right, and out at `lead[1]` as the camera turns to
+  // the front, before the bracelet comes back there; the rest either
+  // side of the case comes in (`lines`, fully lit at `lit`); the watch
+  // then holds for the next section.
   // prettier-ignore
   close: {
     ...CLOSE,
@@ -116,6 +119,7 @@ export const BRACELET = {
     shadow: [0, 0.06],
     wrap: [0.06, 0.55],
     open: [0.58, 0.94],
+    lead: [0.36, 0.62],
     lines: 0.84,
     lit: 0.97,
   },

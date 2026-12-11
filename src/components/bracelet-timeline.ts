@@ -20,6 +20,8 @@ export function buildBracelet(rig: SceneRig, section: HTMLElement) {
   const intro = section.querySelector<HTMLElement>("[data-beat='intro']")!;
   const sides = section.querySelector<HTMLElement>("[data-beat='halves']")!;
   const closeLines = section.querySelector<HTMLElement>("[data-closing]")!;
+  const choose = closeLines.querySelector<HTMLElement>("[data-beat='choose']")!;
+  const light = closeLines.querySelector<HTMLElement>("[data-beat='light']")!;
 
   const state: BraceletState = {
     fly: 0,
@@ -145,15 +147,14 @@ export function buildBracelet(rig: SceneRig, section: HTMLElement) {
       ),
     );
   });
-  // The closing lines as the watch comes round to face the page; they
-  // stay for the next section.
+  // The closing's lead as the bracelet closes, gone as the camera turns to
+  // the front; the rest either side as the watch comes round to face the
+  // page, staying for the next section.
+  const closeAt = (share: number) => close.at + share * close.length;
+  const [lead, leadOut] = close.lead.map(closeAt);
   splits.push(
-    ...beat(
-      timeline,
-      closeLines,
-      close.at + close.lines * close.length,
-      close.at + close.lit * close.length,
-    ),
+    ...beat(timeline, choose, lead, lead, leadOut),
+    ...beat(timeline, light, closeAt(close.lines), closeAt(close.lit)),
   );
 
   const trigger = ScrollTrigger.create({
@@ -177,7 +178,7 @@ export function buildBracelet(rig: SceneRig, section: HTMLElement) {
     load.kill();
     timeline.kill();
     for (const split of splits) split.revert();
-    gsap.set([...halves, stats, intro, sides, closeLines], {
+    gsap.set([...halves, stats, intro, sides, choose, light], {
       clearProps: "transform,opacity",
     });
     gsap.set(stage.querySelectorAll("[data-stop]"), { clearProps: "opacity" });

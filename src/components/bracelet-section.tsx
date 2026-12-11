@@ -28,8 +28,11 @@ const LINE =
   "text-[clamp(2rem,2.3vw,3rem)] leading-[1.15] font-[350] tracking-[-0.01em] whitespace-nowrap";
 const CLOSING =
   "text-[clamp(2.5rem,3.6vw,4.5rem)] leading-[1.1] font-[300] tracking-[-0.015em]";
-// In the scene, its two lines either side of the watch, level with the
-// case (its box set by the timeline).
+// In the scene, its lead large at the lower right as the bracelet closes;
+// the rest either side of the watch, level with the case (its box set by
+// the timeline).
+const CLOSING_LEAD =
+  "absolute right-[5vw] bottom-[9%] text-[clamp(4.5rem,6vw,8.5rem)] leading-[1.05] tracking-[-0.03em]";
 const CLOSING_SIDE = {
   left: "absolute top-(--case-y) right-[calc(100%-var(--case-left)+3.5vw)] -translate-y-1/2 text-right",
   right:
@@ -225,13 +228,20 @@ export function BraceletSection() {
         {scene && (
           <p
             data-closing
-            className="absolute inset-0 text-[clamp(2rem,2.4vw,3.5rem)] leading-[1.1] font-[300] tracking-[-0.015em] whitespace-nowrap opacity-0"
+            className="absolute inset-0 text-[clamp(2rem,2.4vw,3.5rem)] leading-[1.1] font-[300] tracking-[-0.015em] whitespace-nowrap"
           >
-            <span data-lines className={CLOSING_SIDE.left}>
-              {content.closing[0]}
+            <span data-beat="choose" className="opacity-0">
+              <span data-lines className={CLOSING_LEAD}>
+                {content.closing.lead}
+              </span>
             </span>{" "}
-            <span data-lines className={CLOSING_SIDE.right}>
-              {content.closing[1]}
+            <span data-beat="light" className="opacity-0">
+              <span data-lines className={CLOSING_SIDE.left}>
+                {content.closing.sides[0]}
+              </span>{" "}
+              <span data-lines className={CLOSING_SIDE.right}>
+                {content.closing.sides[1]}
+              </span>
             </span>
           </p>
         )}
@@ -251,7 +261,9 @@ export function BraceletSection() {
             ))}
           {!scene && (
             <p className={`${CLOSING} mt-28 text-center`}>
-              <Lines lines={content.closing} />
+              <Lines
+                lines={[content.closing.lead, content.closing.sides.join(" ")]}
+              />
             </p>
           )}
           <Stats stats={content.stats} className={STATS_PLACE.stack} />
