@@ -415,9 +415,10 @@ async function createRig(
         });
       }
       // The long bracelet only while this one lies flat; along it, only
-      // where the scroll jumped there (a reload, a link), as the camera does.
+      // where the scroll jumped there (a reload, a link), as the camera does,
+      // or came back out of the closing (over the clasp, the same on both).
       const jumped = Number.isNaN(along) || Math.abs(b.travel - along) > 0.05;
-      along = b.flat < 1 ? NaN : b.travel;
+      along = b.flat < 1 || b.close > 0 ? NaN : b.travel;
       if (b.flat < 1 || b.close > 0) flat.show(false);
       else if (b.travel && jumped) flat.show(true);
       finish.set(m.finish + b.gold);
