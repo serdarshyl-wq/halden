@@ -226,11 +226,6 @@ export const MOVEMENT = {
   // `scale` of real over `ease` s; let go, back.
   slow: { scale: 0.08, ease: 0.6 },
 
-  // Slight depth of field along the path, the bracelet macro's (export
-  // notes 14.3): `blur` of the frame's width at `at` mm off focus, at
-  // most `max`; it eases in and out over `ramp` screens at the path's ends.
-  dof: { blur: 9 / 1600, at: 10, max: 0.02, ramp: 1 },
-
   // After the beats the stage stays pinned this many screens, under the
   // Bracelet section, while its closing leaves.
   hold: 1,

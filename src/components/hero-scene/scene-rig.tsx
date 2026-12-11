@@ -1,6 +1,6 @@
 import { useFrame, useThree } from "@react-three/fiber";
 import gsap from "gsap";
-import { useEffect, useLayoutEffect, useRef } from "react";
+import { useLayoutEffect, useRef } from "react";
 import {
   type Fog,
   type Material,
@@ -27,7 +27,6 @@ import { type CaseBox, type SceneRig, setSceneRig } from "@/lib/scene-rig";
 import { boxInWatch } from "./bounds";
 import { blendViews, createBracelet, type View } from "./bracelet";
 import { sampleCurve } from "./curve";
-import { createDof } from "./dof";
 import { createFinish, finishAt } from "./finish";
 import { createMechanism } from "./mechanism";
 import { CAMERA, frame, framing, IMAGE } from "./frame";
@@ -282,9 +281,6 @@ async function createRig(
 
   const mechanism = createMechanism(watch);
   const frames = new Set<() => void>();
-  // Depth of field: where the camera looks, and how fast it blurs off it
-  // (none off the path).
-  const focus = { distance: 1, aperture: 0, max: 0 };
   const tone: SceneRig["tone"] = [1, 1, 1, 1, 1];
 
   const back = BACK_SHOT;
@@ -598,17 +594,7 @@ async function createRig(
         framing.x = shot[10];
         framing.y = shot[11];
         for (let i = 0; i < tone.length; i++) tone[i] = clamp(shot[12 + i]);
-        // Focus on the aim; the blur's rate per world unit (the bokeh
-        // shader blurs 0.4 · aperture · depth off focus).
-        const { dof } = MOVEMENT;
-        const ramp = clamp(Math.min(m.path, path.length - m.path) / dof.ramp);
-        focus.distance = distance;
-        focus.aperture = (ramp * dof.blur) / (0.4 * dof.at * unit);
-        focus.max = dof.max;
-      } else {
-        tone.fill(1);
-        focus.aperture = 0;
-      }
+      } else tone.fill(1);
 
       // The Bracelet section: from here down on to the bracelet and along
       // it, in the watch frame; closer, wider, the far end fogged.
@@ -647,7 +633,7 @@ async function createRig(
         framing.x = view[10];
         framing.y = view[11];
         camera.fov = view[12];
-        const { camera: eye, fog: far, dof } = BRACELET;
+        const { camera: eye, fog: far } = BRACELET;
         camera.near = eye.near * unit;
         camera.far = eye.far * unit;
         // Finishes: back from the front for the title, then in as the
@@ -679,9 +665,6 @@ async function createRig(
           fog.near = (far.near * unit) / b.land;
           fog.far = (far.far * unit) / b.land;
         }
-        focus.distance = dof.focus * unit;
-        focus.aperture = (b.land * dof.blur) / (0.4 * dof.at * unit);
-        focus.max = dof.max;
         // Over the bracelet: the eye's z, and the width there.
         const z = point
           .copy(aim)
@@ -773,7 +756,6 @@ async function createRig(
 
   return {
     rig,
-    focus,
     // The calibre runs in real time, slowed when held; the watch sways
     // from the strips to the closing.
     tick(delta: number) {
@@ -807,12 +789,6 @@ export function Rig() {
   const gltf = useGltf(HERO_ASSETS.watch);
   const size = useRef(canvas);
   const ticker = useRef<((delta: number) => void) | null>(null);
-  const focus = useRef<{
-    distance: number;
-    aperture: number;
-    max: number;
-  } | null>(null);
-  const dof = useRef<ReturnType<typeof createDof> | null>(null);
   const opened = useIntro((s) => reached(s.stage, "opened"));
 
   useLayoutEffect(() => {
@@ -829,40 +805,17 @@ export function Rig() {
       built = rig;
       if (!live) return rig.dispose();
       ticker.current = rig.tick;
-      focus.current = rig.focus;
       setSceneRig(rig.rig);
     });
     return () => {
       live = false;
       ticker.current = null;
-      focus.current = null;
       built?.dispose();
       setSceneRig(null);
     };
   }, [opened, gltf, gl, scene, camera, invalidate]);
 
   useFrame((_, delta) => ticker.current?.(delta));
-
-  // Draws each frame (after every other frame callback): through the depth
-  // of field while the path asks for it, straight otherwise.
-  useFrame(() => {
-    const at = focus.current;
-    if (!at?.aperture) return gl.render(scene, camera);
-    dof.current ??= createDof(gl, scene, camera);
-    dof.current.render(at.distance, at.aperture, at.max);
-  }, 1);
-
-  useLayoutEffect(() => {
-    dof.current?.setSize(canvas.width, canvas.height, gl.getPixelRatio());
-  }, [canvas, gl]);
-
-  useEffect(
-    () => () => {
-      dof.current?.dispose();
-      dof.current = null;
-    },
-    [],
-  );
 
   return null;
 }

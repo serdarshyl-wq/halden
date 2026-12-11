@@ -38,7 +38,7 @@ export const BRACELET = {
   // finish goes from Graphite to Gold (`gold`) while the back or the side
   // faces the camera; the bracelet opens flat; the back's shadow goes as the
   // case turns side on, the bracelet's comes in on the ground as the dial
-  // faces up; fog and depth of field come in as the camera lands.
+  // faces up; fog comes in as the camera lands.
   fly: {
     ...FLY,
     ease: "sine.inOut",
@@ -106,7 +106,7 @@ export const BRACELET = {
   // same; as the bracelet closes into its loop (`wrap`) the camera, held
   // to the clasp, turns to its side (`side`, from the crown), where the
   // six side's end comes in to it; then it turns and pulls back to the
-  // watch's front, centred (`open`, to `front`). Shares of it: fog and depth of field go
+  // watch's front, centred (`open`, to `front`). Shares of it: the fog goes
   // (`land`), the contact shadow goes (`shadow`) before the bracelet
   // lifts; the closing's lead is in from `lead[0]`, as the closing bracelet
   // clears the lower right, and out at `lead[1]` as the camera turns to
@@ -137,11 +137,8 @@ export const BRACELET = {
     light: { centre: { tilt: 180, turn: 0, gain: 0.75 }, ends: { tilt: -30, turn: 90, gain: 0.75 } },
   },
 
-  // The far bracelet melts into the page (mm from the eye), its sharpness
-  // past `focus` mm softening: `blur` of the frame's width at `at` mm off
-  // focus, at most `max`.
+  // The far bracelet melts into the page (mm from the eye).
   fog: { near: 26, far: 78 },
-  dof: { focus: 14, blur: 9 / 1600, at: 10, max: 0.012 },
 
   // Light on the gold: the environment at `intensity`, tilted and turned
   // (degrees) as Movement's, turning `flow` degrees more over the way so
