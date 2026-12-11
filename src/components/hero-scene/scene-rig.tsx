@@ -273,8 +273,6 @@ async function createRig(
   let envKey = "";
   let road: Promise<void> | null = null;
   let live = true;
-  // The scroll's last place along the bracelet (none before it).
-  let along = NaN;
 
   const rig: SceneRig = {
     reserve: reserveHours(reserveHand.userData.angle_in_file_rad),
@@ -414,13 +412,11 @@ async function createRig(
           part.visible = part.name === lid.glass ? !m.lid : m.lid < 1;
         });
       }
-      // The long bracelet only while this one lies flat; along it, only
-      // where the scroll jumped there (a reload, a link), as the camera does,
-      // or came back out of the closing (over the clasp, the same on both).
-      const jumped = Number.isNaN(along) || Math.abs(b.travel - along) > 0.05;
-      along = b.flat < 1 || b.close > 0 ? NaN : b.travel;
-      if (b.flat < 1 || b.close > 0) flat.show(false);
-      else if (b.travel && jumped) flat.show(true);
+      // The long bracelet, once in, from where the real one's tail is out of
+      // the frame on the way down to the closing (over the clasp, the same
+      // on both); by the scroll's place alone, so a jump, a reload or the
+      // way back finds it as the way down left it.
+      flat.show(b.flat >= 1 && b.fly >= BRACELET.fly.swap && !b.close);
       finish.set(m.finish + b.gold);
       shadow.set(m.shadow * MOVEMENT.shadow.opacity * (1 - b.back));
       mechanism.set(m, b.fly < BRACELET.fly.still);
@@ -564,11 +560,6 @@ async function createRig(
       frame(camera, size.current.width, size.current.height);
       camera.updateMatrixWorld();
 
-      // Before the travel, the long bracelet once the real one's tail is
-      // out of the frame.
-      if (b.flat >= 1 && !b.close && !flat.tailSeen(seen, camera)) {
-        flat.show(true);
-      }
       flat.shadow.set(b.shadow * BRACELET.shadow.opacity);
       flat.reveal(rig.eye.z, b.fly > 0 ? b.land : 0);
 

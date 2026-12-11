@@ -1,5 +1,4 @@
 import {
-  type Camera,
   Group,
   MathUtils,
   Matrix4,
@@ -136,15 +135,6 @@ export function createBracelet(
     links: parts.slice(1, 28).map((part) => part.z),
     emblem: new Vector3(0, emblem.max.y, (emblem.min.z + emblem.max.z) / 2),
   };
-  // Where the real bracelet differs from the long one (it tapers faster):
-  // its top corners past `swap` (z).
-  const tail = boxes
-    .filter((box) => box.max.z < BRACELET.fly.swap)
-    .flatMap((box) =>
-      [box.min.x, box.max.x].flatMap((x) =>
-        [box.min.z, box.max.z].map((z) => new Vector3(x, box.max.y, z)),
-      ),
-    );
   const twelve = find(watch, "bracelet_12_end");
   let track = real;
   // The real clasp as it lies flat, in the watch frame: the camera keeps on
@@ -366,18 +356,6 @@ export function createBracelet(
         along(at, "top") - (stop.anchor === "pin" ? 1.75 : 0.15),
         at,
       );
-    },
-    // Whether any of the real bracelet's tail is in the frame (`seen`, the
-    // watch frame to the world).
-    tailSeen(seen: Matrix4, camera: Camera) {
-      return tail.some((corner) => {
-        point.copy(corner).applyMatrix4(seen).project(camera);
-        return (
-          Math.abs(point.x) <= 1 &&
-          Math.abs(point.y) <= 1 &&
-          Math.abs(point.z) <= 1
-        );
-      });
     },
     // The words, each coming in as the eye (z) nears it, by `gate`.
     reveal(z: number, gate: number) {

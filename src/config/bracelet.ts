@@ -49,9 +49,10 @@ export const BRACELET = {
     // horizon would lie across the dial).
     still: 0.3,
     glass: 0.3,
-    // The long bracelet swaps in once the bracelet is flat and none of it
-    // past `swap` (z, mm; where the two tapers part) is in the frame.
-    swap: -40,
+    // The long bracelet swaps in at `swap` of the way down, the real
+    // one's tail (past where the two tapers part) out of the frame on any
+    // desktop screen, 4:3 to 21:9 (out over 0.666–0.694 at 4:3).
+    swap: 0.68,
   },
 
   // Keys of the way down, `at` a share of it, between Movement's back shot
