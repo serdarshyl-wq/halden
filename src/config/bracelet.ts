@@ -131,7 +131,7 @@ export const BRACELET = {
     open: [0.58, 0.94],
     lead: [0.36, 0.62],
     lines: 0.84,
-    sweep: { at: 0.97, length: 2, width: 2, strength: 1.2, from: 40, facing: 10, words: [0.2, 0.32, 0.42, 0.5], row: 0.8 },
+    sweep: { at: 0.9, length: 1.5, width: 2, strength: 1.2, from: 40, facing: 10, words: [0.2, 0.32, 0.42, 0.5], row: 0.8 },
     light: { centre: { tilt: 180, turn: 0, gain: 0.75 }, ends: { tilt: -30, turn: 90, gain: 0.75 } },
   },
 
