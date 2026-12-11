@@ -21,7 +21,6 @@ import { BRACELET, type FlyKey } from "@/config/bracelet";
 import { HERO_ASSETS, LIFT, ROAD } from "@/config/hero";
 import { BACK_SHOT, MOVEMENT, MOVEMENT_TURN } from "@/config/movement";
 import { TIME, watchPoint } from "@/config/time";
-import { STOPS } from "@/lib/bracelet-plan";
 import { reached, useIntro } from "@/lib/intro-store";
 import { type CaseBox, type SceneRig, setSceneRig } from "@/lib/scene-rig";
 import { boxInWatch } from "./bounds";
@@ -268,7 +267,6 @@ async function createRig(
   const front = toView(close.front);
   const turnEase = gsap.parseEase("sine.inOut");
   const view: View = [];
-  const anchor = new Vector3();
   const fog = scene.fog as Fog;
   let envKey = "";
   let road: Promise<void> | null = null;
@@ -301,12 +299,6 @@ async function createRig(
     },
     eye: { z: 0, width: 0 },
     tone,
-    stopPoint(i) {
-      flat.anchor(STOPS[i], anchor).applyMatrix4(seen).project(camera);
-      if (anchor.z > 1) return null;
-      const { width, height } = size.current;
-      return [((anchor.x + 1) / 2) * width, ((1 - anchor.y) / 2) * height];
-    },
     road() {
       road ??= new GLTFLoader()
         .setMeshoptDecoder(MeshoptDecoder)

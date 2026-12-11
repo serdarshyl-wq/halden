@@ -13,7 +13,7 @@ import {
 import type { Text } from "troika-three-text";
 import { BRACELET } from "@/config/bracelet";
 import content from "@/content/bracelet.json";
-import { linkAt, type Stop } from "@/lib/bracelet-plan";
+import { linkAt } from "@/lib/bracelet-plan";
 import settings from "../../../public/models/road_settings.json";
 import { boxInWatch } from "./bounds";
 import { createShadow } from "./shadow";
@@ -322,40 +322,6 @@ export function createBracelet(
           link.center[2],
         ]),
       };
-    },
-    // What stop's caption points at (watch frame), `lead` mm ahead of the
-    // eye over its link: a centre link's top, the outer edge, an outer
-    // link's pin at the side, the clasp's cover beside the emblem.
-    anchor(stop: Stop, out: Vector3) {
-      const { links, emblem } = track;
-      const z = linkZ(stop.link) - BRACELET.stops.lead;
-      // The nearest link of a kind (on the long bracelet, outer links are
-      // odd, centre ones even).
-      const nearest = (odd: boolean) => {
-        let best = links[odd ? 0 : 1];
-        links.forEach((at, i) => {
-          if ((i % 2 === 0) === odd && Math.abs(at - z) < Math.abs(best - z)) {
-            best = at;
-          }
-        });
-        return best;
-      };
-      if (stop.anchor === "clasp") {
-        return out.set(stop.side * 4, emblem.y - 0.08, emblem.z);
-      }
-      if (stop.anchor === "centre") {
-        const at = nearest(false);
-        return out.set(0, along(at, "top"), at);
-      }
-      const at =
-        stop.anchor === "pin"
-          ? nearest(true) + Math.abs(links[1] - links[0]) / 2
-          : z;
-      return out.set(
-        (stop.side * along(at, "width")) / 2,
-        along(at, "top") - (stop.anchor === "pin" ? 1.75 : 0.15),
-        at,
-      );
     },
     // The words, each coming in as the eye (z) nears it, by `gate`.
     reveal(z: number, gate: number) {

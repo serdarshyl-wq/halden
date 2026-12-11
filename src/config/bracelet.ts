@@ -160,21 +160,12 @@ export const BRACELET = {
   },
 
   // The features' stops, after the words, in the content's order: the
-  // link the camera stops over and what its caption points at (`centre`,
-  // a polished centre link; `edge`, the bracelet's outer edge; `pin`, a
-  // pin between two links; `clasp`, the clasp's cover), `lead` mm ahead
-  // of the eye. Along the way, by share of it: the words take `title`;
-  // the camera slows at each stop over `dwell`, drifting `drift` links.
-  // Each caption comes in `enter` screens before its stop and leaves as
-  // it ends; one at a time, right then left.
+  // link the camera stops over. Along the way, by share of it: the words
+  // take `title`; the camera slows at each stop over `dwell`, drifting
+  // `drift` links. Each caption comes in `enter` screens before its stop
+  // and leaves as it ends; one at a time, right then left.
   stops: {
-    list: [
-      { link: 40, anchor: "centre" },
-      { link: 46, anchor: "edge" },
-      { link: 58, anchor: "clasp" },
-      { link: 52, anchor: "pin" },
-    ],
-    lead: 18,
+    list: [{ link: 40 }, { link: 46 }, { link: 58 }, { link: 52 }],
     title: 0.3,
     dwell: 0.1,
     drift: 1.5,

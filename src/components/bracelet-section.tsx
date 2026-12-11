@@ -45,8 +45,7 @@ const HALF = {
 };
 
 // A stop's caption, on the paper over the horizon on its side: a mono
-// title, the line, the meta; its gold leader drawn from its inner edge
-// down to what it names.
+// title, the line, the meta.
 const CAPTION = {
   right: "absolute top-[26%] right-[8vw] -translate-y-1/2 text-right",
   left: "absolute top-[26%] left-[8vw] -translate-y-1/2",
@@ -199,43 +198,29 @@ export function BraceletSection() {
           </div>
         )}
 
-        {/* Along the bracelet, each feature's caption at its stop, a gold
-          leader to what it names (drawn by the timeline). */}
-        {scene && (
-          <>
-            <svg aria-hidden className="absolute inset-0 size-full">
-              {STOPS.map((stop) => (
-                <g key={stop.feature} data-leader className="opacity-0">
-                  {/* A faint dark line under the gold reads on the metal. */}
-                  <line strokeWidth={3} className="stroke-ink/25" />
-                  <line strokeWidth={1} className="stroke-accent" />
-                  <circle r={3.5} className="fill-accent stroke-ink/40" />
-                </g>
-              ))}
-            </svg>
-            {content.features.map((feature, i) => (
-              <div
-                key={feature.title}
-                data-stop={i}
-                className={`${CAPTION[sideOf(i)]} w-max max-w-[min(30rem,26vw)] opacity-0`}
-              >
-                <h3 data-lines className={CAPTION_TITLE}>
-                  {feature.title}
-                </h3>
-                <p data-lines data-words className={CAPTION_LINE}>
-                  {feature.line}
-                </p>
-                <ul className={`mt-6 flex flex-col gap-2 ${META}`}>
-                  {feature.meta.map((item) => (
-                    <li key={item} data-meta>
-                      {item}
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            ))}
-          </>
-        )}
+        {/* Along the bracelet, each feature's caption at its stop. */}
+        {scene &&
+          content.features.map((feature, i) => (
+            <div
+              key={feature.title}
+              data-stop={i}
+              className={`${CAPTION[sideOf(i)]} w-max max-w-[min(30rem,26vw)] opacity-0`}
+            >
+              <h3 data-lines className={CAPTION_TITLE}>
+                {feature.title}
+              </h3>
+              <p data-lines data-words className={CAPTION_LINE}>
+                {feature.line}
+              </p>
+              <ul className={`mt-6 flex flex-col gap-2 ${META}`}>
+                {feature.meta.map((item) => (
+                  <li key={item} data-meta>
+                    {item}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
 
         {scene && (
           <p

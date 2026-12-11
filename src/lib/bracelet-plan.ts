@@ -4,12 +4,11 @@ import content from "@/content/bracelet.json";
 const { camera, stops } = BRACELET;
 
 // The features' stops in the road's order: the feature, the link the
-// camera stops over, what its caption points at, its side (right first,
-// then left), and its dwell as shares of the travel.
+// camera stops over, its side (right first, then left), and its dwell as
+// shares of the travel.
 export type Stop = {
   feature: number;
   link: number;
-  anchor: (typeof stops.list)[number]["anchor"];
   side: 1 | -1;
   dwell: [number, number];
 };
