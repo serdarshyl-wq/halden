@@ -31,7 +31,7 @@
       "meta": ["END LINKS FLUSH TO THE CASE", "4.35 MM PITCH"]
     }
   ],
-  "closing": { "lead": "Now choose", "sides": ["how it", "catches the light."] },
+  "closing": { "lead": "Now choose", "rows": [["how it", "catches"], ["the", "light."]] },
   "stats": [
     {
       "value": 3,

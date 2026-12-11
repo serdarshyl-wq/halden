@@ -28,16 +28,17 @@ const LINE =
   "text-[clamp(2rem,2.3vw,3rem)] leading-[1.15] font-[350] tracking-[-0.01em] whitespace-nowrap";
 const CLOSING =
   "text-[clamp(2.5rem,3.6vw,4.5rem)] leading-[1.1] font-[300] tracking-[-0.015em]";
-// In the scene, its lead large at the lower right as the bracelet closes;
-// the rest either side of the watch, level with the case (its box set by
-// the timeline).
-const CLOSING_LEAD =
-  "absolute right-[5vw] bottom-[9%] text-[clamp(4.5rem,6vw,8.5rem)] leading-[1.05] tracking-[-0.03em]";
-const CLOSING_SIDE = {
-  left: "absolute top-(--case-y) right-[calc(100%-var(--case-left)+3.5vw)] -translate-y-1/2 text-right",
-  right:
-    "absolute top-(--case-y) left-[calc(var(--case-right)+3.5vw)] -translate-y-1/2",
-};
+// In the scene, large: its lead at the lower right as the bracelet closes;
+// the rest in two rows, left and right of the watch, over and under the
+// case's middle (its box set by the timeline).
+const CLOSING_SCENE =
+  "text-[clamp(4rem,6vw,8.5rem)] leading-[1.15] font-[300] tracking-[-0.03em] whitespace-nowrap";
+const CLOSING_LEAD = "absolute right-[5vw] bottom-[9%]";
+const CLOSING_SIDE = [
+  "absolute top-(--case-y) right-[calc(100%-var(--case-left)+3.5vw)] text-right",
+  "absolute top-(--case-y) left-[calc(var(--case-right)+3.5vw)]",
+];
+const CLOSING_ROW = ["-translate-y-full", ""];
 const DOT = "not-first:before:mx-3 not-first:before:content-['·']";
 
 // In the scene the intro's halves stand out at the screen's sides, on the
@@ -226,22 +227,26 @@ export function BraceletSection() {
           ))}
 
         {scene && (
-          <p
-            data-closing
-            className="absolute inset-0 text-[clamp(2rem,2.4vw,3.5rem)] leading-[1.1] font-[300] tracking-[-0.015em] whitespace-nowrap"
-          >
+          <p data-closing className={`absolute inset-0 ${CLOSING_SCENE}`}>
             <span data-beat="choose" className="opacity-0">
               <span data-lines className={CLOSING_LEAD}>
                 {content.closing.lead}
               </span>
             </span>{" "}
             <span data-beat="light" className="opacity-0">
-              <span data-lines className={CLOSING_SIDE.left}>
-                {content.closing.sides[0]}
-              </span>{" "}
-              <span data-lines className={CLOSING_SIDE.right}>
-                {content.closing.sides[1]}
-              </span>
+              {content.closing.rows.flatMap((row, i) =>
+                row.map((words, side) => (
+                  <Fragment key={words}>
+                    {" "}
+                    <span
+                      data-lines
+                      className={`${CLOSING_SIDE[side]} ${CLOSING_ROW[i]}`}
+                    >
+                      {words}
+                    </span>
+                  </Fragment>
+                )),
+              )}
             </span>
           </p>
         )}
@@ -262,7 +267,10 @@ export function BraceletSection() {
           {!scene && (
             <p className={`${CLOSING} mt-28 text-center`}>
               <Lines
-                lines={[content.closing.lead, content.closing.sides.join(" ")]}
+                lines={[
+                  content.closing.lead,
+                  content.closing.rows.flat().join(" "),
+                ]}
               />
             </p>
           )}
