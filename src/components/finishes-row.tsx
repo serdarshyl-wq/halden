@@ -3,7 +3,7 @@ import { FINISHES } from "@/config/finishes";
 import content from "@/content/finishes.json";
 import { setFinish, useFinish } from "@/lib/finish-store";
 
-const DOT = {
+export const DOT = {
   Graphite: "bg-[#3d3d42]",
   Steel: "bg-[#b3b7bd]",
   Gold: "bg-[#c8a96a]",
@@ -21,8 +21,8 @@ const STEP: Record<string, number> = {
   ArrowUp: -1,
 };
 
-// Arrows move along the row; Enter or Space chooses.
-function onKeyDown(event: KeyboardEvent<HTMLDivElement>) {
+// Arrows move along a row of finishes; Enter or Space chooses.
+export function roveFinishes(event: KeyboardEvent<HTMLDivElement>) {
   const step = STEP[event.key];
   if (!step) return;
   event.preventDefault();
@@ -49,7 +49,7 @@ export function FinishesRow({
       <div
         role="radiogroup"
         aria-label="Finish"
-        onKeyDown={onKeyDown}
+        onKeyDown={roveFinishes}
         className={`group -mr-[0.2em] flex items-center font-mono text-[0.9375rem] leading-none font-[500] tracking-[0.2em] whitespace-nowrap uppercase data-stack:flex-col data-stack:items-end data-stack:gap-5 ${scene ? "opacity-0" : ""}`}
       >
         {FINISHES.strips.order.map((name, i) => (

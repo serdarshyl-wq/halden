@@ -7,8 +7,10 @@ const CLOSE = SPLIT + 3;
 
 export const FINISHES = {
   // Pinned scroll, in viewport heights: the entry, the comparison, then
-  // the closing.
+  // the closing. After it the stage stays pinned `hold` screens more,
+  // under the Specs section, while its closing leaves.
   length: CLOSE + 2.2,
+  hold: 1,
 
   // The Bracelet's closing (held pinned under this section's first screen)
   // leaves: its words out to either side.

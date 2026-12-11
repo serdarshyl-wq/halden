@@ -1,4 +1,73 @@
 {
+  "label": "05 — SPECS",
+  "title": ["Measured", "to the tenth."],
+  "views": [
+    {
+      "name": "FRONT",
+      "dimensions": [
+        { "key": "case", "value": "Ø 39.0" },
+        { "key": "lugs", "value": "44.0" },
+        { "key": "between", "value": "20.0" }
+      ],
+      "rows": [
+        {
+          "label": "CASE",
+          "value": {
+            "Graphite": "DARK COATED STEEL",
+            "Steel": "BRUSHED AND POLISHED",
+            "Gold": "GOLD FINISH"
+          }
+        },
+        {
+          "label": "DIAL",
+          "value": {
+            "Graphite": "ANTHRACITE",
+            "Steel": "WHITE ENAMEL",
+            "Gold": "CHAMPAGNE"
+          }
+        },
+        {
+          "label": "HAND",
+          "value": {
+            "Graphite": "BLUED",
+            "Steel": "BLUED",
+            "Gold": "LACQUERED"
+          }
+        },
+        { "label": "DIAMETER", "value": "Ø 39.0 MM" },
+        { "label": "LUG TO LUG", "value": "44.0 MM" },
+        { "label": "LUG WIDTH", "value": "20.0 MM" }
+      ]
+    },
+    {
+      "name": "SIDE",
+      "dimensions": [
+        { "key": "thickness", "value": "9.8" },
+        { "key": "bracelet", "value": "2.6" }
+      ],
+      "rows": [
+        { "label": "THICKNESS", "value": "9.8 MM" },
+        { "label": "CRYSTAL", "value": "DOMED SAPPHIRE" },
+        { "label": "CROWN", "value": "Ø 5.6 MM" },
+        { "label": "BRACELET", "value": "2.6 MM, 20 → 16 MM" }
+      ]
+    },
+    {
+      "name": "BACK",
+      "dimensions": [
+        { "key": "window", "value": "Ø 29.7" },
+        { "key": "calibre", "value": "Ø 30.0" }
+      ],
+      "rows": [
+        { "label": "CALIBRE", "value": "HALDEN H-01, Ø 30.0 MM" },
+        { "label": "WINDING", "value": "MANUAL" },
+        { "label": "RESERVE", "value": "72 H" },
+        { "label": "JEWELS", "value": "17" },
+        { "label": "FREQUENCY", "value": "21,600 VPH" },
+        { "label": "WINDOW", "value": "SAPPHIRE, Ø 29.7 MM" }
+      ]
+    }
+  ],
   "specs": [
     { "label": "MODEL", "value": "HALDEN ONE" },
     {
@@ -8,12 +77,16 @@
     { "label": "EDITION", "value": "300 PIECES" },
     {
       "label": "PRICE",
-      "value": {
-        "Graphite": "€ 5,200",
-        "Steel": "€ 4,800",
-        "Gold": "€ 16,500"
-      }
+      "value": { "Graphite": "€ 5,200", "Steel": "€ 4,800", "Gold": "€ 16,500" }
     },
     { "label": "DELIVERY", "value": "SPRING 2027" }
-  ]
+  ],
+  "reserve": {
+    "closing": ["Three hundred pieces.", "One is yours."],
+    "email": "EMAIL",
+    "error": "Enter a valid email address.",
+    "done": ["Your piece is held.", "We will write in spring."],
+    "note": "Pieces are numbered in order of reservation."
+  },
+  "footer": "Concept project. No orders are taken."
 }

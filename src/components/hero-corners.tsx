@@ -6,6 +6,7 @@ import { type CSSProperties, useLayoutEffect, useRef } from "react";
 import { INTRO } from "@/config/intro";
 import { exitRange, TIME } from "@/config/time";
 import { reached, useIntro } from "@/lib/intro-store";
+import { useReserveLink } from "@/lib/reserve";
 import bgBack from "../../public/images/halden_bg_back.webp";
 import { Button } from "./button";
 import { ReserveLabel } from "./reserve-label";
@@ -29,6 +30,7 @@ const RESERVE =
 export function HeroCorners() {
   const corners = useRef<HTMLDivElement>(null);
   const seated = useIntro((s) => reached(s.stage, "seated"));
+  const toReserve = useReserveLink();
   const lifting = useIntro((s) => s.webgl && reached(s.stage, "opened"));
 
   useLayoutEffect(() => {
@@ -64,7 +66,7 @@ export function HeroCorners() {
       className="pointer-events-none absolute inset-x-0 top-0 z-50 h-svh"
     >
       <div data-layout={seated ? "hero" : "intro"} className={RESERVE}>
-        <Button href={reserve.href} inert={!seated}>
+        <Button href={reserve.href} inert={!seated} onClick={toReserve}>
           <ReserveLabel own={reserve.label} />
         </Button>
       </div>

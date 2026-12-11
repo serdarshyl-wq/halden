@@ -5,7 +5,9 @@ import { FinishesSection } from "@/components/finishes-section";
 import { Hero } from "@/components/hero";
 import { Intro } from "@/components/intro";
 import { MovementSection } from "@/components/movement-section";
+import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
+import { SpecsSection } from "@/components/specs-section";
 import { TimeSection } from "@/components/time-section";
 import { SCENE_URLS } from "@/config/hero";
 import bgBack from "../../public/images/halden_bg_back.webp";
@@ -33,7 +35,9 @@ export default function Home() {
         <MovementSection />
         <BraceletSection />
         <FinishesSection />
+        <SpecsSection />
       </main>
+      <SiteFooter />
     </>
   );
 }

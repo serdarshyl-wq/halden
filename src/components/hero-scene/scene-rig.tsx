@@ -21,6 +21,7 @@ import { BRACELET, type FlyKey } from "@/config/bracelet";
 import { FINISHES } from "@/config/finishes";
 import { HERO_ASSETS, LIFT, ROAD } from "@/config/hero";
 import { BACK_SHOT, MOVEMENT, MOVEMENT_TURN } from "@/config/movement";
+import { SPECS } from "@/config/specs";
 import { TIME, watchPoint } from "@/config/time";
 import { reached, useIntro } from "@/lib/intro-store";
 import { type CaseBox, type SceneRig, setSceneRig } from "@/lib/scene-rig";
@@ -153,6 +154,7 @@ async function createRig(
   const offset = new Vector3();
   const point = new Vector3();
   const seen = new Matrix4();
+  const marked = new Matrix4();
   const up = new Vector3();
   const toWatch = new Matrix4();
   let turn = NaN;
@@ -187,7 +189,8 @@ async function createRig(
   ];
   // Finishes: the case alone (no lugs, no crown), whose width the strips
   // share; the dial, whose size sets the comparison's.
-  const round = ring(-body.min.x);
+  const flank = -body.min.x;
+  const round = ring(flank);
   const dial = bounds("dial_mesh").max.x;
   // A change of finish in the row turns the watch once about its
   // twelve–six axis through the case's middle, under the light; the
@@ -365,6 +368,7 @@ async function createRig(
       turn: 0,
       close: 0,
     },
+    specs: { ortho: 0, sheet: 0, turn: 0, reserve: 0, points: [], marks: [] },
     edges: [0, 0],
     rim: [0, 0],
     eye: { z: 0, width: 0 },
@@ -412,6 +416,7 @@ async function createRig(
       const s = rig.time;
       const m = rig.movement;
       const b = rig.bracelet;
+      const sp = rig.specs;
       if (!s) return [0, 0, 0, 0];
       roll.position.y = rollShadow.position.y = -s.sink * drop;
       roll.visible = rollShadow.visible = s.fade < 1;
@@ -478,8 +483,13 @@ async function createRig(
         }
       }
       // Left alone until the section opens it, so the hero's lift keeps
-      // its own pose; flat on the bracelet's way down.
-      const opened = mix(mix(m.open * MOVEMENT.open, 1, b.flat), 0, b.wrap);
+      // its own pose; flat on the bracelet's way down, and again as the
+      // Specs camera goes orthographic.
+      const opened = mix(
+        mix(mix(m.open * MOVEMENT.open, 1, b.flat), 0, b.wrap),
+        1,
+        sp.ortho,
+      );
       if (opened !== open) {
         open = opened;
         pose(1, open);
@@ -545,8 +555,8 @@ async function createRig(
 
       // The watch as the section sees it, lifted out of the box: the hero's
       // own scroll may not have lifted it yet.
-      if (f.turn !== turned) {
-        turned = f.turn;
+      if (f.turn + sp.turn !== turned) {
+        turned = f.turn + sp.turn;
         watch.quaternion.setFromAxisAngle(Z, MathUtils.degToRad(turned));
         watch.position
           .copy(pivot)
@@ -674,6 +684,28 @@ async function createRig(
           camera.near = mix(camera.near, near * distance, f.frame);
           camera.far = Math.max(camera.far, 2 * distance);
         }
+        // Specs: the field narrows as the camera pulls back, the frame at
+        // the aim as tall; then as tall as puts the case's diameter `size`
+        // of the canvas high (the reservation's, to the left). Near and far
+        // close in around the watch.
+        if (sp.ortho > 0 || sp.sheet > 0) {
+          const { width: w, height: h } = size.current;
+          const { fov, depth } = SPECS.ortho;
+          const from = Math.tan(MathUtils.degToRad(camera.fov) / 2);
+          const tan =
+            from * (Math.tan(MathUtils.degToRad(fov) / 2) / from) ** sp.ortho;
+          const full = (IMAGE.height * w) / IMAGE.width;
+          const { reserve } = SPECS;
+          const share = mix(SPECS.sheet.size, reserve.size, sp.reserve);
+          const sheet = ((flank * full) / (share * h)) * unit;
+          const half = mix(distance * from, sheet, sp.sheet);
+          camera.fov = MathUtils.radToDeg(2 * Math.atan(tan));
+          distance = half / tan;
+          camera.near = distance - depth * unit;
+          camera.far = distance + depth * unit;
+          framing.y = mix(framing.y, SPECS.sheet.y, sp.sheet);
+          framing.x = mix(framing.x, reserve.x, sp.reserve);
+        }
         if (b.land > 0) {
           fog.near = (far.near * unit) / b.land;
           fog.far = (far.far * unit) / b.land;
@@ -762,6 +794,15 @@ async function createRig(
         camera.updateMatrixWorld();
         if (cut)
           strips?.cut(camera, rig.edges, f.split * height, width, height);
+      }
+      // Specs: its points on the watch as turned, on the canvas.
+      if (sp.points.length) {
+        marked.multiplyMatrices(seen, watch.matrix);
+        sp.points.forEach(([x, y, z], i) => {
+          point.set(x, y, z).applyMatrix4(marked).project(camera);
+          sp.marks[2 * i] = ((point.x + 1) / 2) * width;
+          sp.marks[2 * i + 1] = ((1 - point.y) / 2) * height;
+        });
       }
       return box;
     },

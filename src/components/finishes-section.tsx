@@ -67,6 +67,7 @@ const STRIP = [
 
 const SECTION_STYLE = {
   "--finishes-length": FINISHES.length,
+  "--finishes-hold": FINISHES.hold,
   "--bracelet-hold": BRACELET.hold,
 } as CSSProperties;
 
@@ -165,7 +166,7 @@ export function FinishesSection() {
       style={SECTION_STYLE}
       className={`relative [--title:clamp(3.5rem,4.4vw,6.5rem)] ${
         scene
-          ? "-mt-[calc((var(--bracelet-hold)+1)*100svh)] h-[calc((var(--finishes-length)+1)*100svh)]"
+          ? "-mt-[calc((var(--bracelet-hold)+1)*100svh)] h-[calc((var(--finishes-length)+var(--finishes-hold)+1)*100svh)]"
           : "bg-bg px-10 py-32 text-fg"
       }`}
     >

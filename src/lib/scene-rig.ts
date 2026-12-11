@@ -82,6 +82,21 @@ export type FinishesState = {
   close: number;
 };
 
+// What the Specs section's timeline drives, from the Finishes closing's
+// front: the camera to orthographic, the case's size kept, the bracelet
+// laid flat (0–1); then to the sheet's scale and place (0–1); the watch's
+// turn about its twelve–six axis (degrees); to the reservation's scale and
+// place (0–1). `points` (watch frame, mm) are projected by update() into
+// `marks` (canvas px, x y pairs).
+export type SpecsState = {
+  ortho: number;
+  sheet: number;
+  turn: number;
+  reserve: number;
+  points: number[][];
+  marks: number[];
+};
+
 // The case on screen (canvas px): left, top, right, bottom.
 export type CaseBox = [number, number, number, number];
 
@@ -94,6 +109,7 @@ export type SceneRig = {
   movement: MovementState;
   bracelet: BraceletState;
   finishes: FinishesState;
+  specs: SpecsState;
   // The strips' edges on the canvas (px, left to right) and the case's
   // sides they share (no lugs, no crown), set by update(), at rest.
   edges: [number, number];

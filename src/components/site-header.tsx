@@ -5,6 +5,7 @@ import { type CSSProperties, useEffect, useState } from "react";
 import { HORIZON_ROW } from "@/config/hero";
 import { INTRO } from "@/config/intro";
 import { reached, useIntro } from "@/lib/intro-store";
+import { useReserveLink } from "@/lib/reserve";
 import { MARK_BOX } from "@/lib/mark-path";
 import { PEN_PAD } from "@/lib/pen";
 import bgBack from "../../public/images/halden_bg_back.webp";
@@ -66,6 +67,9 @@ function useActiveSection() {
   const [active, setActive] = useState<{ id: string; theme?: string }>();
 
   useEffect(() => {
+    const sections = [...LEFT, ...RIGHT]
+      .map(({ href }) => document.getElementById(href.slice(1)))
+      .filter((section) => section !== null);
     const inView = new Set<Element>();
     const observer = new IntersectionObserver(
       (entries) => {
@@ -73,15 +77,12 @@ function useActiveSection() {
           if (entry.isIntersecting) inView.add(entry.target);
           else inView.delete(entry.target);
         }
-        const section = [...inView].at(-1) as HTMLElement | undefined;
+        const section = sections.findLast((s) => inView.has(s));
         setActive(section && { id: section.id, theme: section.dataset.theme });
       },
       { rootMargin: "0px 0px -99% 0px" },
     );
-    for (const { href } of [...LEFT, ...RIGHT]) {
-      const section = document.getElementById(href.slice(1));
-      if (section) observer.observe(section);
-    }
+    for (const section of sections) observer.observe(section);
     return () => observer.disconnect();
   }, []);
 
@@ -109,6 +110,7 @@ export function SiteHeader() {
   const seated = useIntro((s) => reached(s.stage, "revealed"));
   const pace = useIntro((s) => s.pace);
   const active = useActiveSection();
+  const toReserve = useReserveLink();
   const style = {
     ...STYLE,
     "--mark-duration": `${INTRO.titleMove.rest * pace}s`,
@@ -152,7 +154,7 @@ export function SiteHeader() {
         >
           <Links items={RIGHT} active={active?.id} />
           <li className={DROP} style={order(RESERVE.order)}>
-            <Button href={RESERVE.href}>
+            <Button href={RESERVE.href} onClick={toReserve}>
               <ReserveLabel own={RESERVE.label} />
             </Button>
           </li>
