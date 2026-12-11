@@ -63,8 +63,8 @@ const HALF = {
 // A stop's caption, on the paper over the horizon on its side: a mono
 // title, the line, the meta.
 const CAPTION = {
-  right: "absolute top-[26%] right-[8vw] -translate-y-1/2 text-right",
-  left: "absolute top-[26%] left-[8vw] -translate-y-1/2",
+  right: "absolute top-[31%] right-[8vw] -translate-y-1/2 text-right",
+  left: "absolute top-[31%] left-[8vw] -translate-y-1/2",
 };
 const CAPTION_TITLE =
   "font-mono text-[0.9375rem] font-[600] tracking-[0.24em] uppercase";
