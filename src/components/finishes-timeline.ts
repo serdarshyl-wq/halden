@@ -94,9 +94,11 @@ export function buildFinishes(rig: SceneRig, section: HTMLElement) {
   };
 
   // The lines down, on their own clock: the title goes outwards as they
-  // start; the pick rises in after, the hint with it.
+  // start; the pick rises in after, the hint with it. Hovers count once
+  // the pick is in; going back over that, it reads "yours" again.
   const { exit, camera, split, strips } = FINISHES;
   const { rise, stagger } = FINISHES.pick;
+  let ready = false;
   const clock = gsap
     .timeline({ paused: true, onUpdate: draw })
     .fromTo(
@@ -124,7 +126,15 @@ export function buildFinishes(rig: SceneRig, section: HTMLElement) {
       { yPercent: 0, duration: rise, stagger, ease: TIME.text.ease },
       split.length,
     )
-    .fromTo(hint, { opacity: 0 }, { opacity: 1, duration: 0.6 }, split.length);
+    .fromTo(hint, { opacity: 0 }, { opacity: 1, duration: 0.6 }, split.length)
+    .call(
+      () => {
+        ready = !clock.reversed();
+        if (!ready) widen(-1);
+      },
+      [],
+      split.length + rise + stagger * (rises.length - 1),
+    );
   let open = false;
 
   const timeline = gsap.timeline({
@@ -194,7 +204,10 @@ export function buildFinishes(rig: SceneRig, section: HTMLElement) {
     shown = next;
   };
   let hinted = false;
+  let active = -1;
   const widen = (k: number) => {
+    if (k === active) return;
+    active = k;
     const share = (i: number) =>
       k < 0 ? EVEN : i === k ? wide : (1 - wide) / 2;
     gsap.to(state.shares, {
@@ -211,18 +224,22 @@ export function buildFinishes(rig: SceneRig, section: HTMLElement) {
     hinted = true;
     gsap.to(tips, { opacity: 0, duration: 0.5, ease: "power2.out" });
   };
+  // A hover is the pointer moving over a strip once the pick is in: not
+  // one resting on the watch as it comes in, nor one a scroll moves.
+  const reset = () => widen(-1);
+  group.addEventListener("pointerleave", reset);
   const handlers = buttons.map((button, i) => {
-    const enter = () => widen(i);
-    const leave = () => widen(-1);
-    button.addEventListener("pointerenter", enter);
-    button.addEventListener("focus", enter);
-    button.addEventListener("pointerleave", leave);
-    button.addEventListener("blur", leave);
+    const move = (event: PointerEvent) => {
+      if (ready && (event.movementX || event.movementY)) widen(i);
+    };
+    const focus = () => widen(i);
+    button.addEventListener("pointermove", move);
+    button.addEventListener("focus", focus);
+    button.addEventListener("blur", reset);
     return () => {
-      button.removeEventListener("pointerenter", enter);
-      button.removeEventListener("focus", enter);
-      button.removeEventListener("pointerleave", leave);
-      button.removeEventListener("blur", leave);
+      button.removeEventListener("pointermove", move);
+      button.removeEventListener("focus", focus);
+      button.removeEventListener("blur", reset);
     };
   });
 
@@ -243,6 +260,7 @@ export function buildFinishes(rig: SceneRig, section: HTMLElement) {
     clock.kill();
     gsap.killTweensOf([state.shares, ...words, ...tips]);
     for (const remove of handlers) remove();
+    group.removeEventListener("pointerleave", reset);
     for (const split of splits) split.revert();
     gsap.set(
       [...sides, closing, title, ...leaving, pick, ...rises, ...words, hint],
