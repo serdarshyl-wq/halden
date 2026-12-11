@@ -19,8 +19,8 @@ import { buildFinishes } from "./finishes-timeline";
 // section, so its longer half fits beside the case).
 const LABEL =
   "font-mono text-[2.125rem] font-[600] tracking-[0.2em] text-accent-text uppercase";
-const TITLE =
-  "text-(length:--title) leading-[0.88] font-[500] tracking-[-0.02em] uppercase";
+const DISPLAY = "leading-[0.88] font-[500] tracking-[-0.02em] uppercase";
+const TITLE = `text-(length:--title) ${DISPLAY}`;
 const DOT = "not-first:before:mx-3 not-first:before:content-['·']";
 
 // In the scene, as Movement's: the title split either side of the case,
@@ -34,15 +34,14 @@ const PLACE = {
 // The strips' edges: hairlines past the case, drawn from the top.
 const EDGE = ["left-(--edge-1)", "left-(--edge-2)"];
 
-// The hovered strip's name, beside the case, level with it: Graphite and
-// Steel on its left, Gold on its right.
-const NAME =
-  "absolute top-(--case-y) -translate-y-1/2 font-mono text-[0.875rem] leading-none font-[600] tracking-[0.24em] whitespace-nowrap uppercase opacity-0";
-const NAME_PLACE = [
-  "right-[calc(100%-var(--case-left))] -mr-[0.24em]",
-  "right-[calc(100%-var(--case-left))] -mr-[0.24em]",
-  "left-(--case-right)",
-];
+// Compared, "Make it yours" in the title's place, as big as fits (--pick);
+// each half rises in from a mask, the last word one of a stack: "yours",
+// or the hovered strip's finish.
+const PICK = {
+  lead: "absolute top-(--case-y) right-[calc(100%-var(--case-left))] -translate-y-1/2 overflow-clip whitespace-nowrap",
+  last: "absolute top-(--case-y) left-(--case-right) -translate-y-1/2 overflow-clip whitespace-nowrap",
+};
+const WORD = "col-start-1 row-start-1";
 
 // The choice: a strip of the watch each, between its edges.
 const STRIP = [
@@ -170,16 +169,33 @@ export function FinishesSection() {
 
         {scene ? (
           <>
-            {content.features.map((feature, i) => (
-              <p
-                key={feature.title}
-                data-name
-                aria-hidden
-                className={`${NAME} ${NAME_PLACE[i]}`}
-              >
-                {feature.title}
-              </p>
-            ))}
+            <p
+              data-pick
+              className={`text-(length:--pick) opacity-0 ${DISPLAY}`}
+            >
+              <span className={PICK.lead}>
+                <span data-rise className="block">
+                  {content.pick[0]}
+                </span>
+              </span>{" "}
+              <span className={PICK.last}>
+                <span data-rise className="grid">
+                  <span data-word className={WORD}>
+                    {content.pick[1]}
+                  </span>
+                  {content.features.map((feature) => (
+                    <span
+                      key={feature.title}
+                      data-word
+                      aria-hidden
+                      className={WORD}
+                    >
+                      {feature.title}
+                    </span>
+                  ))}
+                </span>
+              </span>
+            </p>
             <ul
               data-hint
               className="absolute bottom-3 left-1/2 flex -translate-x-1/2 font-mono text-[0.6875rem] font-[450] tracking-[0.2em] whitespace-nowrap text-fg/45 uppercase opacity-0"

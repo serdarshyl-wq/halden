@@ -36,15 +36,19 @@ export const FINISHES = {
 
   // The strips, left to right, as shares of the case's width: even, or
   // the one under the pointer at `wide`, the others halving the rest;
-  // eased over `duration` s; its name comes in `slide` px out from the
-  // case.
+  // eased over `duration` s, "yours" rolling to its finish's name with it.
   strips: {
     order: ["Graphite", "Steel", "Gold"],
     wide: 0.5,
     duration: 0.7,
     ease: "power3.out",
-    slide: 12,
   },
+
+  // Once the strips are up, "Make it yours" either side of the case, as
+  // big as the title or as fits its longest word (`edge` of the page's
+  // width kept off the sides); its halves rise in over `rise` s, `stagger`
+  // apart.
+  pick: { edge: 0.04, rise: 0.8, stagger: 0.08 },
 
   // While the strips are up the watch sways ±`angle` degrees about its
   // twelve–six axis, there and back once in `period` s, on its own clock.

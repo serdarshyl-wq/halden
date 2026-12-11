@@ -1,6 +1,7 @@
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { FINISHES } from "@/config/finishes";
+import { TIME } from "@/config/time";
 import type { FinishesState, SceneRig } from "@/lib/scene-rig";
 import { beat } from "./beat";
 
@@ -10,8 +11,8 @@ const EVEN = 1 / 3;
 // the Bracelet's closing leaves, the camera pulls back as the title rises
 // in either side of the case; past a threshold two lines come down on
 // their own clock and split the watch into its three finishes as it comes
-// in, the title leaving. The strip under the pointer widens, its name
-// beside the case.
+// in, the title leaving for "Make it yours". The strip under the pointer
+// widens, its finish's name for "yours".
 export function buildFinishes(rig: SceneRig, section: HTMLElement) {
   const bracelet = document.querySelector<HTMLElement>("#bracelet")!;
   const closing = bracelet.querySelector<HTMLElement>("[data-closing]")!;
@@ -24,7 +25,9 @@ export function buildFinishes(rig: SceneRig, section: HTMLElement) {
   const stage = section.firstElementChild as HTMLElement;
   const title = stage.querySelector<HTMLElement>("[data-beat='title']")!;
   const leaving = [...stage.querySelectorAll<HTMLElement>("[data-leave]")];
-  const names = [...stage.querySelectorAll<HTMLElement>("[data-name]")];
+  const pick = stage.querySelector<HTMLElement>("[data-pick]")!;
+  const rises = [...pick.querySelectorAll<HTMLElement>("[data-rise]")];
+  const words = [...pick.querySelectorAll<HTMLElement>("[data-word]")];
   const hint = stage.querySelector<HTMLElement>("[data-hint]")!;
   const tips = [...hint.children];
   const group = stage.querySelector<HTMLElement>("[role='radiogroup']")!;
@@ -39,12 +42,20 @@ export function buildFinishes(rig: SceneRig, section: HTMLElement) {
   rig.finishes = state;
 
   // The case's room and the lines' reach, between the header and the hint;
-  // measured on refresh, not on scroll.
+  // the title's size and how many of it each half of the pick takes, at
+  // its longest. Measured on refresh, not on scroll.
   const { clear, over } = FINISHES.compare;
   let reach = [0, 0];
   let height = 0;
+  let width = 0;
+  let size = 0;
+  let longest = [0, 0];
   const measure = () => {
     height = stage.clientHeight;
+    width = stage.clientWidth;
+    size = parseFloat(getComputedStyle(title.querySelector("h2")!).fontSize);
+    const em = parseFloat(getComputedStyle(pick).fontSize);
+    longest = rises.map((rise) => rise.offsetWidth / em);
     const top = header.offsetHeight;
     const bottom = hint.offsetTop;
     state.room = [top + clear, bottom - clear];
@@ -52,9 +63,11 @@ export function buildFinishes(rig: SceneRig, section: HTMLElement) {
   };
 
   // The edges and the choice's strips, from the scene's update; the title
-  // and the names either side of the case, level with it. The lines run
-  // past the case, drawn as the strips' front passes.
+  // and the pick either side of the case, level with it, the pick no
+  // bigger than fits. The lines run past the case, drawn as the strips'
+  // front passes.
   const gap = FINISHES.title.gap * section.clientWidth;
+  const edge = FINISHES.pick.edge * section.clientWidth;
   const px = (name: string, value: number) =>
     stage.style.setProperty(name, `${value}px`);
   const draw = () => {
@@ -66,6 +79,11 @@ export function buildFinishes(rig: SceneRig, section: HTMLElement) {
     px("--case-left", left - gap);
     px("--case-right", right + gap);
     px("--case-y", (top + bottom) / 2);
+    const fits = Math.min(
+      (left - gap - edge) / longest[0],
+      (width - right - gap - edge) / longest[1],
+    );
+    px("--pick", Math.min(size, fits));
     const from = Math.max(top - over, reach[0]);
     const length = Math.min(bottom + over, reach[1]) - from;
     px("--line-top", from);
@@ -76,8 +94,9 @@ export function buildFinishes(rig: SceneRig, section: HTMLElement) {
   };
 
   // The lines down, on their own clock: the title goes outwards as they
-  // start, the hint comes in after.
+  // start; the pick rises in after, the hint with it.
   const { exit, camera, split, strips } = FINISHES;
+  const { rise, stagger } = FINISHES.pick;
   const clock = gsap
     .timeline({ paused: true, onUpdate: draw })
     .fromTo(
@@ -97,6 +116,13 @@ export function buildFinishes(rig: SceneRig, section: HTMLElement) {
         ease: "power2.in",
       },
       0,
+    )
+    .set(pick, { opacity: 1 }, split.length)
+    .fromTo(
+      rises,
+      { yPercent: 110 },
+      { yPercent: 0, duration: rise, stagger, ease: TIME.text.ease },
+      split.length,
     )
     .fromTo(hint, { opacity: 0 }, { opacity: 1, duration: 0.6 }, split.length);
   let open = false;
@@ -145,12 +171,28 @@ export function buildFinishes(rig: SceneRig, section: HTMLElement) {
   draw();
   const splits = beat(timeline, title, FINISHES.title.at, FINISHES.title.lit);
 
-  // The strip under the pointer (or focus) widens and its name comes out
-  // from the case, the others' go; back to even as it leaves. The first one
-  // sends the hint away.
-  const { wide, duration, ease, slide } = strips;
-  const away = (i: number) => (i < 2 ? slide : -slide);
-  gsap.set(names, { x: away });
+  // The strip under the pointer (or focus) widens and its finish's name
+  // rolls in from below as the word shown leaves over the top ("yours"
+  // back in as it leaves), back to even; a word not yet in drops back
+  // unseen. The first one sends the hint away.
+  const { wide, duration, ease } = strips;
+  gsap.set(words.slice(1), { yPercent: 110 });
+  let shown = 0;
+  const roll = (next: number) => {
+    if (next === shown) return;
+    const out = words[shown];
+    if (Number(gsap.getProperty(out, "yPercent")) >= 100)
+      gsap.set(out, { yPercent: 110, overwrite: true });
+    else gsap.to(out, { yPercent: -110, duration, ease, overwrite: true });
+    const into = words[next];
+    const at = Number(gsap.getProperty(into, "yPercent"));
+    gsap.fromTo(
+      into,
+      { yPercent: at > 0 ? at : 110 },
+      { yPercent: 0, duration, ease, overwrite: true },
+    );
+    shown = next;
+  };
   let hinted = false;
   const widen = (k: number) => {
     const share = (i: number) =>
@@ -164,13 +206,7 @@ export function buildFinishes(rig: SceneRig, section: HTMLElement) {
       overwrite: true,
       onUpdate: draw,
     });
-    gsap.to(names, {
-      opacity: (i: number) => (i === k ? 1 : 0),
-      x: (i: number) => (i === k ? 0 : away(i)),
-      duration,
-      ease,
-      overwrite: true,
-    });
+    roll(k + 1);
     if (k < 0 || hinted) return;
     hinted = true;
     gsap.to(tips, { opacity: 0, duration: 0.5, ease: "power2.out" });
@@ -205,12 +241,15 @@ export function buildFinishes(rig: SceneRig, section: HTMLElement) {
     trigger.kill();
     timeline.kill();
     clock.kill();
-    gsap.killTweensOf([state.shares, ...names, ...tips]);
+    gsap.killTweensOf([state.shares, ...words, ...tips]);
     for (const remove of handlers) remove();
     for (const split of splits) split.revert();
-    gsap.set([...sides, closing, title, ...leaving, ...names, hint], {
-      clearProps: "transform,opacity",
-    });
+    gsap.set(
+      [...sides, closing, title, ...leaving, pick, ...rises, ...words, hint],
+      {
+        clearProps: "transform,opacity",
+      },
+    );
     gsap.set(tips, { clearProps: "opacity" });
   };
 }
