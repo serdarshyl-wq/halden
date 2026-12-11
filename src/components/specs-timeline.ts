@@ -1,6 +1,5 @@
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { FINISHES } from "@/config/finishes";
 import { type DimensionKey, SPECS } from "@/config/specs";
 import { TIME } from "@/config/time";
 import content from "@/content/specs.json";
@@ -14,22 +13,35 @@ type Dimension = {
   figure: HTMLElement;
   aside: boolean;
 };
+// A view's centre lines: their centre's point and their ends' (in turn),
+// drawn out `p` of the way.
+type Axes = { first: number; lines: SVGLineElement[]; out: { p: number } };
+// A cross on the sheet; `under` the shown things it would lie under (bits:
+// a list each, the title block, the label, the title).
+type Cross = {
+  path: SVGPathElement;
+  x: number;
+  y: number;
+  under: number;
+  hidden: boolean;
+};
 
 // Builds the section's scrubbed timeline, in screens of its pinned scroll:
 // the Finishes closing leaves, the camera goes orthographic (the case as
-// large) as the sheet's grid comes in and the title rises in either side
+// large) as the sheet's crosses come in and the title rises either side
 // of the case; the title leaves as the watch takes the sheet's scale. Then
 // the three views, the watch turning between them. On each, on its own
-// clock, its dimensions draw in turn and its list comes in a row at a
-// time; leaving it, they are erased. Last the reservation: the watch on
+// clock, its centre lines and dimensions draw and its list comes in a row
+// at a time; leaving it, they are erased. Last the reservation: the watch on
 // to its front, in perspective, to the left; the closing over the title
 // block, which comes in on its own clock, a row at a time.
 export function buildSpecs(rig: SceneRig, section: HTMLElement) {
   const ending = document.querySelector<HTMLElement>("#finishes [data-close]")!;
   const sides = [...ending.querySelectorAll<HTMLElement>("p [data-lines]")];
   const stats = ending.querySelector<HTMLElement>("[data-stats]")!;
-  const grid = section.querySelector<HTMLElement>("[data-grid]")!;
   const stage = section.querySelector<HTMLElement>("[data-stage]")!;
+  const paper = section.querySelector<SVGSVGElement>("[data-crosses]")!;
+  const veil = stage.querySelector<HTMLElement>("[data-veil]")!;
   const title = stage.querySelector<HTMLElement>("[data-beat='title']")!;
   const leaving = [...title.querySelectorAll<HTMLElement>("[data-leave]")];
   const counter = stage.querySelector<HTMLElement>("[data-counter]")!;
@@ -45,9 +57,28 @@ export function buildSpecs(rig: SceneRig, section: HTMLElement) {
   ];
 
   // Each dimension's lines and figure, and its four points for the rig to
-  // project: the two measured, the line's two ends.
+  // project: the two measured, the line's two ends. Each view's centre
+  // lines and their five: the centre, the ends across, the ends along.
   const points: number[][] = [];
+  const { centre, reach } = SPECS.axes;
   const views = content.views.map((view, v) => {
+    const { across, by, along } = reach[v];
+    const off = (k: number, d: number) =>
+      centre.map((c, i) => (i === k ? c + d : c));
+    const axes: Axes = {
+      first: points.length,
+      lines: [
+        ...stage.querySelector(`[data-axes='${v}']`)!.children,
+      ] as SVGLineElement[],
+      out: { p: 0 },
+    };
+    points.push(
+      [...centre],
+      off(across, -by),
+      off(across, by),
+      off(2, -along),
+      off(2, along),
+    );
     const groups = stage.querySelectorAll(`[data-dimension='${v}']`);
     const figures = stage.querySelectorAll<HTMLElement>(`[data-figure='${v}']`);
     const dimensions = view.dimensions.map(({ key }, i): Dimension => {
@@ -65,7 +96,7 @@ export function buildSpecs(rig: SceneRig, section: HTMLElement) {
       };
     });
     const rows = [...lists[v].querySelectorAll<HTMLElement>("[data-row]")];
-    return { dimensions, rows };
+    return { dimensions, rows, axes };
   });
 
   const state: SpecsState = {
@@ -78,22 +109,89 @@ export function buildSpecs(rig: SceneRig, section: HTMLElement) {
   };
   rig.specs = state;
 
-  // The veil under the header, as Finishes' is; the grid's pitch at the
-  // sheet's scale, a line through the case's centre. Measured on refresh,
-  // not on scroll.
-  const { size, y } = SPECS.sheet;
-  const { from, to } = SPECS.dimensions.case;
+  // The veil solid under the header. The crosses on the nodes of a grid
+  // as wide as the screen asks, symmetric about its centre, each knowing
+  // what it lies under: the lists, the title block, the label (the title's
+  // halves follow the case: draw() places them). Measured on refresh, not
+  // on scroll.
   const px = (el: HTMLElement, name: string, value: number) =>
     el.style.setProperty(name, `${value}px`);
   const header = document.querySelector<HTMLElement>("header")!;
+  const label = leaving.find((el) => el.dataset.leave === "0")!;
+  const halves = leaving.filter((el) => el !== label);
+  const BLOCK = 1 << views.length;
+  const LABEL = BLOCK << 1;
+  const TITLE = LABEL << 1;
+  const { arm, clear } = SPECS.crosses;
+  type Box = [number, number, number, number];
+  const within = ([l, t, r, b]: Box, x: number, y: number) =>
+    x > l - clear && x < r + clear && y > t - clear && y < b + clear;
+  let crosses: Cross[] = [];
+  let sizes: [number, number][] = [];
+  // The crosses under what is shown go, the others come back.
+  let showing = 0;
+  const conceal = (bits: number, now = false) => {
+    showing = bits;
+    for (const cross of crosses) {
+      const hidden = (cross.under & bits) !== 0;
+      if (hidden === cross.hidden && !now) continue;
+      cross.hidden = hidden;
+      gsap.to(cross.path, {
+        opacity: hidden ? 0 : 1,
+        duration: now ? 0 : SPECS.crosses.fade,
+        overwrite: true,
+      });
+    }
+  };
   const measure = () => {
     const width = stage.clientWidth;
     const height = stage.clientHeight;
-    px(stage, "--veil", header.offsetHeight + 2 * FINISHES.compare.clear);
-    const pitch = (SPECS.grid.mm * size * height) / (to[0] - from[0]);
-    px(grid, "--grid", pitch);
-    px(grid, "--grid-x", (width / 2) % pitch);
-    px(grid, "--grid-y", (height * (0.5 + y)) % pitch);
+    px(stage, "--solid", header.offsetHeight);
+    const frame = stage.getBoundingClientRect();
+    const boxOf = (el: HTMLElement): Box => {
+      const r = el.getBoundingClientRect();
+      return [
+        r.left - frame.left,
+        r.top - frame.top,
+        r.right - frame.left,
+        r.bottom - frame.top,
+      ];
+    };
+    const regions = [...lists, reserve, label].map(boxOf);
+    sizes = halves.map((half) => [half.offsetWidth, half.offsetHeight]);
+    const step = (SPECS.crosses.pitch * width) / SPECS.crosses.width;
+    const nodes = (size: number) => {
+      const first = size / 2 - Math.floor((size / 2 - arm) / step) * step;
+      return Array.from(
+        { length: Math.floor((size - arm - first) / step) + 1 },
+        (_, i) => first + i * step,
+      );
+    };
+    paper.replaceChildren();
+    crosses = nodes(height).flatMap((y) =>
+      nodes(width).map((x) => {
+        const path = document.createElementNS(paper.namespaceURI, "path");
+        const cx = Math.round(x) + 0.5;
+        const cy = Math.round(y) + 0.5;
+        path.setAttribute(
+          "d",
+          `M${cx - arm} ${cy}h${2 * arm}M${cx} ${cy - arm}v${2 * arm}`,
+        );
+        paper.append(path);
+        const under = regions.reduce(
+          (bits, box, k) => (within(box, x, y) ? bits | (1 << k) : bits),
+          0,
+        );
+        return {
+          path: path as SVGPathElement,
+          x,
+          y,
+          under,
+          hidden: false,
+        };
+      }),
+    );
+    conceal(showing, true);
   };
 
   // A dimension on the canvas: the extension lines from `gap` px off the
@@ -160,12 +258,41 @@ export function buildSpecs(rig: SceneRig, section: HTMLElement) {
       : `translate(${(cx + dx) / 2}px, ${(cy + dy) / 2}px) ${angle} translate(-50%, calc(-100% - ${lift}px))`;
   };
 
-  // Each view's clock: its dimensions in turn, the extension lines then
-  // the line end to end, the figure as it ends; its rows one by one.
+  // A view's centre lines, out from the centre each way.
+  const placeAxes = ({ first, lines, out }: Axes) => {
+    const m = state.marks;
+    const i = 2 * first;
+    lines.forEach((line, k) => {
+      const ex = m[i + 2 + 2 * k];
+      const ey = m[i + 3 + 2 * k];
+      set(
+        line,
+        m[i],
+        m[i + 1],
+        m[i] + (ex - m[i]) * out.p,
+        m[i + 1] + (ey - m[i + 1]) * out.p,
+      );
+    });
+  };
+
+  // Each view's clock: its centre lines out; its dimensions in turn, the
+  // extension lines then the line end to end, the figure as it ends; its
+  // rows one by one.
   const { draw: drawn, rows } = SPECS;
   const third = drawn.duration / 3;
   const clocks = views.map((view) => {
-    const clock = gsap.timeline({ paused: true });
+    const clock = gsap.timeline({ paused: true }).fromTo(
+      view.axes.out,
+      { p: 0 },
+      {
+        p: 1,
+        duration: SPECS.axes.duration,
+        ease: "power2.inOut",
+        immediateRender: false,
+        onUpdate: () => placeAxes(view.axes),
+      },
+      0,
+    );
     view.dimensions.forEach(({ lines, figure }, i) => {
       const at = i * drawn.stagger;
       clock
@@ -206,7 +333,7 @@ export function buildSpecs(rig: SceneRig, section: HTMLElement) {
 
   // The view held at a place in the scroll (-1 before the first, turning,
   // or past the last).
-  const { views: pace, reserve: stop } = SPECS;
+  const { views: pace, reserve: stop, title: words } = SPECS;
   const last = views.length - 1;
   const viewAt = (time: number) => {
     const k = Math.floor((time - pace.at) / pace.step);
@@ -274,17 +401,41 @@ export function buildSpecs(rig: SceneRig, section: HTMLElement) {
     else opened.timeScale(opened.duration() / drawn.erase).reverse();
   };
 
-  // The title either side of the case as it stands; the dimensions shown
-  // (or being erased) on the watch.
+  // The title either side of the case as it stands (the crosses under
+  // it, while it is up); the centre lines and dimensions shown (or being
+  // erased) on the watch.
   const away = SPECS.title.gap * section.clientWidth;
+  let titled = false;
   const draw = () => {
     const [left, top, right, bottom] = rig.update();
+    const y = (top + bottom) / 2;
     px(stage, "--case-left", left - away);
     px(stage, "--case-right", right + away);
-    px(stage, "--case-y", (top + bottom) / 2);
+    px(stage, "--case-y", y);
+    if (titled) {
+      const [[leadW, leadH], [lastW, lastH]] = sizes;
+      const lead: Box = [
+        left - away - leadW,
+        y - leadH / 2,
+        left - away,
+        y + leadH / 2,
+      ];
+      const tail: Box = [
+        right + away,
+        y - lastH / 2,
+        right + away + lastW,
+        y + lastH / 2,
+      ];
+      for (const cross of crosses) {
+        const under =
+          within(lead, cross.x, cross.y) || within(tail, cross.x, cross.y);
+        cross.under = under ? cross.under | TITLE : cross.under & ~TITLE;
+      }
+    }
     views.forEach((view, v) => {
       if (v === shown || clocks[v].progress() > 0) {
         view.dimensions.forEach(place);
+        placeAxes(view.axes);
       }
     });
   };
@@ -299,13 +450,19 @@ export function buildSpecs(rig: SceneRig, section: HTMLElement) {
       if (time < pace.at || time >= stop.at) name(-1);
       else if (k >= 0) name(k);
       arrive(time >= stop.at + stop.block);
+      titled = time >= words.at && time < words.out + words.leave;
       draw();
+      conceal(
+        (shown >= 0 ? 1 << shown : 0) |
+          (time >= stop.at + stop.rise ? BLOCK : 0) |
+          (titled ? LABEL | TITLE : 0),
+      );
     },
   });
 
   // The Finishes closing out: its lines to either side, its stats down.
   // Not rendered until reached: its timeline shows them first.
-  const { exit, ortho, title: words } = SPECS;
+  const { exit, ortho } = SPECS;
   const leave = {
     duration: exit.length,
     ease: exit.ease,
@@ -327,10 +484,10 @@ export function buildSpecs(rig: SceneRig, section: HTMLElement) {
       ortho.at,
     )
     .fromTo(
-      grid,
+      paper,
       { opacity: 0 },
-      { opacity: 1, duration: SPECS.grid.length },
-      SPECS.grid.at,
+      { opacity: 1, duration: SPECS.crosses.length },
+      SPECS.crosses.at,
     )
     .fromTo(
       leaving,
@@ -339,7 +496,7 @@ export function buildSpecs(rig: SceneRig, section: HTMLElement) {
         opacity: 0,
         x: (_, el: HTMLElement) =>
           `${Number(el.dataset.leave) * words.shift}vw`,
-        duration: 0.35,
+        duration: words.leave,
         ease: "power2.in",
       },
       words.out,
@@ -402,11 +559,29 @@ export function buildSpecs(rig: SceneRig, section: HTMLElement) {
     onRefresh: measure,
   });
   setReserveStop(() => trigger.end);
+  // Past the pin the stage leaves upwards; its veil stays under the header.
+  const stay = gsap.fromTo(
+    veil,
+    { y: 0 },
+    {
+      y: () => stage.offsetHeight,
+      ease: "none",
+      scrollTrigger: {
+        trigger: section,
+        start: "bottom bottom",
+        end: "bottom top",
+        scrub: true,
+        invalidateOnRefresh: true,
+      },
+    },
+  );
 
   return () => {
     setReserveStop(null);
     trigger.kill();
     timeline.kill();
+    stay.scrollTrigger?.kill();
+    stay.kill();
     for (const clock of clocks) clock.kill();
     opened.kill();
     reserve.inert = false;
@@ -417,7 +592,9 @@ export function buildSpecs(rig: SceneRig, section: HTMLElement) {
         ...sides,
         stats,
         ending,
-        grid,
+        paper,
+        veil,
+        ...crosses.map((cross) => cross.path),
         title,
         ...leaving,
         counter,

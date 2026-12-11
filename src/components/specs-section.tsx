@@ -27,10 +27,14 @@ const PLACE = {
   last: "absolute top-(--case-y) left-(--case-right) -translate-y-1/2 whitespace-nowrap",
 };
 
-// The sheet: a faint grid behind the watch (under the canvas), through the
-// case's centre.
-const GRID =
-  "fixed inset-0 -z-10 bg-[linear-gradient(to_right,var(--line)_1px,transparent_1px),linear-gradient(to_bottom,var(--line)_1px,transparent_1px)] bg-size-[var(--grid)_var(--grid)] bg-position-[var(--grid-x)_var(--grid-y)] opacity-0 [--line:color-mix(in_oklab,var(--color-fg)_7%,transparent)]";
+// The sheet: faint crosses behind the watch (under the canvas), placed by
+// the timeline; pinned and leaving with the stage, which lies over it.
+const CROSSES =
+  "sticky top-0 -z-10 block h-svh w-full fill-none stroke-fg opacity-0 [stroke-opacity:var(--crosses)]";
+// Under the header the ground, then an eased fade: the bracelet melts into
+// the page. It stays under the header as the stage leaves.
+const VEIL =
+  "absolute inset-x-0 top-0 h-[calc(var(--solid)+var(--fade))] bg-bg [mask-image:linear-gradient(to_bottom,black_var(--solid),rgb(0_0_0/0.84)_calc(var(--solid)+var(--fade)*0.25),rgb(0_0_0/0.5)_calc(var(--solid)+var(--fade)*0.5),rgb(0_0_0/0.16)_calc(var(--solid)+var(--fade)*0.75),transparent)]";
 
 const MONO = "font-mono uppercase";
 // Each view's list beside the watch, level with the sheet's centre: FRONT
@@ -54,6 +58,9 @@ const SECTION_STYLE = {
   "--specs-length": SPECS.length,
   "--finishes-hold": FINISHES.hold,
   "--sheet-y": SPECS.sheet.y,
+  "--fade": `${SPECS.veil.fade}px`,
+  "--crosses": SPECS.crosses.opacity,
+  "--axis": SPECS.axes.opacity,
 } as CSSProperties;
 
 const REDUCED = "(prefers-reduced-motion: reduce)";
@@ -130,25 +137,25 @@ export function SpecsSection() {
           : "bg-bg px-10 py-32 text-fg"
       }`}
     >
-      {scene && <div data-grid aria-hidden className={GRID} />}
+      {scene && (
+        <svg
+          data-crosses
+          aria-hidden
+          shapeRendering="crispEdges"
+          className={CROSSES}
+        />
+      )}
       {/* Over the Finishes stage, pinned under it while its closing
         leaves. */}
       <div
         data-stage
         className={
           scene
-            ? "pointer-events-none sticky top-0 h-svh overflow-hidden"
+            ? "pointer-events-none sticky top-0 -mt-[100svh] h-svh overflow-hidden"
             : "mx-auto max-w-3xl"
         }
       >
-        {/* The bracelet melts into the page under the header, as in
-          Finishes. */}
-        {scene && (
-          <div
-            aria-hidden
-            className="absolute inset-x-0 top-0 h-(--veil) bg-[linear-gradient(to_bottom,var(--bg)_calc(100%-2rem),transparent)]"
-          />
-        )}
+        {scene && <div data-veil aria-hidden className={VEIL} />}
         <div data-beat="title" className={scene ? "opacity-0" : ""}>
           <p
             data-lines
@@ -192,13 +199,27 @@ export function SpecsSection() {
                 </span>
               ))}
             </p>
-            {/* Each view's dimensions: extension lines, the line, its
-              ticks; the figure over it. */}
+            {/* Each view's centre lines, out from the centre each way;
+              its dimensions: extension lines, the line, its ticks; the
+              figure over it. */}
             <svg
               aria-hidden
               shapeRendering="crispEdges"
               className="absolute inset-0 size-full fill-none stroke-accent-text"
             >
+              {views.map((view, v) => (
+                <g
+                  key={view.name}
+                  data-axes={v}
+                  strokeDasharray={SPECS.axes.dash}
+                  className="stroke-fg [stroke-opacity:var(--axis)]"
+                >
+                  <line />
+                  <line />
+                  <line />
+                  <line />
+                </g>
+              ))}
               {views.map((view, v) =>
                 view.dimensions.map((dimension) => (
                   <g key={dimension.key} data-dimension={v}>

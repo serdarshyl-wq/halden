@@ -23,13 +23,30 @@ export const SPECS = {
   // `depth` mm either side of the watch.
   ortho: { at: 0.1, length: 1.1, fov: 0.4, depth: 100, ease: "sine.inOut" },
 
-  // The sheet's grid: `mm` apart at the sheet's scale, through the case's
-  // centre; in over `length`.
-  grid: { at: 0.3, length: 0.8, mm: 5 },
+  // Under the header the page's ground, then a fade over `fade` px: the
+  // bracelet melts into the page there.
+  veil: { fade: 140 },
+
+  // The sheet's crosses: one (`arm` px each way, 1 px) on each node of
+  // an unseen grid `pitch` px apart at `width` px wide (scaling with the
+  // screen), symmetric about its centre, `opacity` of the text colour.
+  // None under the title, a list or the title block while shown (`clear`
+  // px round them): they go and come back over `fade` s. In over
+  // `length` from `at`.
+  crosses: {
+    at: 0.3,
+    length: 0.8,
+    pitch: 240,
+    width: 1920,
+    arm: 5,
+    opacity: 0.18,
+    clear: 16,
+    fade: 0.4,
+  },
 
   // The title beat either side of the case, in from `at`, lit by `lit`;
-  // it leaves outwards (`shift` vw) at `out`.
-  title: { at: 0.5, lit: 1.2, out: 1.6, shift: 6, gap: 0.03 },
+  // it leaves outwards (`shift` vw) at `out`, over `leave`.
+  title: { at: 0.5, lit: 1.2, out: 1.6, leave: 0.35, shift: 6, gap: 0.03 },
 
   // Then the sheet: the case's diameter `size` of the canvas height, its
   // centre `y` of it down.
@@ -85,6 +102,24 @@ export const SPECS = {
 
   // The view's list, a row at a time (s).
   rows: { duration: 0.45, stagger: 0.07 },
+
+  // Each view's centre lines through the watch: across the screen (the
+  // watch's `across` axis: x for FRONT and BACK, the dial's normal y for
+  // SIDE) and along the twelve–six axis, `by` and `along` mm each way
+  // from `centre` (watch frame, mm), a little past the watch. Dash-dot
+  // (`dash` px), `opacity` of the text colour; drawn out from the centre
+  // over `duration` s as the view comes in, erased with its dimensions.
+  axes: {
+    centre: [0, 4.9, 0],
+    reach: [
+      { across: 0, by: 26, along: 26 },
+      { across: 1, by: 11, along: 26 },
+      { across: 0, by: 26, along: 26 },
+    ],
+    dash: "14 4 2 4",
+    opacity: 0.15,
+    duration: 0.6,
+  },
 
   // Dimensions in the watch frame (mm; x to three o'clock, y up the dial's
   // normal, z to six o'clock), on the model notes' points, the bracelet
