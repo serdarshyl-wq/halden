@@ -1,6 +1,7 @@
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { BRACELET } from "@/config/bracelet";
+import { TIME } from "@/config/time";
 import { STOPS } from "@/lib/bracelet-plan";
 import type { BraceletState, SceneRig } from "@/lib/scene-rig";
 import { beat } from "./beat";
@@ -37,6 +38,54 @@ export function buildBracelet(rig: SceneRig, section: HTMLElement) {
   };
   rig.bracelet = state;
 
+  // The light's pass over the watch facing the page, on its own clock: the
+  // band from over the dial to under it; each word full as it passes, the
+  // finishes' line rising in after.
+  const pass = BRACELET.close.sweep;
+  const { text } = TIME;
+  const words = [...light.querySelectorAll<HTMLElement>("[data-lines]")];
+  const finishes = section.querySelector<HTMLElement>("[data-finishes]")!;
+  const band = { at: pass.from, strength: 0 };
+  const sweep = gsap
+    .timeline({
+      paused: true,
+      onUpdate: () => rig.sweep(band.at, band.strength),
+    })
+    .fromTo(
+      band,
+      { at: pass.from },
+      { at: -pass.from, duration: pass.length, ease: "sine.inOut" },
+      0,
+    )
+    .fromTo(
+      band,
+      { strength: 0 },
+      { strength: pass.strength, duration: pass.length / 4, ease: "sine.out" },
+      0,
+    )
+    .to(
+      band,
+      { strength: 0, duration: pass.length / 4, ease: "sine.in" },
+      (pass.length * 3) / 4,
+    )
+    .fromTo(
+      finishes,
+      { opacity: 0, yPercent: 60 },
+      { opacity: 1, yPercent: 0, duration: pass.row, ease: text.ease },
+      pass.length,
+    );
+  words.forEach((word, i) => {
+    const full = pass.words[i] * pass.length;
+    const rise = Math.min(full, 0.3);
+    sweep.fromTo(
+      word,
+      { opacity: text.dim },
+      { opacity: 1, duration: rise, ease: "sine.out" },
+      full - rise,
+    );
+  });
+  let swept = false;
+
   const timeline = gsap.timeline({
     paused: true,
     defaults: { ease: "none" },
@@ -44,6 +93,13 @@ export function buildBracelet(rig: SceneRig, section: HTMLElement) {
       // The closing lines either side of the case, as it stands: its rim
       // is round, as wide as tall (the crown sits in the gap).
       const [left, top, , bottom] = rig.update();
+      // The light's pass, once over its threshold; again after the way
+      // back over it.
+      if (state.close >= pass.at !== swept) {
+        swept = !swept;
+        if (swept) sweep.restart();
+        else sweep.pause(0);
+      }
       if (!state.close) return;
       closeLines.style.setProperty("--case-left", `${left}px`);
       closeLines.style.setProperty("--case-right", `${left + bottom - top}px`);
@@ -149,12 +205,13 @@ export function buildBracelet(rig: SceneRig, section: HTMLElement) {
   });
   // The closing's lead as the bracelet closes, gone as the camera turns to
   // the front; the rest either side as the watch comes round to face the
-  // page, staying for the next section.
+  // page, dim until the light passes, staying for the next section.
   const closeAt = (share: number) => close.at + share * close.length;
   const [lead, leadOut] = close.lead.map(closeAt);
+  const lines = closeAt(close.lines);
   splits.push(
     ...beat(timeline, choose, lead, lead, leadOut),
-    ...beat(timeline, light, closeAt(close.lines), closeAt(close.lit)),
+    ...beat(timeline, light, lines, lines),
   );
 
   const trigger = ScrollTrigger.create({
@@ -177,10 +234,13 @@ export function buildBracelet(rig: SceneRig, section: HTMLElement) {
     trigger.kill();
     load.kill();
     timeline.kill();
+    sweep.kill();
+    rig.sweep(0, 0);
     for (const split of splits) split.revert();
-    gsap.set([...halves, stats, intro, sides, choose, light], {
-      clearProps: "transform,opacity",
-    });
+    gsap.set(
+      [...halves, stats, intro, sides, choose, light, ...words, finishes],
+      { clearProps: "transform,opacity" },
+    );
     gsap.set(stage.querySelectorAll("[data-stop]"), { clearProps: "opacity" });
   };
 }

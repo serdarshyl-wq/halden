@@ -32,6 +32,7 @@ import { createMechanism } from "./mechanism";
 import { CAMERA, frame, framing } from "./frame";
 import { rollFade } from "./roll";
 import { createShadow } from "./shadow";
+import { createSweep } from "./sweep";
 import { useGltf } from "./use-gltf";
 import { bracelet, ENV_INTENSITY } from "./watch";
 
@@ -185,6 +186,7 @@ async function createRig(
   for (const material of finish.swapped) {
     materials.push([material, material.userData.env_gain ?? 1]);
   }
+  const band = createSweep(materials.map(([material]) => material));
   // The watch's own materials by name, as loaded (Steel), for the long
   // bracelet.
   const own = new Map<string, Material>();
@@ -299,6 +301,12 @@ async function createRig(
     },
     eye: { z: 0, width: 0 },
     tone,
+    sweep(at, strength) {
+      const unit = seen.getMaxScaleOnAxis();
+      const { width, facing } = BRACELET.close.sweep;
+      band.set(at * unit, width * unit, facing * unit, strength);
+      invalidate();
+    },
     road() {
       road ??= new GLTFLoader()
         .setMeshoptDecoder(MeshoptDecoder)

@@ -108,8 +108,15 @@ export const BRACELET = {
   // lifts; the closing's lead is in from `lead[0]`, as the closing bracelet
   // clears the lower right, and out at `lead[1]` as the camera turns to
   // the front, before the bracelet comes back there; the rest either
-  // side of the case comes in (`lines`, fully lit at `lit`); the watch
-  // then holds for the next section.
+  // side of the case rises in, dim, from `lines`; the watch then holds
+  // for the next section.
+  // Past `sweep.at` of it, a light passes over the watch once, on its own
+  // clock (`length` s, eased in and out; again if scrolled back over
+  // `at`): a band `width` mm high, at `strength`, from `from` mm over the
+  // dial's centre to as far under it, surfaces facing up catching it up
+  // to `facing` mm early. The words are full with it at `words` (shares
+  // of it, "light." as it crosses the dial's centre, half way); then the
+  // finishes' line rises in over `row` s.
   // prettier-ignore
   close: {
     ...CLOSE,
@@ -121,7 +128,7 @@ export const BRACELET = {
     open: [0.58, 0.94],
     lead: [0.36, 0.62],
     lines: 0.84,
-    lit: 0.97,
+    sweep: { at: 0.97, length: 2, width: 2, strength: 1.2, from: 40, facing: 10, words: [0.2, 0.32, 0.42, 0.5], row: 0.8 },
   },
 
   // The far bracelet melts into the page (mm from the eye), its sharpness
