@@ -5,10 +5,10 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { type CSSProperties, useLayoutEffect, useRef } from "react";
 import { INTRO } from "@/config/intro";
 import { exitRange, TIME } from "@/config/time";
-import { useReserveLabel } from "@/lib/finish-store";
 import { reached, useIntro } from "@/lib/intro-store";
 import bgBack from "../../public/images/halden_bg_back.webp";
 import { Button } from "./button";
+import { ReserveLabel } from "./reserve-label";
 
 const { edition, reserve, titleMove: move } = INTRO;
 
@@ -51,7 +51,6 @@ export function HeroCorners() {
     };
   }, [lifting]);
   const pace = useIntro((s) => s.pace);
-  const label = useReserveLabel(reserve.label);
   const style = {
     ...STYLE,
     "--reserve-rise": `${reserve.rise * pace}s`,
@@ -66,7 +65,7 @@ export function HeroCorners() {
     >
       <div data-layout={seated ? "hero" : "intro"} className={RESERVE}>
         <Button href={reserve.href} inert={!seated}>
-          {label}
+          <ReserveLabel own={reserve.label} />
         </Button>
       </div>
       <p

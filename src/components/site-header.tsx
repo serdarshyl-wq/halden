@@ -4,7 +4,6 @@ import Link from "next/link";
 import { type CSSProperties, useEffect, useState } from "react";
 import { HORIZON_ROW } from "@/config/hero";
 import { INTRO } from "@/config/intro";
-import { useReserveLabel } from "@/lib/finish-store";
 import { reached, useIntro } from "@/lib/intro-store";
 import { MARK_BOX } from "@/lib/mark-path";
 import { PEN_PAD } from "@/lib/pen";
@@ -12,6 +11,7 @@ import bgBack from "../../public/images/halden_bg_back.webp";
 import { Button } from "./button";
 import { HaldenMark } from "./halden-mark";
 import { MarkPen } from "./mark-pen";
+import { ReserveLabel } from "./reserve-label";
 
 const { header } = INTRO;
 
@@ -108,7 +108,6 @@ export function SiteHeader() {
   const risen = useIntro((s) => reached(s.stage, "open"));
   const seated = useIntro((s) => reached(s.stage, "revealed"));
   const pace = useIntro((s) => s.pace);
-  const reserve = useReserveLabel(RESERVE.label);
   const active = useActiveSection();
   const style = {
     ...STYLE,
@@ -153,7 +152,9 @@ export function SiteHeader() {
         >
           <Links items={RIGHT} active={active?.id} />
           <li className={DROP} style={order(RESERVE.order)}>
-            <Button href={RESERVE.href}>{reserve}</Button>
+            <Button href={RESERVE.href}>
+              <ReserveLabel own={RESERVE.label} />
+            </Button>
           </li>
         </ul>
       </nav>
