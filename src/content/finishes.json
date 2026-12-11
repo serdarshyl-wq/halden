@@ -1,0 +1,58 @@
+{
+  "label": "04 — FINISHES",
+  "title": ["One watch,", "three lights."],
+  "intro": {
+    "left": ["The same case,", "the same calibre,"],
+    "right": ["finished three ways."]
+  },
+  "introMeta": {
+    "left": ["39 MM", "CALIBRE H-01"],
+    "right": ["GRAPHITE", "STEEL", "GOLD"]
+  },
+  "features": [
+    {
+      "title": "GRAPHITE",
+      "line": "It keeps the light, and gives very little back.",
+      "meta": ["DARK COATED STEEL", "ANTHRACITE DIAL", "BLUED HAND"],
+      "reserve": "Reserve Graphite"
+    },
+    {
+      "title": "STEEL",
+      "line": "It shows you the room you are standing in.",
+      "meta": ["BRUSHED AND POLISHED", "WHITE ENAMEL", "BLUED HAND"],
+      "reserve": "Reserve Steel"
+    },
+    {
+      "title": "GOLD",
+      "line": "It warms everything that lands on it.",
+      "meta": ["GOLD FINISH", "CHAMPAGNE DIAL", "LACQUERED HAND"],
+      "reserve": "Reserve Gold"
+    }
+  ],
+  "hint": ["HOVER TO COMPARE", "CLICK TO CHOOSE"],
+  "hintTouch": ["TAP TO CHOOSE"],
+  "selected": "SELECTED",
+  "closing": ["You chose the light.", "Here is the rest."],
+  "stats": [
+    {
+      "value": 3,
+      "unit": "",
+      "label": "finishes"
+    },
+    {
+      "value": 1,
+      "unit": "",
+      "label": "calibre"
+    },
+    {
+      "value": 39,
+      "unit": "MM",
+      "label": ""
+    },
+    {
+      "value": 300,
+      "unit": "",
+      "label": "pieces"
+    }
+  ]
+}
