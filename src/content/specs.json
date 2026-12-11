@@ -1,0 +1,19 @@
+{
+  "specs": [
+    { "label": "MODEL", "value": "HALDEN ONE" },
+    {
+      "label": "FINISH",
+      "value": { "Graphite": "GRAPHITE", "Steel": "STEEL", "Gold": "GOLD" }
+    },
+    { "label": "EDITION", "value": "300 PIECES" },
+    {
+      "label": "PRICE",
+      "value": {
+        "Graphite": "€ 5,200",
+        "Steel": "€ 4,800",
+        "Gold": "€ 16,500"
+      }
+    },
+    { "label": "DELIVERY", "value": "SPRING 2027" }
+  ]
+}
