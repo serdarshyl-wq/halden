@@ -187,6 +187,22 @@ async function createRig(
     materials.push([material, material.userData.env_gain ?? 1]);
   }
   const band = createSweep(materials.map(([material]) => material));
+  // The polished bracelet parts' own light at the closing's front: the
+  // centre links (their maps' only users) and the ends. Each once: a
+  // material shared by meshes is in `materials` for each.
+  const { centre, ends } = BRACELET.close.light;
+  const frontLight = new Map<
+    MeshPhysicalMaterial,
+    typeof centre | typeof ends
+  >();
+  for (const [material] of materials) {
+    const light = ["env_mirror", "env_full"].includes(material.userData.env)
+      ? centre
+      : material.name === "metal_bracelet_front"
+        ? ends
+        : null;
+    if (light) frontLight.set(material, light);
+  }
   // The watch's own materials by name, as loaded (Steel), for the long
   // bracelet.
   const own = new Map<string, Material>();
@@ -353,7 +369,10 @@ async function createRig(
       settle.quaternion.slerpQuaternions(identity, to.quaternion, s.settle);
       settle.scale.lerpVectors(one, to.scale, s.settle);
       const total = s.turn + m.back * MOVEMENT_TURN;
-      const key = `${total} ${m.theme} ${b.fly} ${b.travel}`;
+      const share = ([from, to]: readonly [number, number]) =>
+        turnEase(clamp((b.close - from) / (to - from)));
+      const facing = share(close.open);
+      const key = `${total} ${m.theme} ${b.fly} ${b.travel} ${facing}`;
       if (key !== envKey) {
         envKey = key;
         turn = total;
@@ -392,6 +411,18 @@ async function createRig(
             yaw,
             0,
           );
+        }
+        // At the front, their own, and the ends'.
+        if (facing) {
+          for (const [material, light] of frontLight) {
+            const { x, y } = material.envMapRotation;
+            material.envMapIntensity *= mix(1, light.gain, facing);
+            material.envMapRotation.set(
+              mix(x, Math.PI / 2 + MathUtils.degToRad(light.tilt), facing),
+              mix(y, MathUtils.degToRad(light.turn), facing),
+              0,
+            );
+          }
         }
       }
       // Left alone until the section opens it, so the hero's lift keeps
@@ -508,11 +539,8 @@ async function createRig(
         if (b.close > 0) {
           // Held to the clasp, turning to its side as the bracelet closes;
           // then to the front.
-          const share = ([from, to]: readonly [number, number]) =>
-            turnEase(clamp((b.close - from) / (to - from)));
           flat.onClasp(share(close.wrap), side, view);
-          const t = share(close.open);
-          if (t > 0) blendViews(view, front, t, view);
+          if (facing > 0) blendViews(view, front, facing, view);
         } else if (b.arrive > 0) flat.arriving(b.arrive, b.travel, view);
         else if (b.fly >= 1) flat.onBracelet(b.travel, view);
         else {

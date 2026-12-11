@@ -117,6 +117,9 @@ export const BRACELET = {
   // to `facing` mm early. The words are full with it at `words` (shares
   // of it, "light." as it crosses the dial's centre, half way); then the
   // finishes' line rises in over `row` s.
+  // Seen from the front, the road's light would leave the polished centre
+  // links and the ends' centres dark: over `open` theirs turns to `light`
+  // (`tilt`, `turn` in degrees, as `env`'s), at `gain` of its intensity.
   // prettier-ignore
   close: {
     ...CLOSE,
@@ -129,6 +132,7 @@ export const BRACELET = {
     lead: [0.36, 0.62],
     lines: 0.84,
     sweep: { at: 0.97, length: 2, width: 2, strength: 1.2, from: 40, facing: 10, words: [0.2, 0.32, 0.42, 0.5], row: 0.8 },
+    light: { centre: { tilt: 180, turn: 0, gain: 0.75 }, ends: { tilt: -30, turn: 90, gain: 0.75 } },
   },
 
   // The far bracelet melts into the page (mm from the eye), its sharpness
