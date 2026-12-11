@@ -5,6 +5,7 @@ import { TIME } from "@/config/time";
 import { STOPS } from "@/lib/bracelet-plan";
 import type { BraceletState, SceneRig } from "@/lib/scene-rig";
 import { beat } from "./beat";
+import { lightPass } from "./light-pass";
 
 // Builds the section's scrubbed timeline, in screens of its pinned scroll:
 // Movement's closing leaves; the watch rolls over on to its dial, gold now,
@@ -43,29 +44,7 @@ export function buildBracelet(rig: SceneRig, section: HTMLElement) {
   const pass = BRACELET.close.sweep;
   const { text } = TIME;
   const words = [...light.querySelectorAll<HTMLElement>("[data-lines]")];
-  const band = { at: pass.from, strength: 0 };
-  const sweep = gsap
-    .timeline({
-      paused: true,
-      onUpdate: () => rig.sweep(band.at, band.strength),
-    })
-    .fromTo(
-      band,
-      { at: pass.from },
-      { at: -pass.from, duration: pass.length, ease: "sine.inOut" },
-      0,
-    )
-    .fromTo(
-      band,
-      { strength: 0 },
-      { strength: pass.strength, duration: pass.length / 4, ease: "sine.out" },
-      0,
-    )
-    .to(
-      band,
-      { strength: 0, duration: pass.length / 4, ease: "sine.in" },
-      (pass.length * 3) / 4,
-    );
+  const sweep = lightPass(rig, pass.length);
   words.forEach((word, i) => {
     const full = pass.words[i] * pass.length;
     const rise = Math.min(full, 0.3);

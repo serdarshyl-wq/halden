@@ -105,7 +105,8 @@ export function createStrips(
       for (const { root } of copies) root.visible = on;
     },
     // The strips' edges at x (canvas px) and the lines' tip at y, with the
-    // camera as it stands; the copies posed and lit as the watch.
+    // camera as it stands; the copies posed and lit as the watch, their
+    // coats as its.
     cut(
       camera: PerspectiveCamera,
       [x1, x2]: readonly [number, number],
@@ -160,6 +161,9 @@ export function createStrips(
         for (const [material, copy] of own) {
           copy.envMapIntensity = material.envMapIntensity;
           copy.envMapRotation.copy(material.envMapRotation);
+          if (material.clearcoatNormalMap) {
+            copy.clearcoatNormalScale.copy(material.clearcoatNormalScale);
+          }
         }
       }
     },

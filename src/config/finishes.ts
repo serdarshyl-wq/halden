@@ -50,6 +50,24 @@ export const FINISHES = {
   // apart.
   pick: { edge: 0.04, rise: 0.8, stagger: 0.08 },
 
+  // A strip clicked: its lines out to the page's edges over `spread` s, its
+  // finish over the whole watch, then one watch; the page's theme turns
+  // with them (`themes`: 0 ink, 1 paper). Then a light passes over it in
+  // `sweep` s. Its name takes a full stop; under it, if `line`, the
+  // finish's line; under the watch the row of finishes. Unchosen at `auto`
+  // (screens), `default` is chosen. A name in the row turns the watch once
+  // over `turn` s, its finish, the theme, the name and the line changing.
+  choice: {
+    spread: 0.9,
+    ease: "power2.inOut",
+    themes: { Graphite: 0, Steel: 1, Gold: 1 },
+    sweep: 2,
+    line: true,
+    default: "Graphite",
+    auto: SPLIT + 2.6,
+    turn: { duration: 1.6, ease: "power2.inOut" },
+  },
+
   // While the strips are up the watch sways ±`angle` degrees about its
   // twelve–six axis, there and back once in `period` s, on its own clock.
   sway: { angle: 8, period: 10 },

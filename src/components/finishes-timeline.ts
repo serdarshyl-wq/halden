@@ -2,8 +2,10 @@ import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { FINISHES } from "@/config/finishes";
 import { TIME } from "@/config/time";
+import { getFinish, onFinish, setFinish } from "@/lib/finish-store";
 import type { FinishesState, SceneRig } from "@/lib/scene-rig";
 import { beat } from "./beat";
+import { lightPass } from "./light-pass";
 
 const EVEN = 1 / 3;
 
@@ -12,7 +14,10 @@ const EVEN = 1 / 3;
 // in either side of the case; past a threshold two lines come down on
 // their own clock and split the watch into its three finishes as it comes
 // in, the title leaving for "Make it yours". The strip under the pointer
-// widens, its finish's name for "yours".
+// widens, its finish's name for "yours"; a strip clicked is the pick: its
+// lines out to the page's edges, its finish over the watch, the page's
+// theme with it, then a light over the watch: "Make it Gold.", the row of
+// finishes under it to change it. The pick is the finish store's.
 export function buildFinishes(rig: SceneRig, section: HTMLElement) {
   const bracelet = document.querySelector<HTMLElement>("#bracelet")!;
   const closing = bracelet.querySelector<HTMLElement>("[data-closing]")!;
@@ -28,9 +33,15 @@ export function buildFinishes(rig: SceneRig, section: HTMLElement) {
   const pick = stage.querySelector<HTMLElement>("[data-pick]")!;
   const rises = [...pick.querySelectorAll<HTMLElement>("[data-rise]")];
   const words = [...pick.querySelectorAll<HTMLElement>("[data-word]")];
+  const stops = [...pick.querySelectorAll<HTMLElement>("[data-stop]")];
+  const lines = [...stage.querySelectorAll<HTMLElement>("[data-line]")];
+  const lineBox = stage.querySelector<HTMLElement>("[data-line-place]");
+  const row = stage.querySelector<HTMLElement>("[data-row]")!;
+  const choices = row.firstElementChild as HTMLElement;
+  const names = [...row.querySelectorAll<HTMLButtonElement>("button")];
   const hint = stage.querySelector<HTMLElement>("[data-hint]")!;
   const tips = [...hint.children];
-  const group = stage.querySelector<HTMLElement>("[role='radiogroup']")!;
+  const group = stage.querySelector<HTMLElement>("[data-strips]")!;
   const buttons = [...group.querySelectorAll<HTMLButtonElement>("button")];
 
   const state: FinishesState = {
@@ -38,8 +49,18 @@ export function buildFinishes(rig: SceneRig, section: HTMLElement) {
     split: 0,
     shares: { left: EVEN, middle: EVEN, right: EVEN },
     room: [0, 0],
+    pick: -1,
+    spread: 0,
+    from: -1,
+    change: 0,
+    turn: 0,
   };
   rig.finishes = state;
+  // The page's theme as the pick leaves it, over the comparison only; as
+  // the lines go back up, back to Movement's, wherever the page is.
+  const root = document.documentElement;
+  const look = { theme: 1 };
+  let themed = false;
 
   // The case's room and the lines' reach, between the header and the hint;
   // the title's size and how many of it each half of the pick takes, at
@@ -50,6 +71,8 @@ export function buildFinishes(rig: SceneRig, section: HTMLElement) {
   let width = 0;
   let size = 0;
   let longest = [0, 0];
+  const px = (name: string, value: number) =>
+    stage.style.setProperty(name, `${value}px`);
   const measure = () => {
     height = stage.clientHeight;
     width = stage.clientWidth;
@@ -60,6 +83,7 @@ export function buildFinishes(rig: SceneRig, section: HTMLElement) {
     const bottom = hint.offsetTop;
     state.room = [top + clear, bottom - clear];
     reach = [top + clear / 2, bottom - clear / 2];
+    px("--veil", top + 2 * clear);
   };
 
   // The edges and the choice's strips, from the scene's update; the title
@@ -68,8 +92,6 @@ export function buildFinishes(rig: SceneRig, section: HTMLElement) {
   // front passes.
   const gap = FINISHES.title.gap * section.clientWidth;
   const edge = FINISHES.pick.edge * section.clientWidth;
-  const px = (name: string, value: number) =>
-    stage.style.setProperty(name, `${value}px`);
   const draw = () => {
     const [left, top, right, bottom] = rig.update();
     px("--edge-1", rig.edges[0]);
@@ -84,18 +106,30 @@ export function buildFinishes(rig: SceneRig, section: HTMLElement) {
       (width - right - gap - edge) / longest[1],
     );
     px("--pick", Math.min(size, fits));
+    px("--pick-edge", edge);
     const from = Math.max(top - over, reach[0]);
     const length = Math.min(bottom + over, reach[1]) - from;
     px("--line-top", from);
     px("--line-length", length);
     const drawn = (state.split * height - from) / length;
     stage.style.setProperty("--draw", String(gsap.utils.clamp(0, 1, drawn)));
-    group.inert = state.split < 1;
+    group.inert = state.split < 1 || state.pick >= 0;
+    row.inert = state.split < 1 || state.pick < 0;
+    if (state.split > 0 || themed) {
+      themed = state.split > 0;
+      const theme = gsap.utils.interpolate(
+        rig.movement.theme,
+        look.theme,
+        state.split,
+      );
+      root.style.setProperty("--theme", String(theme));
+    }
   };
 
   // The lines down, on their own clock: the title goes outwards as they
-  // start; the pick rises in after, the hint with it. Hovers count once
-  // the pick is in; going back over that, it reads "yours" again.
+  // start; the pick rises in after, the hint (or the pick's line and the
+  // row) with it. Hovers count once the pick is in; going back over that,
+  // it reads "yours" again unless chosen.
   const { exit, camera, split, strips } = FINISHES;
   const { rise, stagger } = FINISHES.pick;
   let ready = false;
@@ -126,22 +160,33 @@ export function buildFinishes(rig: SceneRig, section: HTMLElement) {
       { yPercent: 0, duration: rise, stagger, ease: TIME.text.ease },
       split.length,
     )
-    .fromTo(hint, { opacity: 0 }, { opacity: 1, duration: 0.6 }, split.length)
+    .fromTo(
+      [hint, row, ...(lineBox ? [lineBox] : [])],
+      { opacity: 0 },
+      { opacity: 1, duration: 0.6 },
+      split.length,
+    )
     .call(
       () => {
         ready = !clock.reversed();
-        if (!ready) widen(-1);
+        if (ready) sync();
+        else reset();
       },
       [],
       split.length + rise + stagger * (rises.length - 1),
     );
   let open = false;
 
+  // Not chosen by the comparison's end: the default is.
+  const { choice } = FINISHES;
   const timeline = gsap.timeline({
     paused: true,
     defaults: { ease: "none" },
     onUpdate: () => {
       draw();
+      if (!getFinish() && timeline.time() >= choice.auto) {
+        setFinish(choice.default);
+      }
       // Down past the threshold, back up over it.
       const past = timeline.time() >= split.at;
       if (past === open) return;
@@ -224,22 +269,141 @@ export function buildFinishes(rig: SceneRig, section: HTMLElement) {
     hinted = true;
     gsap.to(tips, { opacity: 0, duration: 0.5, ease: "power2.out" });
   };
+  // The store's finish on the watch, one change at a time (the latest
+  // waits for the one running). Picked from the strips: the lines out to
+  // the page's edges, the theme turning with them; a full stop after the
+  // name, the finish's line under it, the row under the watch (focus to
+  // it from the strips); then the light's pass. Hovers change nothing
+  // after. Changed in the row: one turn of the watch as its finish, the
+  // theme, the name and the line change. None (?debug=finishes): the
+  // strips again, as first seen.
+  const { order } = strips;
+  const pass = lightPass(rig, choice.sweep);
+  const text = { duration: 0.8, ease: TIME.text.ease };
+  let busy: gsap.core.Timeline | null = null;
+  const done = () => {
+    busy = null;
+    sync();
+  };
+  const check = (k: number) =>
+    buttons.forEach((button, i) =>
+      button.setAttribute("aria-checked", String(i === k)),
+    );
+  const choose = (k: number) => {
+    const focused = group.contains(document.activeElement);
+    widen(k);
+    state.pick = k;
+    check(k);
+    const { spread, ease } = choice;
+    busy = gsap
+      .timeline({ onComplete: done })
+      .to(state, { spread: 1, duration: spread, ease, onUpdate: draw }, 0)
+      .to(look, { theme: choice.themes[order[k]], duration: spread, ease }, 0)
+      .fromTo(
+        stops[k],
+        { yPercent: 110, opacity: 1 },
+        { yPercent: 0, duration: 0.6, ease: TIME.text.ease },
+        0.15,
+      )
+      .fromTo(
+        choices,
+        { opacity: 0, y: 8 },
+        { opacity: 1, y: 0, ...text },
+        spread,
+      )
+      .call(() => pass.restart(), [], spread);
+    if (lines[k]) {
+      busy.fromTo(
+        lines[k],
+        { opacity: 0, y: 12 },
+        { opacity: 1, y: 0, ...text },
+        spread * 0.6,
+      );
+    }
+    draw();
+    if (focused) names[k].focus();
+  };
+  const change = (k: number) => {
+    const from = state.pick;
+    state.pick = k;
+    state.from = from;
+    check(k);
+    gsap.set(stops[k], { yPercent: 0, opacity: 1 });
+    roll(k + 1);
+    const { duration, ease } = choice.turn;
+    busy = gsap
+      .timeline({
+        onComplete: () => {
+          state.from = -1;
+          state.turn = 0;
+          draw();
+          done();
+        },
+      })
+      .fromTo(
+        state,
+        { turn: 0, change: 0 },
+        { turn: 360, change: 1, duration, ease, onUpdate: draw },
+        0,
+      )
+      .to(look, { theme: choice.themes[order[k]], duration, ease }, 0);
+    if (lines[k]) {
+      busy
+        .to(
+          lines[from],
+          { opacity: 0, y: -12, duration: 0.4, ease: "power2.in" },
+          0,
+        )
+        .fromTo(
+          lines[k],
+          { opacity: 0, y: 12 },
+          { opacity: 1, y: 0, ...text },
+          duration / 2,
+        );
+    }
+  };
+  const unpick = () => {
+    state.pick = -1;
+    state.spread = 0;
+    look.theme = 1;
+    check(-1);
+    gsap.set([...stops, ...lines, choices], { opacity: 0 });
+    gsap.set(tips, { opacity: 1 });
+    hinted = false;
+    widen(-1);
+    draw();
+  };
+  function sync() {
+    if (busy || !ready) return;
+    const name = getFinish();
+    const k = name ? order.indexOf(name) : -1;
+    if (k === state.pick) return;
+    if (k < 0) unpick();
+    else if (state.pick < 0) choose(k);
+    else change(k);
+  }
+
   // A hover is the pointer moving over a strip once the pick is in: not
   // one resting on the watch as it comes in, nor one a scroll moves.
-  const reset = () => widen(-1);
+  const reset = () => {
+    if (state.pick < 0) widen(-1);
+  };
   group.addEventListener("pointerleave", reset);
   const handlers = buttons.map((button, i) => {
     const move = (event: PointerEvent) => {
       if (ready && (event.movementX || event.movementY)) widen(i);
     };
     const focus = () => widen(i);
+    const click = () => setFinish(order[i]);
     button.addEventListener("pointermove", move);
     button.addEventListener("focus", focus);
     button.addEventListener("blur", reset);
+    button.addEventListener("click", click);
     return () => {
       button.removeEventListener("pointermove", move);
       button.removeEventListener("focus", focus);
       button.removeEventListener("blur", reset);
+      button.removeEventListener("click", click);
     };
   });
 
@@ -251,19 +415,50 @@ export function buildFinishes(rig: SceneRig, section: HTMLElement) {
     animation: timeline,
     onRefresh: measure,
   });
-  // Already past the threshold (a reload, a jump): split, at once.
+  // Already past the threshold (a reload, a jump): split, at once. Already
+  // chosen (a resize): as left, at once.
   if (open) clock.progress(1);
+  const chosen = getFinish();
+  if (chosen) {
+    choose(order.indexOf(chosen));
+    for (const tween of gsap.getTweensOf([state.shares, ...words, ...tips])) {
+      tween.progress(1);
+    }
+    busy!.progress(1, true).kill();
+    busy = null;
+    draw();
+  }
+  const unsubscribe = onFinish(sync);
 
   return () => {
     trigger.kill();
     timeline.kill();
     clock.kill();
+    busy?.kill();
+    unsubscribe();
+    pass.kill();
+    rig.sweep(0, 0);
     gsap.killTweensOf([state.shares, ...words, ...tips]);
+    for (const button of buttons) button.setAttribute("aria-checked", "false");
     for (const remove of handlers) remove();
     group.removeEventListener("pointerleave", reset);
     for (const split of splits) split.revert();
     gsap.set(
-      [...sides, closing, title, ...leaving, pick, ...rises, ...words, hint],
+      [
+        ...sides,
+        closing,
+        title,
+        ...leaving,
+        pick,
+        ...rises,
+        ...words,
+        ...stops,
+        ...lines,
+        hint,
+        row,
+        choices,
+        ...(lineBox ? [lineBox] : []),
+      ],
       {
         clearProps: "transform,opacity",
       },

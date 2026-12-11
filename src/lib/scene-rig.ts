@@ -64,12 +64,21 @@ export type BraceletState = {
 // What the Finishes section's timeline drives: the camera back from the
 // closing's front and the lines down the page (each 0–1; above the lines'
 // tips the strips' finishes), the strips' widths as shares of the case,
-// and the room (canvas px, top and bottom) the case keeps to as compared.
+// and the room (canvas px, top and bottom) the case keeps to as compared;
+// the strip picked (-1 none) and its spread (0–1: the lines out to the
+// page's edges, then the watch whole, in its finish). A change from the
+// row: the finish it comes from (-1 the Bracelet's), the way to the pick
+// (0–1), the watch's turn (degrees).
 export type FinishesState = {
   frame: number;
   split: number;
   shares: { left: number; middle: number; right: number };
   room: [number, number];
+  pick: number;
+  spread: number;
+  from: number;
+  change: number;
+  turn: number;
 };
 
 // The case on screen (canvas px): left, top, right, bottom.

@@ -40,6 +40,7 @@ import { bracelet, ENV_INTENSITY } from "./watch";
 
 const HOUR = Math.PI / 6;
 const Y = new Vector3(0, 1, 0);
+const Z = new Vector3(0, 0, 1);
 
 // Power reserve hand: radians(225 − 270 · hours / 72) (model notes).
 const reserveAngle = (hours: number) =>
@@ -189,6 +190,12 @@ async function createRig(
   // share; the dial, whose size sets the comparison's.
   const round = ring(-body.min.x);
   const dial = bounds("dial_mesh").max.x;
+  // A change of finish in the row turns the watch once about its
+  // twelve–six axis through the case's middle, under the light; the
+  // camera and the page's words keep to it unturned.
+  const pivot = new Vector3(0, (body.min.y + body.max.y) / 2, 0);
+  const unturned = new Matrix4();
+  let turned = 0;
 
   // Movement: the Graphite finish, the bracelet's poses, the contact shadow
   // drawn once in the pose the back shows, the balance's loop.
@@ -197,6 +204,15 @@ async function createRig(
     materials.push([material, material.userData.env_gain ?? 1]);
   }
   const band = createSweep(materials.map(([material]) => material));
+  // The dial enamel's coat and its ripple: facing the camera in Finishes,
+  // the ripple breaks the light's reflection into patches, so it goes flat.
+  const coats = materials
+    .filter(([material]) => material.clearcoatNormalMap)
+    .map(
+      ([material]) =>
+        [material, material.clearcoatNormalScale.clone()] as const,
+    );
+  let ripple = 1;
   // The polished bracelet parts' own light at the closing's front: the
   // centre links (their maps' only users) and the ends. Each once: a
   // material shared by meshes is in `materials` for each.
@@ -336,6 +352,11 @@ async function createRig(
       split: 0,
       shares: { left: 1 / 3, middle: 1 / 3, right: 1 / 3 },
       room: [0, 0],
+      pick: -1,
+      spread: 0,
+      from: -1,
+      change: 0,
+      turn: 0,
     },
     edges: [0, 0],
     rim: [0, 0],
@@ -472,15 +493,29 @@ async function createRig(
       // on both); by the scroll's place alone, so a jump, a reload or the
       // way back finds it as the way down left it.
       flat.show(b.flat >= 1 && b.fly >= BRACELET.fly.swap && !b.close);
-      finish.set(m.finish + b.gold);
+      // Compared and picked, the pick's finish: in from the Bracelet's with
+      // the lines' way down, or from the last one with a change.
       const f = rig.finishes;
+      if (1 - f.frame !== ripple) {
+        ripple = 1 - f.frame;
+        for (const [material, scale] of coats) {
+          material.clearcoatNormalScale.copy(scale).multiplyScalar(ripple);
+        }
+      }
+      const base = m.finish + b.gold;
+      if (f.pick >= 0 && f.split > 0) {
+        const { order } = FINISHES.strips;
+        const to = finishAt(order[f.pick]);
+        if (f.from >= 0) finish.blend(finishAt(order[f.from]), to, f.change);
+        else finish.blend(Math.round(base), to, f.split);
+      } else finish.set(base);
       if (!strips && (b.close > 0 || f.frame > 0)) {
         strips = createStrips(
           watch,
           parts,
           finish,
           FINISHES.strips.order.map(finishAt),
-          m.finish + b.gold,
+          base,
           gl,
           camera,
           scene,
@@ -497,12 +532,20 @@ async function createRig(
 
       // The watch as the section sees it, lifted out of the box: the hero's
       // own scroll may not have lifted it yet.
+      if (f.turn !== turned) {
+        turned = f.turn;
+        watch.quaternion.setFromAxisAngle(Z, MathUtils.degToRad(turned));
+        watch.position
+          .copy(pivot)
+          .sub(point.copy(pivot).applyQuaternion(watch.quaternion));
+      }
       settle.updateWorldMatrix(true, true);
       seen
         .copy(lift.matrixWorld)
         .invert()
         .premultiply(lifted)
         .multiply(watch.matrixWorld);
+      if (turned) seen.multiply(unturned.copy(watch.matrix).invert());
 
       // Camera: Time's shot, then towards the back shot. Polar off the
       // dial's normal, towards the hour `azimuth`.
@@ -679,8 +722,9 @@ async function createRig(
         }
       }
 
-      // The strips' edges share the case's width, at rest; under them the
-      // watch sways about its twelve–six axis.
+      // The strips' edges share the case's width, at rest; a pick's run
+      // out to the page's edges, the ones left of it to the left. Under
+      // them the watch sways about its twelve–six axis, picked or not.
       rig.rim[0] = Infinity;
       rig.rim[1] = -Infinity;
       for (const local of round) {
@@ -693,8 +737,14 @@ async function createRig(
       const { left, middle } = f.shares;
       rig.edges[0] = rig.rim[0] + left * across;
       rig.edges[1] = rig.rim[0] + (left + middle) * across;
-      strips?.show(f.split > 0);
-      if (strips && f.split > 0) {
+      if (f.spread > 0) {
+        rig.edges.forEach((x, i) => {
+          rig.edges[i] = mix(x, i < f.pick ? -1 : width + 1, f.spread);
+        });
+      }
+      const cut = f.split > 0 && f.spread < 1;
+      strips?.show(cut);
+      if (f.split > 0) {
         const { angle, period } = FINISHES.sway;
         const turn =
           angle * f.split * Math.sin((2 * Math.PI * swayTime) / period);
@@ -706,7 +756,8 @@ async function createRig(
         camera.up.applyQuaternion(sway);
         camera.lookAt(aim);
         camera.updateMatrixWorld();
-        strips.cut(camera, rig.edges, f.split * height, width, height);
+        if (cut)
+          strips?.cut(camera, rig.edges, f.split * height, width, height);
       }
       return box;
     },

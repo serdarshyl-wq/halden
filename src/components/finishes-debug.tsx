@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import { FINISHES } from "@/config/finishes";
+import { setFinish, useFinish } from "@/lib/finish-store";
 import { useSceneRig } from "@/lib/scene-rig";
 
 // To a place in the section's pinned scroll (screens).
@@ -19,20 +20,23 @@ const JUMPS = [
 ];
 
 // ?debug=finishes: the section's state and the strips' edges, read after
-// each frame the scene draws; jumps to the title and the strips.
+// each frame the scene draws; jumps to the title and the strips; the
+// finish chosen (the default) or not.
 export function FinishesDebug() {
   const rig = useSceneRig();
+  const finish = useFinish();
   const out = useRef<HTMLPreElement>(null);
 
   useEffect(() => {
     if (!rig) return;
     return rig.onFrame(() => {
-      const { frame, split, shares } = rig.finishes;
+      const { frame, split, shares, pick, spread, turn } = rig.finishes;
       out.current!.textContent = [
         `frame     ${frame.toFixed(3)}`,
         `split     ${split.toFixed(3)}`,
         `shares    ${[shares.left, shares.middle, shares.right].map((s) => s.toFixed(2)).join(" ")}`,
         `edges     ${rig.edges.map((x) => x.toFixed(1)).join(" ")} px`,
+        `pick      ${pick}  spread ${spread.toFixed(2)}  turn ${turn.toFixed(0)}`,
       ].join("\n");
     });
   }, [rig]);
@@ -50,6 +54,13 @@ export function FinishesDebug() {
             {label}
           </button>
         ))}
+        <button
+          type="button"
+          onClick={() => setFinish(finish ? null : FINISHES.choice.default)}
+          className="rounded-md bg-black/75 px-3 py-1.5 text-left text-white hover:bg-black"
+        >
+          {finish ? `${finish} → none` : `none → ${FINISHES.choice.default}`}
+        </button>
       </nav>
       <pre
         ref={out}

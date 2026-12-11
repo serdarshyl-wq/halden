@@ -144,8 +144,28 @@ export async function createFinish(
     });
   };
 
-  let at = -1;
+  // Two finishes (set's t of each, whole), `f` of the way from one to the
+  // other; a swapped material shows its own values.
+  let at = "";
   const done = new Set<Physical>();
+  const blend = (from: number, to: number, f: number) => {
+    const key = `${from} ${to} ${f}`;
+    if (key === at) return;
+    at = key;
+    done.clear();
+    for (const { mesh, shown, values } of tracks) {
+      const [a, b] = [shown[from], shown[to]];
+      const material = a === b || f < 0.5 ? a : b;
+      mesh.material = material;
+      if (done.has(material)) continue;
+      done.add(material);
+      if (a === b) apply(a, values[from], values[to], f);
+      else {
+        const own = values[material === a ? from : to];
+        apply(material, own, own, 0);
+      }
+    }
+  };
   return {
     // Finish materials swapped in: not in the scene until then.
     swapped: [...swapped],
@@ -155,23 +175,12 @@ export async function createFinish(
       const track = tracks.find((t) => t.shown[0] === mesh.material);
       if (!track) return;
       tracks.push({ ...track, mesh });
-      at = -1;
+      at = "";
     },
+    blend,
     set(t: number) {
-      if (t === at) return;
-      at = t;
       const i = Math.min(Math.floor(t), ORDER.length - 2);
-      const f = t - i;
-      done.clear();
-      for (const { mesh, shown, values } of tracks) {
-        const [a, b] = [shown[i], shown[i + 1]];
-        const material = a === b || f < 0.5 ? a : b;
-        mesh.material = material;
-        if (done.has(material)) continue;
-        done.add(material);
-        if (a === b) apply(a, values[i], values[i + 1], f);
-        else if (material === a) apply(a, values[i], values[i], 0);
-      }
+      blend(i, i + 1, t - i);
     },
   };
 }

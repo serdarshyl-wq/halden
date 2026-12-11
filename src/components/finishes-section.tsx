@@ -13,6 +13,7 @@ import { reached, useIntro } from "@/lib/intro-store";
 import { useSceneRig } from "@/lib/scene-rig";
 import { Feature, FEATURE_PLACE } from "./feature";
 import { FinishesDebug } from "./finishes-debug";
+import { FinishesRow } from "./finishes-row";
 import { buildFinishes } from "./finishes-timeline";
 
 // Movement's voices: the label, the title (a size down, --title on the
@@ -42,6 +43,11 @@ const PICK = {
   last: "absolute top-(--case-y) left-(--case-right) -translate-y-1/2 overflow-clip whitespace-nowrap",
 };
 const WORD = "col-start-1 row-start-1";
+// Picked, the finish's line under its name, as wide as the page leaves it.
+const LINE_PLACE =
+  "absolute top-[calc(var(--case-y)+var(--pick)*0.44+1.25rem)] right-(--pick-edge) left-(--case-right) grid";
+const LINE =
+  "col-start-1 row-start-1 text-[1.375rem] leading-[1.35] font-[300] text-pretty text-fg-muted opacity-0";
 
 // The choice: a strip of the watch each, between its edges.
 const STRIP = [
@@ -129,6 +135,13 @@ export function FinishesSection() {
             : "mx-auto max-w-4xl"
         }
       >
+        {/* Compared, the bracelet melts into the page under the header. */}
+        {scene && (
+          <div
+            aria-hidden
+            className="absolute inset-x-0 top-0 h-(--veil) bg-[linear-gradient(to_bottom,var(--bg)_calc(100%-2rem),transparent)] opacity-(--draw)"
+          />
+        )}
         {scene &&
           EDGE.map((place) => (
             <div
@@ -191,11 +204,23 @@ export function FinishesSection() {
                       className={WORD}
                     >
                       {feature.title}
+                      <span data-stop className="inline-block opacity-0">
+                        .
+                      </span>
                     </span>
                   ))}
                 </span>
               </span>
             </p>
+            {FINISHES.choice.line && (
+              <div data-line-place aria-hidden className={LINE_PLACE}>
+                {content.features.map((feature) => (
+                  <p key={feature.title} data-line className={LINE}>
+                    {feature.line}
+                  </p>
+                ))}
+              </div>
+            )}
             <ul
               data-hint
               className="absolute bottom-3 left-1/2 flex -translate-x-1/2 font-mono text-[0.6875rem] font-[450] tracking-[0.2em] whitespace-nowrap text-fg/45 uppercase opacity-0"
@@ -206,8 +231,9 @@ export function FinishesSection() {
                 </li>
               ))}
             </ul>
+            <FinishesRow className="absolute bottom-4 left-1/2 -translate-x-1/2" />
             {/* Each finish's line and meta, read with its choice. */}
-            <div role="radiogroup" aria-label="Finish" inert>
+            <div data-strips role="radiogroup" aria-label="Finish" inert>
               {content.features.map((feature, i) => (
                 <button
                   key={feature.title}
