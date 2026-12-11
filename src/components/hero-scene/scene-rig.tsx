@@ -521,7 +521,7 @@ async function createRig(
         finish.set(base);
         reflections.neutral(f.frame, warmAt(base));
       }
-      if (!strips && (b.close > 0 || f.frame > 0)) {
+      if (!strips && f.spread < 1 && (b.close > 0 || f.frame > 0)) {
         strips = createStrips(
           watch,
           parts,

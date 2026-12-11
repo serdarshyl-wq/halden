@@ -32,9 +32,17 @@ function onKeyDown(event: KeyboardEvent<HTMLDivElement>) {
 }
 
 // The finishes under the watch once one is chosen: a radio group, each
-// name with its finish's dot.
-export function FinishesRow({ className }: { className: string }) {
+// name with its finish's dot; in the scene, shown by its timeline, stacked
+// (data-stack) where the line would not fit.
+export function FinishesRow({
+  scene,
+  className,
+}: {
+  scene: boolean;
+  className?: string;
+}) {
   const chosen = useFinish();
+  const focusable = chosen ?? FINISHES.strips.order[0];
 
   return (
     <div data-row className={className}>
@@ -42,12 +50,15 @@ export function FinishesRow({ className }: { className: string }) {
         role="radiogroup"
         aria-label="Finish"
         onKeyDown={onKeyDown}
-        className="-mr-[0.2em] flex items-center font-mono text-[0.9375rem] leading-none font-[500] tracking-[0.2em] whitespace-nowrap uppercase opacity-0"
+        className={`group -mr-[0.2em] flex items-center font-mono text-[0.9375rem] leading-none font-[500] tracking-[0.2em] whitespace-nowrap uppercase data-stack:flex-col data-stack:items-end data-stack:gap-5 ${scene ? "opacity-0" : ""}`}
       >
         {FINISHES.strips.order.map((name, i) => (
           <Fragment key={name}>
             {i > 0 && (
-              <span aria-hidden className="mx-4 text-fg-muted">
+              <span
+                aria-hidden
+                className="mx-4 text-fg-muted group-data-stack:hidden"
+              >
                 ·
               </span>
             )}
@@ -55,7 +66,7 @@ export function FinishesRow({ className }: { className: string }) {
               type="button"
               role="radio"
               aria-checked={chosen === name}
-              tabIndex={chosen === name ? 0 : -1}
+              tabIndex={focusable === name ? 0 : -1}
               aria-describedby={`finish-row-${i}`}
               onClick={() => setFinish(name)}
               className={NAME}

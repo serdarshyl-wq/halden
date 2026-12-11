@@ -19,8 +19,14 @@ const EVEN = 1 / 3;
 // theme with it, then a light over the watch: "Make it Gold.", the row of
 // finishes under it to change it. The pick is the finish store's. Then
 // the closing: the pick leaves, the watch goes back to the title's size,
-// still; the stats come in along the foot, the closing either side.
-export function buildFinishes(rig: SceneRig, section: HTMLElement) {
+// still; the stats come in along the foot, the closing either side. By
+// touch (`tap`) there are no strips: the watch comes in whole, in the
+// chosen finish (the default until one is), changed from the row.
+export function buildFinishes(
+  rig: SceneRig,
+  section: HTMLElement,
+  tap: boolean,
+) {
   const bracelet = document.querySelector<HTMLElement>("#bracelet")!;
   const closing = bracelet.querySelector<HTMLElement>("[data-closing]")!;
   const sides = [
@@ -54,13 +60,16 @@ export function buildFinishes(rig: SceneRig, section: HTMLElement) {
     return el && { el, value: Number(el.textContent), shown: { value: 0 } };
   });
 
+  const { order } = FINISHES.strips;
+  const { choice } = FINISHES;
+  const start = tap ? order.indexOf(getFinish() ?? choice.default) : -1;
   const state: FinishesState = {
     frame: 0,
     split: 0,
     shares: { left: EVEN, middle: EVEN, right: EVEN },
     room: [0, 0],
-    pick: -1,
-    spread: 0,
+    pick: start,
+    spread: tap ? 1 : 0,
     from: -1,
     change: 0,
     turn: 0,
@@ -70,18 +79,21 @@ export function buildFinishes(rig: SceneRig, section: HTMLElement) {
   // The page's theme as the pick leaves it, over the comparison only; as
   // the lines go back up, back to Movement's, wherever the page is.
   const root = document.documentElement;
-  const look = { theme: 1 };
+  const look = { theme: tap ? choice.themes[order[start]] : 1 };
   let themed = false;
 
   // The case's room and the lines' reach, between the header and the hint;
   // the title's size and how many of it each half of the pick takes, at
-  // its longest. Measured on refresh, not on scroll.
+  // its longest; the row's width on one line. Measured on refresh, not on
+  // scroll.
   const { clear, over } = FINISHES.compare;
   let reach = [0, 0];
   let height = 0;
   let width = 0;
   let size = 0;
   let longest = [0, 0];
+  let across = 0;
+  let stacked = false;
   const px = (name: string, value: number) =>
     stage.style.setProperty(name, `${value}px`);
   const measure = () => {
@@ -90,6 +102,9 @@ export function buildFinishes(rig: SceneRig, section: HTMLElement) {
     size = parseFloat(getComputedStyle(title.querySelector("h2")!).fontSize);
     const em = parseFloat(getComputedStyle(pick).fontSize);
     longest = rises.map((rise) => rise.offsetWidth / em);
+    choices.removeAttribute("data-stack");
+    stacked = false;
+    across = choices.offsetWidth;
     const top = header.offsetHeight;
     const bottom = hint.offsetTop;
     state.room = [top + clear, bottom - clear];
@@ -99,7 +114,7 @@ export function buildFinishes(rig: SceneRig, section: HTMLElement) {
 
   // The edges and the choice's strips, from the scene's update; the title
   // and the pick either side of the case, level with it, the pick no
-  // bigger than fits. The lines run past the case, drawn as the strips'
+  // bigger than fits, the row under it stacked where it would not. The lines run past the case, drawn as the strips'
   // front passes.
   const gap = FINISHES.title.gap * section.clientWidth;
   const edge = FINISHES.pick.edge * section.clientWidth;
@@ -118,6 +133,11 @@ export function buildFinishes(rig: SceneRig, section: HTMLElement) {
     );
     px("--pick", Math.min(size, fits));
     px("--pick-edge", edge);
+    const stack = across > left - gap - edge;
+    if (stack !== stacked) {
+      stacked = stack;
+      choices.toggleAttribute("data-stack", stack);
+    }
     const from = Math.max(top - over, reach[0]);
     const length = Math.min(bottom + over, reach[1]) - from;
     px("--line-top", from);
@@ -188,8 +208,8 @@ export function buildFinishes(rig: SceneRig, section: HTMLElement) {
     );
   let open = false;
 
-  // Not chosen by the comparison's end: the default is.
-  const { choice } = FINISHES;
+  // Not chosen by the comparison's end (by touch, as the watch comes in):
+  // the default is.
   const timeline = gsap.timeline({
     paused: true,
     defaults: { ease: "none" },
@@ -202,6 +222,7 @@ export function buildFinishes(rig: SceneRig, section: HTMLElement) {
       const past = timeline.time() >= split.at;
       if (past === open) return;
       open = past;
+      if (open && tap && !getFinish()) setFinish(choice.default);
       if (open) clock.play();
       else clock.reverse();
     },
@@ -299,10 +320,17 @@ export function buildFinishes(rig: SceneRig, section: HTMLElement) {
   // The strip under the pointer (or focus) widens and its finish's name
   // rolls in from below as the word shown leaves over the top ("yours"
   // back in as it leaves), back to even; a word not yet in drops back
-  // unseen. The first one sends the hint away.
+  // unseen. The first one (by touch, the first change) sends the hint away.
   const { wide, duration, ease } = strips;
-  gsap.set(words.slice(1), { yPercent: 110 });
-  let shown = 0;
+  let shown = start + 1;
+  gsap.set(
+    words.filter((_, i) => i !== shown),
+    { yPercent: 110 },
+  );
+  if (tap)
+    gsap.set([stops[start], choices, lines[start]].filter(Boolean), {
+      opacity: 1,
+    });
   const roll = (next: number) => {
     if (next === shown) return;
     const out = words[shown];
@@ -319,6 +347,11 @@ export function buildFinishes(rig: SceneRig, section: HTMLElement) {
     shown = next;
   };
   let hinted = false;
+  const unhint = () => {
+    if (hinted) return;
+    hinted = true;
+    gsap.to(tips, { opacity: 0, duration: 0.5, ease: "power2.out" });
+  };
   let active = -1;
   const widen = (k: number) => {
     if (k === active) return;
@@ -335,9 +368,7 @@ export function buildFinishes(rig: SceneRig, section: HTMLElement) {
       onUpdate: draw,
     });
     roll(k + 1);
-    if (k < 0 || hinted) return;
-    hinted = true;
-    gsap.to(tips, { opacity: 0, duration: 0.5, ease: "power2.out" });
+    if (k >= 0) unhint();
   };
   // The store's finish on the watch, one change at a time (the latest
   // waits for the one running). Picked from the strips: the lines out to
@@ -347,7 +378,6 @@ export function buildFinishes(rig: SceneRig, section: HTMLElement) {
   // after. Changed in the row: one turn of the watch as its finish, the
   // theme, the name and the line change. None (?debug=finishes): the
   // strips again, as first seen.
-  const { order } = strips;
   const pass = lightPass(rig, choice.sweep);
   const text = { duration: 0.8, ease: TIME.text.ease };
   let busy: gsap.core.Timeline | null = null;
@@ -400,6 +430,7 @@ export function buildFinishes(rig: SceneRig, section: HTMLElement) {
     check(k);
     gsap.set(stops[k], { yPercent: 0, opacity: 1 });
     roll(k + 1);
+    unhint();
     const { duration, ease } = choice.turn;
     busy = gsap
       .timeline({
@@ -445,7 +476,7 @@ export function buildFinishes(rig: SceneRig, section: HTMLElement) {
   };
   function sync() {
     if (busy || !ready) return;
-    const name = getFinish();
+    const name = getFinish() ?? (tap ? choice.default : null);
     const k = name ? order.indexOf(name) : -1;
     if (k === state.pick) return;
     if (k < 0) unpick();
@@ -489,7 +520,7 @@ export function buildFinishes(rig: SceneRig, section: HTMLElement) {
   // chosen (a resize): as left, at once.
   if (open) clock.progress(1);
   const chosen = getFinish();
-  if (chosen) {
+  if (chosen && !tap) {
     choose(order.indexOf(chosen));
     for (const tween of gsap.getTweensOf([state.shares, ...words, ...tips])) {
       tween.progress(1);
@@ -509,6 +540,7 @@ export function buildFinishes(rig: SceneRig, section: HTMLElement) {
     clock.kill();
     busy?.kill();
     unsubscribe();
+    choices.removeAttribute("data-stack");
     pass.kill();
     rig.sweep(0, 0);
     gsap.killTweensOf([state.shares, ...words, ...tips]);

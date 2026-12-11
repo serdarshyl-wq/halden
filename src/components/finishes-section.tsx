@@ -10,6 +10,7 @@ import {
 import { BRACELET } from "@/config/bracelet";
 import { FINISHES } from "@/config/finishes";
 import content from "@/content/finishes.json";
+import { getFinish, setFinish, useFinish } from "@/lib/finish-store";
 import { reached, useIntro } from "@/lib/intro-store";
 import { useSceneRig } from "@/lib/scene-rig";
 import { Feature, FEATURE_PLACE } from "./feature";
@@ -70,12 +71,41 @@ const SECTION_STYLE = {
 } as CSSProperties;
 
 const REDUCED = "(prefers-reduced-motion: reduce)";
+// Touch screens, with no hover to compare by.
+const TAP = "(hover: none)";
 const noChange = () => () => {};
-const onMotionChange = (change: () => void) => {
-  const query = matchMedia(REDUCED);
+const onMediaChange = (media: string) => (change: () => void) => {
+  const query = matchMedia(media);
   query.addEventListener("change", change);
   return () => query.removeEventListener("change", change);
 };
+const onMotionChange = onMediaChange(REDUCED);
+const onTapChange = onMediaChange(TAP);
+
+// Without the scene, under the title: the finish to make it, chosen from
+// the row at once; the default once the section is reached, as in the
+// scene.
+function StaticPick() {
+  const finish = useFinish();
+  const place = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const observer = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) return;
+      observer.disconnect();
+      if (!getFinish()) setFinish(FINISHES.choice.default);
+    });
+    observer.observe(place.current!);
+    return () => observer.disconnect();
+  }, []);
+  return (
+    <div ref={place} className="mt-16 flex flex-col items-center gap-9">
+      <p className="text-[clamp(2rem,2.3vw,2.75rem)] leading-[1.25] font-[350] tracking-[-0.01em]">
+        {content.pick[0]} {finish ?? FINISHES.choice.default}.
+      </p>
+      <FinishesRow scene={false} />
+    </div>
+  );
+}
 
 export function FinishesSection() {
   const section = useRef<HTMLElement>(null);
@@ -88,6 +118,11 @@ export function FinishesSection() {
     () => false,
   );
   const scene = webgl && motion;
+  const tap = useSyncExternalStore(
+    onTapChange,
+    () => matchMedia(TAP).matches,
+    () => false,
+  );
   const debug = useSyncExternalStore(
     noChange,
     () => new URLSearchParams(location.search).get("debug") === "finishes",
@@ -102,7 +137,7 @@ export function FinishesSection() {
     let live = true;
     const build = () => {
       cleanup();
-      cleanup = buildFinishes(rig, section.current!);
+      cleanup = buildFinishes(rig, section.current!, tap);
     };
     const onResize = () => {
       clearTimeout(timer);
@@ -119,7 +154,7 @@ export function FinishesSection() {
       removeEventListener("resize", onResize);
       cleanup();
     };
-  }, [scene, opened, rig]);
+  }, [scene, opened, rig, tap]);
 
   return (
     <section
@@ -151,6 +186,7 @@ export function FinishesSection() {
           />
         )}
         {scene &&
+          !tap &&
           EDGE.map((place) => (
             <div
               key={place}
@@ -186,6 +222,7 @@ export function FinishesSection() {
               {content.title[1]}
             </span>
           </h2>
+          {!scene && <StaticPick />}
         </div>
 
         {scene ? (
@@ -232,13 +269,13 @@ export function FinishesSection() {
                   ))}
                 </div>
               )}
-              <FinishesRow className={ROW_PLACE} />
+              <FinishesRow scene className={ROW_PLACE} />
             </div>
             <ul
               data-hint
               className="absolute bottom-3 left-1/2 flex -translate-x-1/2 font-mono text-[0.6875rem] font-[450] tracking-[0.2em] whitespace-nowrap text-fg/45 uppercase opacity-0"
             >
-              {content.hint.map((item) => (
+              {(tap ? content.hintTouch : content.hint).map((item) => (
                 <li key={item} className={DOT}>
                   {item}
                 </li>
