@@ -42,7 +42,7 @@ export function FinishesRow({ className }: { className: string }) {
         role="radiogroup"
         aria-label="Finish"
         onKeyDown={onKeyDown}
-        className="flex items-center font-mono text-[0.9375rem] leading-none font-[500] tracking-[0.2em] whitespace-nowrap uppercase opacity-0"
+        className="-mr-[0.2em] flex items-center font-mono text-[0.9375rem] leading-none font-[500] tracking-[0.2em] whitespace-nowrap uppercase opacity-0"
       >
         {FINISHES.strips.order.map((name, i) => (
           <Fragment key={name}>

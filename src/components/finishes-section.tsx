@@ -43,9 +43,11 @@ const PICK = {
   last: "absolute top-(--case-y) left-(--case-right) -translate-y-1/2 overflow-clip whitespace-nowrap",
 };
 const WORD = "col-start-1 row-start-1";
-// Picked, the finish's line under its name, as wide as the page leaves it.
-const LINE_PLACE =
-  "absolute top-[calc(var(--case-y)+var(--pick)*0.44+1.25rem)] right-(--pick-edge) left-(--case-right) grid";
+// Picked, under each half: the finish's line under its name, as wide as
+// the page leaves it; the row of finishes under "Make it", flush with it.
+const UNDER = "absolute top-[calc(var(--case-y)+var(--pick)*0.44+1.25rem)]";
+const LINE_PLACE = `${UNDER} right-(--pick-edge) left-(--case-right) grid`;
+const ROW_PLACE = `${UNDER} right-[calc(100%-var(--case-left))]`;
 const LINE =
   "col-start-1 row-start-1 text-[1.375rem] leading-[1.35] font-[300] text-pretty text-fg-muted opacity-0";
 
@@ -231,7 +233,7 @@ export function FinishesSection() {
                 </li>
               ))}
             </ul>
-            <FinishesRow className="absolute bottom-4 left-1/2 -translate-x-1/2" />
+            <FinishesRow className={ROW_PLACE} />
             {/* Each finish's line and meta, read with its choice. */}
             <div data-strips role="radiogroup" aria-label="Finish" inert>
               {content.features.map((feature, i) => (
