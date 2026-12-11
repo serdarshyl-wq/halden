@@ -25,7 +25,7 @@ const SPRING = { stiffness: 240, damping: 18, mass: 0.6 };
 
 // Hold to slow time: pressed (pointer, Space or Enter), the calibre eases
 // to its slow scale; let go, back. In the ring a small balance swings with
-// the real one, so it slows with it; held, the ring fills in gold, each
+// the real one, so it slows with it; held, the ring fills in the accent, each
 // beat sends a ring out and the label turns over to `held`, over the time
 // scale. A button of its own, so touch scrolling elsewhere is untouched.
 export function SlowControl({

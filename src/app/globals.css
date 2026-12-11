@@ -3,10 +3,11 @@
 @theme {
   --color-white: #ffffff;
   --color-black: #000000;
-  --color-accent: #c8a96a;
+  /* The accent, steel blue: on the dark ground, and (dark) on the light. */
+  --color-accent: #8c9dbf;
   --color-ink: #0e0c0a;
   --color-paper: #f5f2ec;
-  --color-accent-dark: #7a5c24;
+  --color-accent-dark: #27365c;
 
   /* A whole word slides in from the left edge of its clipping window; 105%
      because tight tracking lets the last letter overhang its box. */

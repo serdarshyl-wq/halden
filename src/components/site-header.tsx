@@ -40,7 +40,7 @@ const STYLE = {
 
 const FOCUS =
   "focus-visible:outline-1 focus-visible:outline-offset-8 focus-visible:outline-accent";
-// The current section's link at full strength, a gold rule drawn under it.
+// The current section's link at full strength, an accent rule drawn under it.
 // Hover fades opacity, not colour: the colour follows the scrubbed theme.
 const LINK = `relative text-fg opacity-70 transition-opacity duration-300 hover:opacity-100 aria-[current]:opacity-100 after:absolute after:inset-x-0 after:-bottom-2 after:h-px after:origin-left after:scale-x-0 after:bg-accent after:transition-transform after:duration-500 after:ease-(--header-ease) aria-[current]:after:scale-x-100 ${FOCUS}`;
 

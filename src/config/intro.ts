@@ -84,7 +84,7 @@ export const INTRO = {
   timing: {
     minDuration: 1.8,
     stallTimeout: 20,
-    // The gold line trails the real progress by about this long (seconds),
+    // The accent line trails the real progress by about this long (seconds),
     // and holds at loadingCap until the first frame is drawn.
     fillLag: 0.6,
     loadingCap: 0.96,

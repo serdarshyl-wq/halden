@@ -305,7 +305,7 @@ export function Intro({ files, images }: { files: Asset[]; images: Asset[] }) {
       />
       <div
         ref={glow}
-        className="absolute inset-x-0 top-(--horizon) h-px -translate-y-1/2 bg-accent opacity-0 shadow-[0_0_14px_2px_rgb(200_169_106/0.7)] transition-[transform,opacity] ease-linear [transform:scaleX(0)]"
+        className="absolute inset-x-0 top-(--horizon) h-px -translate-y-1/2 bg-accent opacity-0 shadow-[0_0_14px_2px_color-mix(in_oklab,var(--color-accent)_70%,transparent)] transition-[transform,opacity] ease-linear [transform:scaleX(0)]"
       />
       <div
         ref={line}

@@ -49,7 +49,7 @@ const tint = (words: string) =>
 const FINISH_DOT: Record<string, string> = {
   Graphite: "bg-[#3d3d42]",
   Steel: "bg-[#b3b7bd]",
-  Gold: "bg-accent",
+  Gold: "bg-[#c8a96a]",
 };
 const DOT = "not-first:before:mx-3 not-first:before:content-['·']";
 
