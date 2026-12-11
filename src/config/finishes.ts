@@ -9,7 +9,7 @@ export const FINISHES = {
   length: SPLIT + 3,
 
   // The Bracelet's closing (held pinned under this section's first screen)
-  // leaves: its words out to either side, the finishes' line sinking.
+  // leaves: its words out to either side.
   exit: { at: 0.05, length: 0.35, shift: 6, ease: "power2.in" },
 
   // For the title the camera pulls back from the closing's front to
@@ -20,8 +20,8 @@ export const FINISHES = {
   // Compared, the watch comes in as the strips form, its dial `dial` of
   // the screen's height. The case and its lugs (their nearer front drawn
   // `front` times larger) keep `clear` px under the header and over the
-  // names, `gap` px under the lugs; the edges reach `over` px past them.
-  compare: { dial: 0.6, front: 1.02, clear: 12, gap: 10, over: 24 },
+  // hint; the edges reach `over` px past them.
+  compare: { dial: 0.6, front: 1.02, clear: 12, over: 24 },
 
   // The title beat: the label, the title either side of the case (`gap`
   // of the page's width off it), the intro's halves under it; in from
@@ -31,18 +31,19 @@ export const FINISHES = {
   // Past `at` two lines come down over `length` s, on their own clock
   // (back up if scrolled back over it), each strip's finish coming in
   // behind them as the watch comes in; the title leaves as they start,
-  // `leave` vw outwards, the names come in from `names` of the way.
-  split: { at: SPLIT, length: 1.2, ease: "power2.inOut", leave: 3, names: 0.6 },
+  // `leave` vw outwards.
+  split: { at: SPLIT, length: 1.2, ease: "power2.inOut", leave: 3 },
 
   // The strips, left to right, as shares of the case's width: even, or
   // the one under the pointer at `wide`, the others halving the rest;
-  // eased over `duration` s. The other names dim to `dim`.
+  // eased over `duration` s; its name comes in `slide` px out from the
+  // case.
   strips: {
     order: ["Graphite", "Steel", "Gold"],
     wide: 0.5,
     duration: 0.7,
     ease: "power3.out",
-    dim: 0.3,
+    slide: 12,
   },
 
   // While the strips are up the watch sways ±`angle` degrees about its

@@ -10,8 +10,8 @@ const EVEN = 1 / 3;
 // the Bracelet's closing leaves, the camera pulls back as the title rises
 // in either side of the case; past a threshold two lines come down on
 // their own clock and split the watch into its three finishes as it comes
-// in, the title leaving, the names coming in under it. The strip under the
-// pointer widens.
+// in, the title leaving. The strip under the pointer widens, its name
+// beside the case.
 export function buildFinishes(rig: SceneRig, section: HTMLElement) {
   const bracelet = document.querySelector<HTMLElement>("#bracelet")!;
   const closing = bracelet.querySelector<HTMLElement>("[data-closing]")!;
@@ -20,7 +20,6 @@ export function buildFinishes(rig: SceneRig, section: HTMLElement) {
       "[data-beat='light'] [data-lines]",
     ),
   ];
-  const row = bracelet.querySelector<HTMLElement>("[data-finishes] > p")!;
   const header = document.querySelector<HTMLElement>("header")!;
   const stage = section.firstElementChild as HTMLElement;
   const title = stage.querySelector<HTMLElement>("[data-beat='title']")!;
@@ -39,22 +38,22 @@ export function buildFinishes(rig: SceneRig, section: HTMLElement) {
   };
   rig.finishes = state;
 
-  // The case's room and the lines' reach, between the header and the hint
-  // (the names' row over it); measured on refresh, not on scroll.
-  const { clear, gap: under, over } = FINISHES.compare;
+  // The case's room and the lines' reach, between the header and the hint;
+  // measured on refresh, not on scroll.
+  const { clear, over } = FINISHES.compare;
   let reach = [0, 0];
   let height = 0;
   const measure = () => {
     height = stage.clientHeight;
     const top = header.offsetHeight;
     const bottom = hint.offsetTop;
-    state.room = [top + clear, bottom - clear - names[0].offsetHeight - under];
+    state.room = [top + clear, bottom - clear];
     reach = [top + clear / 2, bottom - clear / 2];
   };
 
-  // The edges, the names between them and the choice's strips, from the
-  // scene's update; the title either side of the case, level with it. The
-  // lines run past the case, drawn as the strips' front passes.
+  // The edges and the choice's strips, from the scene's update; the title
+  // and the names either side of the case, level with it. The lines run
+  // past the case, drawn as the strips' front passes.
   const gap = FINISHES.title.gap * section.clientWidth;
   const px = (name: string, value: number) =>
     stage.style.setProperty(name, `${value}px`);
@@ -67,7 +66,6 @@ export function buildFinishes(rig: SceneRig, section: HTMLElement) {
     px("--case-left", left - gap);
     px("--case-right", right + gap);
     px("--case-y", (top + bottom) / 2);
-    px("--name-y", bottom + under);
     const from = Math.max(top - over, reach[0]);
     const length = Math.min(bottom + over, reach[1]) - from;
     px("--line-top", from);
@@ -78,7 +76,7 @@ export function buildFinishes(rig: SceneRig, section: HTMLElement) {
   };
 
   // The lines down, on their own clock: the title goes outwards as they
-  // start, the names come in on the way, the hint after.
+  // start, the hint comes in after.
   const { exit, camera, split, strips } = FINISHES;
   const clock = gsap
     .timeline({ paused: true, onUpdate: draw })
@@ -100,12 +98,6 @@ export function buildFinishes(rig: SceneRig, section: HTMLElement) {
       },
       0,
     )
-    .fromTo(
-      names,
-      { opacity: 0 },
-      { opacity: 1, duration: 0.8, stagger: 0.1, ease: "power2.out" },
-      split.length * split.names,
-    )
     .fromTo(hint, { opacity: 0 }, { opacity: 1, duration: 0.6 }, split.length);
   let open = false;
 
@@ -123,8 +115,7 @@ export function buildFinishes(rig: SceneRig, section: HTMLElement) {
     },
   });
 
-  // The Bracelet's closing: its words out to either side, the finishes'
-  // line sinks (not what its own light pass drives).
+  // The Bracelet's closing: its words out to either side.
   timeline
     .fromTo(
       sides,
@@ -142,12 +133,6 @@ export function buildFinishes(rig: SceneRig, section: HTMLElement) {
       { opacity: 0, duration: exit.length, ease: exit.ease },
       exit.at,
     )
-    .fromTo(
-      row,
-      { yPercent: 0, opacity: 1 },
-      { yPercent: 60, opacity: 0, duration: exit.length, ease: exit.ease },
-      exit.at,
-    )
     .to(
       state,
       { frame: 1, duration: camera.length, ease: camera.ease },
@@ -160,12 +145,14 @@ export function buildFinishes(rig: SceneRig, section: HTMLElement) {
   draw();
   const splits = beat(timeline, title, FINISHES.title.at, FINISHES.title.lit);
 
-  // The strip under the pointer (or focus) widens, its name with it, full,
-  // the others dim; back to even as it leaves. The first one sends the
-  // hint away.
+  // The strip under the pointer (or focus) widens and its name comes out
+  // from the case, the others' go; back to even as it leaves. The first one
+  // sends the hint away.
+  const { wide, duration, ease, slide } = strips;
+  const away = (i: number) => (i < 2 ? slide : -slide);
+  gsap.set(names, { x: away });
   let hinted = false;
   const widen = (k: number) => {
-    const { wide, duration, ease, dim } = strips;
     const share = (i: number) =>
       k < 0 ? EVEN : i === k ? wide : (1 - wide) / 2;
     gsap.to(state.shares, {
@@ -178,7 +165,8 @@ export function buildFinishes(rig: SceneRig, section: HTMLElement) {
       onUpdate: draw,
     });
     gsap.to(names, {
-      "--alpha": (i: number) => `${(k < 0 || i === k ? 1 : dim) * 100}%`,
+      opacity: (i: number) => (i === k ? 1 : 0),
+      x: (i: number) => (i === k ? 0 : away(i)),
       duration,
       ease,
       overwrite: true,
@@ -220,8 +208,8 @@ export function buildFinishes(rig: SceneRig, section: HTMLElement) {
     gsap.killTweensOf([state.shares, ...names, ...tips]);
     for (const remove of handlers) remove();
     for (const split of splits) split.revert();
-    gsap.set([...sides, closing, row, title, ...leaving, ...names, hint], {
-      clearProps: "transform,opacity,--alpha",
+    gsap.set([...sides, closing, title, ...leaving, ...names, hint], {
+      clearProps: "transform,opacity",
     });
     gsap.set(tips, { clearProps: "opacity" });
   };

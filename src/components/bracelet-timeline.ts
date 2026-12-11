@@ -39,12 +39,10 @@ export function buildBracelet(rig: SceneRig, section: HTMLElement) {
   rig.bracelet = state;
 
   // The light's pass over the watch facing the page, on its own clock: the
-  // band from over the dial to under it; each word full as it passes, the
-  // finishes' line rising in after.
+  // band from over the dial to under it; each word full as it passes.
   const pass = BRACELET.close.sweep;
   const { text } = TIME;
   const words = [...light.querySelectorAll<HTMLElement>("[data-lines]")];
-  const finishes = section.querySelector<HTMLElement>("[data-finishes]")!;
   const band = { at: pass.from, strength: 0 };
   const sweep = gsap
     .timeline({
@@ -67,12 +65,6 @@ export function buildBracelet(rig: SceneRig, section: HTMLElement) {
       band,
       { strength: 0, duration: pass.length / 4, ease: "sine.in" },
       (pass.length * 3) / 4,
-    )
-    .fromTo(
-      finishes,
-      { opacity: 0, yPercent: 60 },
-      { opacity: 1, yPercent: 0, duration: pass.row, ease: text.ease },
-      pass.length,
     );
   words.forEach((word, i) => {
     const full = pass.words[i] * pass.length;
@@ -238,10 +230,9 @@ export function buildBracelet(rig: SceneRig, section: HTMLElement) {
     sweep.kill();
     rig.sweep(0, 0);
     for (const split of splits) split.revert();
-    gsap.set(
-      [...halves, stats, intro, sides, choose, light, ...words, finishes],
-      { clearProps: "transform,opacity" },
-    );
+    gsap.set([...halves, stats, intro, sides, choose, light, ...words], {
+      clearProps: "transform,opacity",
+    });
     gsap.set(stage.querySelectorAll("[data-stop]"), { clearProps: "opacity" });
   };
 }

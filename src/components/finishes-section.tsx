@@ -34,13 +34,14 @@ const PLACE = {
 // The strips' edges: hairlines past the case, drawn from the top.
 const EDGE = ["left-(--edge-1)", "left-(--edge-2)"];
 
-// Each strip's name, centred under it, under the lugs; dimmed by --alpha.
+// The hovered strip's name, beside the case, level with it: Graphite and
+// Steel on its left, Gold on its right.
 const NAME =
-  "absolute top-(--name-y) -translate-x-1/2 pl-[0.24em] font-mono text-[0.875rem] leading-none font-[600] tracking-[0.24em] whitespace-nowrap text-fg/(--alpha) uppercase opacity-0 [--alpha:100%]";
+  "absolute top-(--case-y) -translate-y-1/2 font-mono text-[0.875rem] leading-none font-[600] tracking-[0.24em] whitespace-nowrap uppercase opacity-0";
 const NAME_PLACE = [
-  "left-[calc((var(--rim-left)+var(--edge-1))/2)]",
-  "left-[calc((var(--edge-1)+var(--edge-2))/2)]",
-  "left-[calc((var(--edge-2)+var(--rim-right))/2)]",
+  "right-[calc(100%-var(--case-left))] -mr-[0.24em]",
+  "right-[calc(100%-var(--case-left))] -mr-[0.24em]",
+  "left-(--case-right)",
 ];
 
 // The choice: a strip of the watch each, between its edges.

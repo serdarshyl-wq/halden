@@ -32,7 +32,6 @@
     }
   ],
   "closing": { "lead": "Now choose", "rows": [["how it", "catches"], ["the", "light."]] },
-  "finishes": { "names": ["Graphite", "Steel", "Gold"], "shown": "Gold" },
   "stats": [
     {
       "value": 3,

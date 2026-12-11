@@ -118,8 +118,7 @@ export const BRACELET = {
   // `at`): a band `width` mm high, at `strength`, from `from` mm over the
   // dial's centre to as far under it, surfaces facing up catching it up
   // to `facing` mm early. The words are full with it at `words` (shares
-  // of it, "light." as it crosses the dial's centre, half way); then the
-  // finishes' line rises in over `row` s.
+  // of it, "light." as it crosses the dial's centre, half way).
   // Seen from the front, the road's light would leave the polished centre
   // links and the ends' centres dark: over `open` theirs turns to `light`
   // (`tilt`, `turn` in degrees, as `env`'s), at `gain` of its intensity.
@@ -134,7 +133,7 @@ export const BRACELET = {
     open: [0.58, 0.94],
     lead: [0.36, 0.62],
     lines: 0.84,
-    sweep: { at: 0.9, length: 1.5, width: 2, strength: 1.2, from: 40, facing: 10, words: [0.2, 0.32, 0.42, 0.5], row: 0.8 },
+    sweep: { at: 0.9, length: 1.5, width: 2, strength: 1.2, from: 40, facing: 10, words: [0.2, 0.32, 0.42, 0.5] },
     light: { centre: { tilt: 180, turn: 0, gain: 0.75 }, ends: { tilt: -30, turn: 90, gain: 0.75 } },
   },
 

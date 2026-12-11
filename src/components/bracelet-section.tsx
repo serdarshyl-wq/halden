@@ -44,13 +44,6 @@ const CLOSING_WORDS = content.closing.rows.flat();
 const tint = (words: string) =>
   words === CLOSING_WORDS.at(-1) ? "text-accent-text" : "";
 
-// The finishes, a line to read (the choice is Finishes'): each with a dot
-// of its colour, the one shown in the accent, underlined.
-const FINISH_DOT: Record<string, string> = {
-  Graphite: "bg-[#3d3d42]",
-  Steel: "bg-[#b3b7bd]",
-  Gold: "bg-[#c8a96a]",
-};
 const DOT = "not-first:before:mx-3 not-first:before:content-['·']";
 
 // In the scene the intro's halves stand out at the screen's sides, on the
@@ -98,34 +91,6 @@ function Lines({ lines }: { lines: string[] }) {
       <span className="block">{line}</span>
     </Fragment>
   ));
-}
-
-function Finishes() {
-  const { names, shown } = content.finishes;
-  return (
-    <p className="flex items-center justify-center font-mono text-[0.9375rem] font-[500] tracking-[0.2em] whitespace-nowrap uppercase">
-      {names.map((name) => (
-        <span
-          key={name}
-          className="flex items-center text-fg-muted not-first:before:mx-4 not-first:before:content-['·']"
-        >
-          <span
-            aria-hidden
-            className={`mr-2.5 size-1.5 rounded-full ${FINISH_DOT[name]}`}
-          />
-          <span
-            className={
-              name === shown
-                ? "text-accent-text underline decoration-1 underline-offset-[0.5em]"
-                : ""
-            }
-          >
-            {name}
-          </span>
-        </span>
-      ))}
-    </p>
-  );
 }
 
 export function BraceletSection() {
@@ -291,14 +256,6 @@ export function BraceletSection() {
             </span>
           </p>
         )}
-        {scene && (
-          <div
-            data-finishes
-            className="absolute inset-x-0 bottom-[3.5%] opacity-0"
-          >
-            <Finishes />
-          </div>
-        )}
 
         {/* The figures: in the scene for now read only, until the measures
           come in. */}
@@ -326,9 +283,6 @@ export function BraceletSection() {
                   ))}
                 </span>
               </p>
-              <div className="mt-10">
-                <Finishes />
-              </div>
             </>
           )}
           <Stats stats={content.stats} className={STATS_PLACE.stack} />
