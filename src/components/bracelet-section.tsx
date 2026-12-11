@@ -37,11 +37,11 @@ const CLOSING_SIDE = {
 };
 const DOT = "not-first:before:mx-3 not-first:before:content-['·']";
 
-// In the scene the intro's halves stand either side of the screen, level
-// with its middle, once the title on the ground has been read.
+// In the scene the intro's halves stand out at the screen's sides, on the
+// paper over the horizon, once the title on the ground has been read.
 const HALF = {
-  left: "absolute top-1/2 left-[8vw] -translate-y-1/2",
-  right: "absolute top-1/2 right-[8vw] -translate-y-1/2 text-right",
+  left: "absolute top-[26%] left-[5vw] -translate-y-1/2",
+  right: "absolute top-[26%] right-[5vw] -translate-y-1/2 text-right",
 };
 
 // A stop's caption, on the paper over the horizon on its side: a mono
