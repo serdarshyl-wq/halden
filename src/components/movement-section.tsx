@@ -13,6 +13,7 @@ import { TIME } from "@/config/time";
 import content from "@/content/movement.json";
 import { reached, useIntro } from "@/lib/intro-store";
 import { useSceneRig } from "@/lib/scene-rig";
+import { onLayoutResize } from "@/lib/resize";
 import { inTurn } from "@/lib/turns";
 import { INTRO } from "@/config/intro";
 import { Feature, FEATURE_PLACE } from "./feature";
@@ -156,10 +157,10 @@ export function MovementSection() {
       cleanup();
       cleanup = buildMovement(rig, section.current!);
     };
-    const onResize = () => {
+    const onResize = onLayoutResize(() => {
       clearTimeout(timer);
       timer = window.setTimeout(build, 200);
-    };
+    });
     document.fonts.ready.then(() =>
       inTurn(() => {
         if (!live) return;

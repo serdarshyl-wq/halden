@@ -12,6 +12,7 @@ import content from "@/content/specs.json";
 import { type FinishName, useFinish } from "@/lib/finish-store";
 import { reached, useIntro } from "@/lib/intro-store";
 import { useSceneRig } from "@/lib/scene-rig";
+import { onLayoutResize } from "@/lib/resize";
 import { inTurn } from "@/lib/turns";
 import { ReserveBlock } from "./reserve-block";
 import { SpecsDebug } from "./specs-debug";
@@ -105,10 +106,10 @@ export function SpecsSection() {
       cleanup();
       cleanup = buildSpecs(rig, section.current!);
     };
-    const onResize = () => {
+    const onResize = onLayoutResize(() => {
       clearTimeout(timer);
       timer = window.setTimeout(build, 200);
-    };
+    });
     document.fonts.ready.then(() =>
       inTurn(() => {
         if (!live) return;

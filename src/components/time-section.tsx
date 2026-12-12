@@ -11,6 +11,7 @@ import { TIME } from "@/config/time";
 import content from "@/content/time.json";
 import { reached, useIntro } from "@/lib/intro-store";
 import { useSceneRig } from "@/lib/scene-rig";
+import { onLayoutResize } from "@/lib/resize";
 import { inTurn } from "@/lib/turns";
 import { META } from "./meta";
 import { Feature, FEATURE_PLACE } from "./feature";
@@ -93,10 +94,10 @@ export function TimeSection() {
       cleanup();
       cleanup = buildTime(rig, section.current!, debug.current);
     };
-    const onResize = () => {
+    const onResize = onLayoutResize(() => {
       clearTimeout(timer);
       timer = window.setTimeout(build, 200);
-    };
+    });
     document.fonts.ready.then(() =>
       inTurn(() => {
         if (!live) return;

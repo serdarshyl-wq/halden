@@ -13,6 +13,7 @@ import content from "@/content/bracelet.json";
 import { STOPS } from "@/lib/bracelet-plan";
 import { reached, useIntro } from "@/lib/intro-store";
 import { useSceneRig } from "@/lib/scene-rig";
+import { onLayoutResize } from "@/lib/resize";
 import { inTurn } from "@/lib/turns";
 import { BraceletDebug } from "./bracelet-debug";
 import { buildBracelet } from "./bracelet-timeline";
@@ -121,10 +122,10 @@ export function BraceletSection() {
       cleanup();
       cleanup = buildBracelet(rig, section.current!);
     };
-    const onResize = () => {
+    const onResize = onLayoutResize(() => {
       clearTimeout(timer);
       timer = window.setTimeout(build, 200);
-    };
+    });
     document.fonts.ready.then(() =>
       inTurn(() => {
         if (!live) return;
