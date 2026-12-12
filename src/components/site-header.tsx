@@ -164,6 +164,7 @@ export function SiteHeader() {
       ref={bar}
       style={style}
       data-theme={active?.theme}
+      data-tone
       className={`site-header pointer-events-none fixed inset-x-0 top-0 z-50 pt-9 font-mono text-[0.8125rem] font-[450] tracking-[0.2em] uppercase ${SIZE}`}
     >
       <nav

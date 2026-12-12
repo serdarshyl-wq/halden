@@ -30,7 +30,13 @@ import { blendViews, createBracelet, type View } from "./bracelet";
 import { sampleCurve } from "./curve";
 import { createFinish, finishAt } from "./finish";
 import { createMechanism } from "./mechanism";
-import { CAMERA, frame, frameHeight, framing } from "./frame";
+import {
+  CAMERA,
+  frame,
+  frameHeight,
+  framing,
+  smallViewport,
+} from "./frame";
 import { rollFade } from "./roll";
 import { createShadow } from "./shadow";
 import { reflectionsOf } from "./reflections";
@@ -371,6 +377,7 @@ async function createRig(
     specs: { ortho: 0, sheet: 0, turn: 0, reserve: 0, points: [], marks: [] },
     edges: [0, 0],
     rim: [0, 0],
+    front: 0,
     eye: { z: 0, width: 0 },
     tone,
     sweep(at, strength) {
@@ -678,7 +685,7 @@ async function createRig(
           const { distance: back, near } = FINISHES.camera;
           distance = mix(distance, back * unit, f.frame);
           if (f.split > 0) {
-            const { height: h } = size.current;
+            const h = smallViewport.height;
             const [top, bottom] = f.room;
             const tan =
               (Math.tan(MathUtils.degToRad(camera.fov) / 2) * h) /
@@ -701,7 +708,7 @@ async function createRig(
         // of the canvas high (the reservation's, to the left). Near and far
         // close in around the watch.
         if (sp.ortho > 0 || sp.sheet > 0) {
-          const { height: h } = size.current;
+          const h = smallViewport.height;
           const { fov, depth } = SPECS.ortho;
           const from = Math.tan(MathUtils.degToRad(camera.fov) / 2);
           const tan =
@@ -759,7 +766,7 @@ async function createRig(
         const shift =
           box[1] < top ? top - box[1] : box[3] > bottom ? bottom - box[3] : 0;
         if (shift) {
-          framing.y += shift / height;
+          framing.y += shift / smallViewport.height;
           frame(camera, width, height);
           camera.updateMatrixWorld();
           box[1] += shift;
@@ -787,6 +794,9 @@ async function createRig(
           rig.edges[i] = mix(x, i < f.pick ? -1 : width + 1, f.spread);
         });
       }
+      // The strips' front, down the whole canvas (under a hidden address
+      // bar too).
+      rig.front = f.split * height;
       const cut = f.split > 0 && f.spread < 1;
       strips?.show(cut);
       if (f.split > 0) {
@@ -805,7 +815,7 @@ async function createRig(
         camera.lookAt(aim);
         camera.updateMatrixWorld();
         if (cut)
-          strips?.cut(camera, rig.edges, f.split * height, width, height);
+          strips?.cut(camera, rig.edges, rig.front, width, height);
       }
       // Specs: its points on the watch as turned, on the canvas.
       if (sp.points.length) {

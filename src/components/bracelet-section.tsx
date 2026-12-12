@@ -237,7 +237,11 @@ export function BraceletSection() {
           ))}
 
         {scene && (
-          <p data-closing className={`absolute inset-0 ${CLOSING_SCENE}`}>
+          <p
+            data-closing
+            data-tone
+            className={`absolute inset-0 text-fg ${CLOSING_SCENE}`}
+          >
             <span data-beat="choose" className="opacity-0">
               <span data-lines className={CLOSING_LEAD}>
                 {content.closing.lead}

@@ -11,6 +11,7 @@ import {
 import type { FinishesState, SceneRig } from "@/lib/scene-rig";
 import { beat } from "./beat";
 import { lightPass } from "./light-pass";
+import { setTheme } from "./page-theme";
 
 const EVEN = 1 / 3;
 
@@ -83,8 +84,13 @@ export function buildFinishes(
   rig.finishes = state;
   // The page's theme as the pick leaves it, over the comparison only; as
   // the lines go back up, back to Movement's, wherever the page is.
-  const root = document.documentElement;
+  // Mid-turn the stage takes it itself, and the Bracelet's closing, which
+  // a jump back up finds still turning.
   const look = { theme: tap ? choice.themes[order[start]] : 1 };
+  const toned = [
+    stage,
+    document.querySelector<HTMLElement>("#bracelet [data-closing]")!,
+  ];
   let themed = false;
 
   // The case's room and the lines' reach, between the header and the hint;
@@ -93,7 +99,6 @@ export function buildFinishes(
   // scroll.
   const { clear, over } = FINISHES.compare;
   let reach = [0, 0];
-  let height = 0;
   let width = 0;
   let size = 0;
   let longest = [0, 0];
@@ -102,7 +107,6 @@ export function buildFinishes(
   const px = (name: string, value: number) =>
     stage.style.setProperty(name, `${value}px`);
   const measure = () => {
-    height = stage.clientHeight;
     width = stage.clientWidth;
     size = parseFloat(getComputedStyle(title.querySelector("h2")!).fontSize);
     const em = parseFloat(getComputedStyle(pick).fontSize);
@@ -147,7 +151,7 @@ export function buildFinishes(
     const length = Math.min(bottom + over, reach[1]) - from;
     px("--line-top", from);
     px("--line-length", length);
-    const drawn = (state.split * height - from) / length;
+    const drawn = (rig.front - from) / length;
     stage.style.setProperty("--draw", String(gsap.utils.clamp(0, 1, drawn)));
     group.inert = state.split < 1 || state.pick >= 0;
     row.inert = state.split < 1 || state.pick < 0 || state.close > 0;
@@ -158,7 +162,7 @@ export function buildFinishes(
         look.theme,
         state.split,
       );
-      root.style.setProperty("--theme", String(theme));
+      setTheme(theme, toned);
     }
   };
 
@@ -581,5 +585,6 @@ export function buildFinishes(
       },
     );
     gsap.set(tips, { clearProps: "opacity" });
+    for (const el of toned) el.style.removeProperty("--theme");
   };
 }

@@ -8,6 +8,7 @@ import content from "@/content/movement.json";
 import type { MovementState, SceneRig } from "@/lib/scene-rig";
 import { beat, screens } from "./beat";
 import { fitMeta } from "./feature";
+import { clearTheme, setTheme } from "./page-theme";
 
 gsap.registerPlugin(SplitText);
 
@@ -20,7 +21,6 @@ const { text } = TIME;
 // back out to the closing. The header and counter take the colour that
 // reads over what lies behind them.
 export function buildMovement(rig: SceneRig, section: HTMLElement) {
-  const root = document.documentElement;
   const time = document.querySelector<HTMLElement>("#time")!;
   const closing = time.querySelector<HTMLElement>("[data-closing]")!;
   const stats = time.querySelector<HTMLElement>("[data-stats]")!;
@@ -58,15 +58,27 @@ export function buildMovement(rig: SceneRig, section: HTMLElement) {
   rig.movement = state;
 
   // The title follows the case, split either side of it, level with it; so
-  // does Time's closing, held right of it as the turn widens it.
+  // does Time's closing, held right of it as the turn widens it. Placed on
+  // what follows (the title's parts, the intro's halves, the closing's),
+  // not the stage: a move restyles them alone.
+  const beside = [
+    ...title.querySelectorAll<HTMLElement>(
+      "h2 [data-part], [data-words] > div",
+    ),
+    ...close.querySelectorAll<HTMLElement>("[data-closing] > [data-words]"),
+  ];
   const gap = MOVEMENT.title.gap * section.clientWidth;
   const closingGap = TIME.closing.gap * section.clientWidth;
   const draw = () => {
-    root.style.setProperty("--theme", String(state.theme));
+    // Time's leaving text has gone before its colour would turn (the root
+    // holds dark mid-turn).
+    setTheme(state.theme);
     const [left, top, right, bottom] = rig.update();
-    stage.style.setProperty("--case-left", `${left - gap}px`);
-    stage.style.setProperty("--case-right", `${right + gap}px`);
-    stage.style.setProperty("--case-y", `${(top + bottom) / 2}px`);
+    for (const el of beside) {
+      el.style.setProperty("--case-left", `${left - gap}px`);
+      el.style.setProperty("--case-right", `${right + gap}px`);
+      el.style.setProperty("--case-y", `${(top + bottom) / 2}px`);
+    }
     closing.style.setProperty("--closing-x", `${right + closingGap}px`);
     closing.style.setProperty("--closing-y", `${(top + bottom) / 2}px`);
     // Off the path the bracelet stands behind the mark: light over it.
@@ -375,6 +387,6 @@ export function buildMovement(rig: SceneRig, section: HTMLElement) {
     );
     for (const el of tones) el.style.removeProperty("--theme");
     control.inert = false;
-    root.style.removeProperty("--theme");
+    clearTheme();
   };
 }

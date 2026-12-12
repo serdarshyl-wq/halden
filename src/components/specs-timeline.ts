@@ -415,9 +415,12 @@ export function buildSpecs(rig: SceneRig, section: HTMLElement) {
   const draw = () => {
     const [left, top, right, bottom] = rig.update();
     const y = (top + bottom) / 2;
-    px(stage, "--case-left", left - away);
-    px(stage, "--case-right", right + away);
-    px(stage, "--case-y", y);
+    // On the halves, not the stage: a move restyles them alone.
+    for (const half of halves) {
+      px(half, "--case-left", left - away);
+      px(half, "--case-right", right + away);
+      px(half, "--case-y", y);
+    }
     if (parting) {
       px(finishesStage, "--case-left", left - aside);
       px(finishesStage, "--case-right", right + aside);

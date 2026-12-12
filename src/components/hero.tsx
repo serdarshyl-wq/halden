@@ -17,15 +17,18 @@ const HeroScene = dynamic(() => import("./hero-scene"), { ssr: false });
 
 // Both photo layers fill the photo's box (the page sets it), so one origin
 // (the horizon centre) keeps them aligned while the intro zooms them. The
-// camera frame has the photo's width. Leaving the hero, the Time section sets
-// --sink, --fade and --center: the photos sink with the roll (a share of the
-// camera frame's height), fade to the page colour, and move up with the
-// canvas as it centres on the camera.
+// camera frame has the photo's width.
 const STYLE = {
   "--zoom-from": INTRO.zoomFrom,
   "--zoom-origin": `50% ${(HORIZON_ROW / bgBack.height) * 100}%`,
   "--frame-ratio": IMAGE.height / IMAGE.width,
   "--drop": TIME.backdrop.drop,
+} as CSSProperties;
+// Leaving the hero, the Time section sets --sink, --fade and --center on the
+// backdrop (only what reads them restyles): the photos sink with the roll (a
+// share of the camera frame's height), fade to the page colour, and move up
+// with the canvas as it centres on the camera.
+const BACKDROP = {
   "--sink": 0,
   "--fade": 0,
   "--center": 0,
@@ -53,7 +56,9 @@ const MASK =
 
 // The stage: one screen, pinned (with the scene) under every section that
 // follows in the page. Sticky only once the intro is gone: it makes a
-// stacking context, which would sink the title under the intro.
+// stacking context, which would sink the title under the intro. The backdrop
+// runs on to the large viewport's foot: once a phone's address bar hides,
+// the scene goes on under it (the frame is composed in the small one).
 export function Hero() {
   const webgl = useIntro((s) => s.webgl);
   const pinned = useIntro((s) => s.webgl && s.phase === "done");
@@ -66,7 +71,8 @@ export function Hero() {
     >
       <div
         data-backdrop
-        className={`group absolute inset-0 overflow-hidden ${MASK}`}
+        style={BACKDROP}
+        className={`group absolute inset-0 overflow-hidden motion-safe:bottom-auto motion-safe:h-lvh ${MASK}`}
       >
         <div data-hero-zoom className={`${PHOTO} ${ZOOM}`}>
           <Image

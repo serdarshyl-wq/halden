@@ -16,13 +16,14 @@ import {
   DefaultLoadingManager,
   type PerspectiveCamera,
 } from "three";
+import { CANVAS_DPR } from "@/config/hero";
 import {
   advanceStage,
   resolveAsset,
   setIntro,
   useIntro,
 } from "@/lib/intro-store";
-import { createCamera, frame, photo } from "./frame";
+import { createCamera, frame, photo, smallViewport } from "./frame";
 import { Roll, Shadow } from "./roll";
 import { Rig } from "./scene-rig";
 import { Watch } from "./watch";
@@ -41,12 +42,12 @@ function FrameFit() {
   const { width, height } = useThree((s) => s.size);
 
   useLayoutEffect(() => {
-    const box = canvas
-      .closest("[data-backdrop]")!
-      .querySelector<HTMLElement>("[data-hero-zoom]")!;
+    const hero = canvas.closest<HTMLElement>("[data-hero]")!;
+    const box = hero.querySelector<HTMLElement>("[data-hero-zoom]")!;
     photo.left = box.offsetLeft;
     photo.top = box.offsetTop;
     photo.width = box.offsetWidth;
+    smallViewport.height = hero.clientHeight;
     frame(camera, width, height);
   }, [camera, canvas, width, height]);
 
@@ -102,7 +103,7 @@ export default function HeroScene() {
     <div className={`absolute inset-0 ${seated ? "" : "z-10"}`}>
       <Canvas
         camera={camera}
-        dpr={2}
+        dpr={CANVAS_DPR}
         frameloop="demand"
         gl={{ toneMapping: CustomToneMapping }}
       >

@@ -175,11 +175,12 @@ export function FinishesSection() {
       }`}
     >
       {/* Over the Bracelet's stage, pinned under it while its closing
-        leaves. */}
+        leaves; it takes a turning theme itself. */}
       <div
+        data-tone={scene || undefined}
         className={
           scene
-            ? "pointer-events-none sticky top-0 h-svh overflow-hidden [--draw:0]"
+            ? "pointer-events-none sticky top-0 h-svh overflow-hidden text-fg [--draw:0]"
             : "mx-auto max-w-4xl"
         }
       >

@@ -97,9 +97,9 @@ export function buildTime(
   const gap = TIME.closing.gap * stage.clientWidth;
 
   const draw = () => {
-    hero.style.setProperty("--sink", String(state.sink));
-    hero.style.setProperty("--fade", String(state.fade));
-    hero.style.setProperty("--center", String(state.center));
+    backdrop.style.setProperty("--sink", String(state.sink));
+    backdrop.style.setProperty("--fade", String(state.fade));
+    backdrop.style.setProperty("--center", String(state.center));
     backdrop.toggleAttribute("data-clear", state.fade >= 1);
 
     const [, top, right, bottom] = rig.update();

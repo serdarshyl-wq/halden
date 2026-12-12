@@ -34,6 +34,8 @@ export const ASSETS = { desktop: assets(false), touch: assets(true) };
 export const TOUCH =
   typeof window !== "undefined" && matchMedia("(hover: none)").matches;
 export const HERO_ASSETS = TOUCH ? ASSETS.touch : ASSETS.desktop;
+// The canvas's pixel ratio: a phone's GPU holds 60 fps at 1.5, not at 2.
+export const CANVAS_DPR = TOUCH ? 1.5 : 2;
 
 // What the scene needs before it can draw (the road comes later).
 export const sceneUrls = (set: typeof HERO_ASSETS) => [

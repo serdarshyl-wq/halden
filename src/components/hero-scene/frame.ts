@@ -15,11 +15,15 @@ export const CAMERA = {
 // The photo's box in the canvas, in px (the page lays it out).
 export const photo = { left: 0, top: 0, width: 0 };
 
+// The small viewport's height (px): the scenes are composed in it. The canvas
+// runs on below, under a phone's address bar once it hides.
+export const smallViewport = { height: 0 };
+
 export const frameHeight = () => (IMAGE.height * photo.width) / IMAGE.width;
 
-// Where the camera's frame sits in the canvas: on the photo, centred at
-// `center` 1. The camera's aim lands `x` / `y` of the canvas right / down of
-// where it would be.
+// Where the camera's frame sits in the canvas: on the photo, centred in the
+// small viewport at `center` 1. The camera's aim lands `x` of the canvas
+// right, `y` of the small viewport down, of where it would be.
 export const framing = { center: 0, x: 0, y: 0 };
 
 export function createCamera() {
@@ -41,11 +45,12 @@ export function frame(
   height: number,
 ) {
   const full = frameHeight();
+  const small = smallViewport.height;
   camera.setViewOffset(
     photo.width,
     full,
     -photo.left - framing.x * width,
-    ((full - height) / 2) * framing.center - framing.y * height - photo.top,
+    ((full - small) / 2) * framing.center - framing.y * small - photo.top,
     width,
     height,
   );

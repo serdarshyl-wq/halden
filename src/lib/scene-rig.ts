@@ -114,6 +114,8 @@ export type SceneRig = {
   // sides they share (no lugs, no crown), set by update(), at rest.
   edges: [number, number];
   rim: [number, number];
+  // How far down the canvas the strips have formed (px), set by update().
+  front: number;
   // Where the camera is over the bracelet (z, mm) and its width there.
   eye: { z: number; width: number };
   // Along the movement's path, what lies behind the header's left links,
