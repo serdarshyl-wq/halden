@@ -10,7 +10,7 @@ const assets = (touch: boolean) => {
   return {
     roll: touch ? "/models/halden_roll_mobile.glb" : "/models/halden_roll.glb",
     watch: touch
-      ? "/models/halden_one_mobile.glb?v=2e00800e"
+      ? "/models/halden_one_mobile.glb?v=75c36338"
       : "/models/halden_one.glb?v=843e4678",
     road: touch
       ? "/models/halden_bracelet_road_mobile.glb?v=1724e573"
