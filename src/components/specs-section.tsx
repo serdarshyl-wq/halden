@@ -32,9 +32,10 @@ const PLACE = {
 const CROSSES =
   "sticky top-0 -z-10 block h-svh w-full fill-none stroke-fg opacity-0 [stroke-opacity:var(--crosses)]";
 // Under the header the ground, then an eased fade: the bracelet melts into
-// the page. It stays under the header as the stage leaves.
+// the page. In as the bracelet lays flat (not while the stage comes up over
+// Finishes); it stays under the header as the stage leaves.
 const VEIL =
-  "absolute inset-x-0 top-0 h-[calc(var(--solid)+var(--fade))] bg-bg [mask-image:linear-gradient(to_bottom,black_var(--solid),rgb(0_0_0/0.84)_calc(var(--solid)+var(--fade)*0.25),rgb(0_0_0/0.5)_calc(var(--solid)+var(--fade)*0.5),rgb(0_0_0/0.16)_calc(var(--solid)+var(--fade)*0.75),transparent)]";
+  "absolute inset-x-0 top-0 h-[calc(var(--solid)+var(--fade))] bg-bg opacity-0 [mask-image:linear-gradient(to_bottom,black_var(--solid),rgb(0_0_0/0.84)_calc(var(--solid)+var(--fade)*0.25),rgb(0_0_0/0.5)_calc(var(--solid)+var(--fade)*0.5),rgb(0_0_0/0.16)_calc(var(--solid)+var(--fade)*0.75),transparent)]";
 
 const MONO = "font-mono uppercase";
 // Each view's list beside the watch, level with the sheet's centre: FRONT

@@ -484,6 +484,12 @@ export function buildSpecs(rig: SceneRig, section: HTMLElement) {
       ortho.at,
     )
     .fromTo(
+      veil,
+      { opacity: 0 },
+      { opacity: 1, duration: ortho.length, ease: ortho.ease },
+      ortho.at,
+    )
+    .fromTo(
       paper,
       { opacity: 0 },
       { opacity: 1, duration: SPECS.crosses.length },
