@@ -15,13 +15,16 @@ const row = (share: number) =>
   `calc(100vw * ${(bgBack.height / bgBack.width) * share})`;
 
 const STYLE = {
-  "--title-size": `calc((100vw - 2 * ${title.margin}) / ${title.lineEm})`,
+  // Widths in em; a class sets --title-size from them.
+  "--title-line": title.lineEm,
+  "--title-first-line": title.firstLineEm,
   "--title-tracking": `${title.tracking}em`,
   "--title-weight": title.weight,
   "--title-margin": title.margin,
   "--hero-scale": title.heroScale,
   "--rest-width": `${title.restEm * title.heroScale}em`,
-  "--intro-y": row(title.introY),
+  // A share of the width; a class sets --intro-y from it.
+  "--intro-row": (bgBack.height / bgBack.width) * title.introY,
   "--lead-y": row(title.leadY),
   "--rest-y": row(title.restY),
   "--melt": title.melt,
@@ -30,7 +33,8 @@ const STYLE = {
 } as CSSProperties;
 
 // Hero layout by default (and with reduced motion); the intro variant lays
-// the parts out as one centred line. Boxes are 1em tall, centred on their row.
+// the parts out as one centred line (two on phones). Boxes are 1em tall,
+// centred on their row.
 const PART =
   "absolute inline-block [transform:scale(var(--hero-scale))] intro:static intro:[transform:none]";
 const REST =
@@ -158,7 +162,7 @@ export function HeroTitle() {
       data-layout="intro"
       aria-label={title.label}
       style={STYLE}
-      className="absolute inset-x-0 top-0 z-50 text-(length:--title-size) leading-none font-(--title-weight) tracking-(--title-tracking) whitespace-nowrap uppercase intro:pt-[calc(var(--intro-y)-0.5em)] intro:text-center"
+      className="hero-title absolute inset-x-0 top-0 z-50 text-(length:--title-size) leading-none font-(--title-weight) tracking-(--title-tracking) whitespace-nowrap uppercase [--intro-y:calc(100vw*var(--intro-row))] [--title-size:calc((100vw-2*var(--title-margin))/var(--title-line))] intro:pt-[calc(var(--intro-y)-0.5em)] intro:text-center"
     >
       <span
         data-title-part
@@ -181,7 +185,7 @@ export function HeroTitle() {
       <span
         data-title-part
         aria-hidden
-        className={`${PART} ${REST} right-(--title-margin)`}
+        className={`hero-title-tail ${PART} ${REST} right-(--title-margin)`}
       >
         <Word exit="right">{title.rest[1]}</Word>{" "}
         <Word exit="right">{title.rest[2]}</Word>

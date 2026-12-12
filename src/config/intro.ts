@@ -17,11 +17,13 @@ export const INTRO = {
     restAt: [24, 48, 72],
     weight: 500,
     tracking: -0.02,
-    // Chillax at this weight and tracking, in em: the whole line, and "the
-    // rush." (re-measure if either changes). The intro line fills the page
-    // between the margins, so its size is that width over lineEm.
+    // Chillax at this weight and tracking, in em: the whole line, "the rush."
+    // and "Time without", the first of its two lines on phones (re-measure if
+    // either changes). The intro line fills the page between the margins, so
+    // its size is that width over lineEm.
     lineEm: 12.45,
     restEm: 5.044,
+    firstLineEm: 7.077,
     margin: "2.5rem",
     // The hero words are this share of the intro size; the intro size is
     // what renders, so nothing is ever scaled up.

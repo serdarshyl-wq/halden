@@ -1,6 +1,9 @@
 import type { Metadata } from "next";
 import localFont from "next/font/local";
+import type { CSSProperties } from "react";
+import { HORIZON_ROW } from "@/config/hero";
 import { LenisProvider } from "@/providers/lenis-provider";
+import bgBack from "../../public/images/halden_bg_back.webp";
 import "./globals.css";
 
 // Variable woff2: one file per family covers every weight.
@@ -31,13 +34,23 @@ export const metadata: Metadata = {
   description: "Halden One. Time without the rush. An edition of 300.",
 };
 
+// The hero photo's horizon, for the intro's line and the header's H: the
+// photo fills the width from the top, so it lies this share of the width
+// down. A device's styles may place it otherwise.
+const PAGE = {
+  "--horizon-share": HORIZON_ROW / bgBack.width,
+} as CSSProperties;
+
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
       className={`${chillax.variable} ${satoshi.variable} ${geistMono.variable} h-full antialiased [scrollbar-width:none] [&::-webkit-scrollbar]:hidden has-[[data-intro]]:overflow-hidden`}
     >
-      <body className="flex min-h-full flex-col font-primary">
+      <body
+        style={PAGE}
+        className="flex min-h-full flex-col font-primary [--horizon:calc(100vw*var(--horizon-share))]"
+      >
         <LenisProvider>{children}</LenisProvider>
       </body>
     </html>

@@ -1,4 +1,6 @@
 @import "tailwindcss";
+/* Each device's own layout, by section (Tailwind via @apply). */
+@import "../styles/mobile/intro.css";
 
 @theme {
   --color-white: #ffffff;

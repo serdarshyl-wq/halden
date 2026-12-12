@@ -8,7 +8,6 @@ import {
   useEffect,
   useState,
 } from "react";
-import { HORIZON_ROW } from "@/config/hero";
 import { INTRO } from "@/config/intro";
 import { getComparison, getFinish } from "@/lib/finish-store";
 import { reached, useIntro } from "@/lib/intro-store";
@@ -16,7 +15,6 @@ import { useReserveLink } from "@/lib/reserve";
 import { glide, useScrollLink } from "@/lib/scroll-link";
 import { MARK_BOX } from "@/lib/mark-path";
 import { PEN_PAD } from "@/lib/pen";
-import bgBack from "../../public/images/halden_bg_back.webp";
 import { Button } from "./button";
 import { HaldenMark } from "./halden-mark";
 import { MarkPen } from "./mark-pen";
@@ -37,11 +35,11 @@ const RIGHT = [
 const RESERVE = { label: "Reserve", href: "#reserve", order: RIGHT.length };
 
 // The header row is 2.5rem tall under a 2.25rem pad, so the H's centre sits
-// 3.5rem down. Through the intro it is centred in the panel under the line.
+// 3.5rem down. Through the intro it is centred in the panel under the line,
+// markScale times its 1.75rem (a device's styles may size it otherwise).
 const STYLE = {
   "--mark-scale": header.markScale,
-  "--mark-shrink": 1 / header.markScale,
-  "--mark-drop": `calc((100vw * ${HORIZON_ROW / bgBack.width} + 100svh) / 2 - 3.5rem)`,
+  "--mark-drop": "calc((var(--horizon) + 100svh) / 2 - 3.5rem)",
   "--mark-ease": header.markEase,
   "--mark-aspect": MARK_BOX.width / MARK_BOX.height,
   "--pen-pad": `${PEN_PAD}px`,
@@ -58,12 +56,15 @@ const LINK = `relative text-fg opacity-70 transition-opacity duration-300 hover:
 // the H large under the line and the links above the page.
 const DROP =
   "transition-[translate] duration-(--header-duration) ease-(--header-ease) delay-[calc(var(--order)*var(--header-step))] motion-reduce:transition-none intro:-translate-y-28";
-// Drawn large and shrunk in place, so it is never scaled up. The pen's canvas
+// Drawn large and shrunk in place, so it is never scaled up: by its header
+// height over its drawn one (atan2 divides the lengths). The pen's canvas
 // sits on the mark, padded so the stroke is not clipped.
+const SIZE =
+  "[--mark-h:calc(1.75rem*var(--mark-scale))] [--mark-shrink:tan(atan2(1.75rem,var(--mark-h)))]";
 const PLACE =
   "absolute top-1/2 left-1/2 max-w-none -translate-1/2 scale-(--mark-shrink) transition-[translate,scale] duration-(--mark-duration) ease-(--mark-ease) motion-reduce:transition-none intro:translate-y-[calc(-50%+var(--mark-drop))] intro:scale-100";
-const MARK = `${PLACE} h-[calc(1.75rem*var(--mark-scale))] w-auto`;
-const PEN = `${PLACE} h-[calc(1.75rem*var(--mark-scale)+2*var(--pen-pad))] w-[calc(1.75rem*var(--mark-scale)*var(--mark-aspect)+2*var(--pen-pad))] opacity-0 intro:opacity-100`;
+const MARK = `${PLACE} h-(--mark-h) w-auto`;
+const PEN = `${PLACE} h-[calc(var(--mark-h)+2*var(--pen-pad))] w-[calc(var(--mark-h)*var(--mark-aspect)+2*var(--pen-pad))] opacity-0 intro:opacity-100`;
 
 const order = (n: number) => ({ "--order": n }) as CSSProperties;
 const layout = (seated: boolean) => (seated ? "hero" : "intro");
@@ -153,7 +154,7 @@ export function SiteHeader() {
     <header
       style={style}
       data-theme={active?.theme}
-      className="pointer-events-none fixed inset-x-0 top-0 z-50 pt-9 font-mono text-[0.8125rem] font-[450] tracking-[0.2em] uppercase"
+      className={`site-header pointer-events-none fixed inset-x-0 top-0 z-50 pt-9 font-mono text-[0.8125rem] font-[450] tracking-[0.2em] uppercase ${SIZE}`}
     >
       <nav
         aria-label="Primary"

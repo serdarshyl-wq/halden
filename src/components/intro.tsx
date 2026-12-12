@@ -2,8 +2,7 @@
 
 import gsap from "gsap";
 import { useLenis } from "lenis/react";
-import { type CSSProperties, useEffect, useRef } from "react";
-import { HORIZON_ROW } from "@/config/hero";
+import { useEffect, useRef } from "react";
 import { INTRO } from "@/config/intro";
 import {
   advanceStage,
@@ -16,15 +15,9 @@ import {
   useIntro,
 } from "@/lib/intro-store";
 import { penTo, stopPen } from "@/lib/mark-pen";
-import bgBack from "../../public/images/halden_bg_back.webp";
 
 const { labels, hours, counterStep, title, timing: t, ease } = INTRO;
 const SEEN = "halden-intro-seen";
-
-// The hero photo fills the width from the top, so its horizon sits here.
-const STYLE = {
-  "--horizon": `calc(100vw * ${HORIZON_ROW} / ${bgBack.width})`,
-} as CSSProperties;
 
 const pad = (n: number) => String(n).padStart(2, "0");
 
@@ -291,7 +284,6 @@ export function Intro({ files, images }: { files: Asset[]; images: Asset[] }) {
   return (
     <div
       data-intro
-      style={STYLE}
       className="pointer-events-none fixed inset-0 z-40 font-mono text-[0.6875rem] font-[450] tracking-[0.24em] text-white/50 uppercase"
     >
       {/* Panels overlap by 1px under the line so no seam shows. */}
@@ -313,9 +305,9 @@ export function Intro({ files, images }: { files: Asset[]; images: Asset[] }) {
       />
 
       <div ref={chrome}>
-        <div className="absolute right-10 bottom-9 text-right max-md:inset-x-0 max-md:bottom-7 max-md:text-center">
+        <div className="intro-count absolute right-10 bottom-9 text-right">
           {phase === "error" ? (
-            <p className="flex items-center gap-4 max-md:justify-center">
+            <p className="flex items-center gap-4">
               {labels.error}
               <button
                 type="button"
@@ -333,12 +325,12 @@ export function Intro({ files, images }: { files: Asset[]; images: Asset[] }) {
               aria-valuemin={0}
               aria-valuemax={hours}
               aria-valuenow={0}
-              className="flex items-baseline gap-[0.9em] leading-none max-md:justify-center"
+              className="flex items-baseline gap-[0.9em] leading-none"
             >
               {/* The hidden copy sizes the window; the rolling values sit on it. */}
               <span
                 aria-hidden
-                className="relative inline-block overflow-hidden text-[clamp(3.5rem,5.2vw,6.5rem)] font-normal tracking-[-0.04em] text-white tabular-nums"
+                className="intro-digits relative inline-block overflow-hidden text-[clamp(3.5rem,5.2vw,6.5rem)] font-normal tracking-[-0.04em] text-white tabular-nums"
               >
                 <span className="opacity-0">00</span>
                 <span ref={digits} className="absolute inset-0">
