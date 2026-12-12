@@ -240,9 +240,10 @@ export function Watch() {
         0,
       );
     const trigger = ScrollTrigger.create({
-      // Over the screen of scroll before the Time section reaches the top.
+      // From the page's top until the Time section reaches it: the hero's
+      // svh, so a hidden address bar never starts it early.
       trigger: "#time",
-      start: "top bottom",
+      start: 0,
       end: "top top",
       scrub: true,
       animation: motion,
