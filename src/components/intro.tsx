@@ -3,6 +3,7 @@
 import gsap from "gsap";
 import { useLenis } from "lenis/react";
 import { useEffect, useRef } from "react";
+import { TOUCH } from "@/config/hero";
 import { INTRO } from "@/config/intro";
 import {
   advanceStage,
@@ -44,7 +45,14 @@ function timeScales(webgl: boolean, params: URLSearchParams) {
 const lineScale = (line: HTMLElement) =>
   new DOMMatrixReadOnly(getComputedStyle(line).transform).a;
 
-export function Intro({ files, images }: { files: Asset[]; images: Asset[] }) {
+// Files: the scene's for each device set; this device downloads its own.
+export function Intro({
+  files,
+  images,
+}: {
+  files: Record<"desktop" | "touch", Asset[]>;
+  images: Asset[];
+}) {
   const phase = useIntro((s) => s.phase);
   const opened = useIntro((s) => reached(s.stage, "opened"));
   const lenis = useLenis();
@@ -75,7 +83,11 @@ export function Intro({ files, images }: { files: Asset[]; images: Asset[] }) {
       ...(webgl ? { webgl } : { sceneReady: true }),
       pace: scale.fill,
     });
-    const stopLoading = preload(webgl ? files : [], images, t.stallTimeout);
+    const stopLoading = preload(
+      webgl ? files[TOUCH ? "touch" : "desktop"] : [],
+      images,
+      t.stallTimeout,
+    );
 
     // The line moves by CSS transition, on the compositor, so it keeps
     // gliding while the main thread parses models and compiles shaders.

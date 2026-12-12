@@ -19,7 +19,7 @@ import { type GLTF, GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { BRACELET, type FlyKey } from "@/config/bracelet";
 import { FINISHES } from "@/config/finishes";
-import { HERO_ASSETS, LIFT, ROAD } from "@/config/hero";
+import { HERO_ASSETS, LIFT } from "@/config/hero";
 import { BACK_SHOT, MOVEMENT, MOVEMENT_TURN } from "@/config/movement";
 import { SPECS } from "@/config/specs";
 import { TIME, watchPoint } from "@/config/time";
@@ -33,7 +33,7 @@ import { createMechanism } from "./mechanism";
 import { CAMERA, frame, frameHeight, framing } from "./frame";
 import { rollFade } from "./roll";
 import { createShadow } from "./shadow";
-import { createReflections } from "./reflections";
+import { reflectionsOf } from "./reflections";
 import { createStrips } from "./strips";
 import { useGltf } from "./use-gltf";
 import { bracelet, ENV_INTENSITY } from "./watch";
@@ -201,14 +201,11 @@ async function createRig(
 
   // Movement: the Graphite finish, the bracelet's poses, the contact shadow
   // drawn once in the pose the back shows, the balance's loop.
-  const finish = await createFinish(gltf, gl, camera, scene);
+  const reflections = reflectionsOf(gltf.scene);
+  const finish = await createFinish(gltf, gl, camera, scene, reflections.add);
   for (const material of finish.swapped) {
     materials.push([material, material.userData.env_gain ?? 1]);
   }
-  const reflections = createReflections(
-    materials.map(([material]) => material),
-    FINISHES.light,
-  );
   // A finish's share of the dawn's warmth, by its t (blended between).
   const warmth: number[] = [];
   for (const name of FINISHES.strips.order) {
@@ -385,7 +382,7 @@ async function createRig(
     road() {
       road ??= new GLTFLoader()
         .setMeshoptDecoder(MeshoptDecoder)
-        .loadAsync(ROAD.desktop)
+        .loadAsync(HERO_ASSETS.road)
         .then((loaded) => {
           if (!live) return;
           flat.useRoad(find(loaded.scene, "halden_bracelet_road"), (mesh) => {

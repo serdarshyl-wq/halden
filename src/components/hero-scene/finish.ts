@@ -70,12 +70,14 @@ export const finishAt = (name: string) => ORDER.indexOf(name);
 
 // Where a material's variants share a shader they are interpolated in
 // place; where one does not (the hand's lacquer, the click's polish), its
-// own copy is swapped in halfway, compiled ahead.
+// own copy is swapped in halfway, compiled ahead (`prepare` sets it up
+// first, so it compiles once).
 export async function createFinish(
   gltf: GLTF,
   gl: WebGLRenderer,
   camera: PerspectiveCamera,
   scene: Object3D,
+  prepare: (material: Physical) => void,
 ) {
   const { parser } = gltf;
   const { variants } = parser.json.extensions
@@ -126,6 +128,7 @@ export async function createFinish(
         parser.assignFinalMaterial(mesh);
         const own = mesh.material as Physical;
         mesh.material = current;
+        prepare(own);
         shown.push(own);
         swapped.add(own);
         compile.add(new ThreeMesh(mesh.geometry, own));

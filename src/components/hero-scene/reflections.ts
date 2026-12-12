@@ -1,10 +1,34 @@
 import type {
+  Material,
+  Mesh,
   MeshPhysicalMaterial,
+  Object3D,
   WebGLProgramParametersWithUniforms,
 } from "three";
+import { FINISHES } from "@/config/finishes";
 
-// What the watch reflects, patched into its materials and their strip
-// copies. In Finishes (`neutral`, 0–1) the dawn's colour goes, the light
+// One set per loaded watch, its lit materials (all but the crystal) patched
+// as it loads, so the intro's compile already holds the patch.
+const made = new WeakMap<Object3D, ReturnType<typeof createReflections>>();
+
+export function reflectionsOf(watch: Object3D) {
+  let reflections = made.get(watch);
+  if (!reflections) {
+    const materials: MeshPhysicalMaterial[] = [];
+    watch.traverse((object) => {
+      const material = (object as Mesh).material as Material;
+      if ((object as Mesh).isMesh && material.name !== "sapphire") {
+        materials.push(material as MeshPhysicalMaterial);
+      }
+    });
+    reflections = createReflections(materials, FINISHES.light);
+    made.set(watch, reflections);
+  }
+  return reflections;
+}
+
+// What the watch reflects, patched into its materials, a finish's own
+// copies and the strip copies. In Finishes (`neutral`, 0–1) the dawn's colour goes, the light
 // keeping its brightest channel, but for `warm` of it (each finish its
 // own: Gold keeps the warmth that is its colour), and the light's
 // contrast about `mid` rises to `contrast`: each finish in its own colour,
@@ -12,7 +36,7 @@ import type {
 // metals reflect, at a height of the view, the way a strip light passing
 // over it would show; a surface facing up catches it a little early, a
 // rough one spreads it, as dim. Each does nothing at 0.
-export function createReflections(
+function createReflections(
   materials: MeshPhysicalMaterial[],
   { contrast, mid }: { contrast: number; mid: number },
 ) {
@@ -73,6 +97,10 @@ if ( sweepStrength > 0.0 ) {
     neutral(k: number, share: number) {
       uniforms.lightNeutral.value = k;
       warm.value = share;
+    },
+    // A finish's own copy of a material, sharing the watch's warmth.
+    add(material: MeshPhysicalMaterial) {
+      light(material);
     },
     // A strip's copy of one of the materials, keeping `share` of it.
     copy(material: MeshPhysicalMaterial, share: number) {

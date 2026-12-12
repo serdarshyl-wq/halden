@@ -1,40 +1,49 @@
-// The watch export's version (first 8 of its md5): a new export gets a new
-// URL, so no cached copy is served. Change it with every copy from web/dist.
-const WATCH_VERSION = "843e4678";
+// The scene's files (public/ paths), per device: touch screens take the
+// mobile export (lighter model and roll, 1K maps; export notes 5, 10). The
+// road is the Bracelet section's long bracelet (export notes 20), loaded in
+// the background once the Movement section is under way; each pairs with
+// its own watch (their texture atlas). Watch and road carry their export's
+// version (first 8 of its md5), so a new export gets a new URL and no cached
+// copy is served: change it with every copy from web/dist.
+const assets = (touch: boolean) => {
+  const maps = touch ? "1k" : "2k";
+  return {
+    roll: touch ? "/models/halden_roll_mobile.glb" : "/models/halden_roll.glb",
+    watch: touch
+      ? "/models/halden_one_mobile.glb?v=2e00800e"
+      : "/models/halden_one.glb?v=843e4678",
+    road: touch
+      ? "/models/halden_bracelet_road_mobile.glb?v=1724e573"
+      : "/models/halden_bracelet_road.glb?v=89d8407a",
+    envDawn: "/env/env_dawn.hdr",
+    envStudio: {
+      env_main: `/env/env_main_${maps}.hdr`,
+      env_mirror: `/env/env_mirror_${maps}.hdr`,
+      env_front: `/env/env_front_${maps}.hdr`,
+      env_full: `/env/env_full_${maps}.hdr`,
+    },
+    shadowClosed: "/textures/shadow_roll.webp",
+    shadowOpen: "/textures/shadow_roll_open.webp",
+    transcoder: ["/basis/basis_transcoder.js", "/basis/basis_transcoder.wasm"],
+  };
+};
 
-// Files the hero scene needs before it can draw (public/ paths).
-export const HERO_ASSETS = {
-  roll: "/models/halden_roll.glb",
-  watch: `/models/halden_one.glb?v=${WATCH_VERSION}`,
-  envDawn: "/env/env_dawn.hdr",
-  envStudio: {
-    env_main: "/env/env_main_2k.hdr",
-    env_mirror: "/env/env_mirror_2k.hdr",
-    env_front: "/env/env_front_2k.hdr",
-    env_full: "/env/env_full_2k.hdr",
-  },
-  shadowClosed: "/textures/shadow_roll.webp",
-  shadowOpen: "/textures/shadow_roll_open.webp",
-  transcoder: ["/basis/basis_transcoder.js", "/basis/basis_transcoder.wasm"],
-} as const;
+export const ASSETS = { desktop: assets(false), touch: assets(true) };
 
-// The Bracelet section's long bracelet (export notes 20): loaded in the
-// background once the Movement section is under way, not with the hero.
-// Each pairs with its own watch file (their texture atlas); the mobile one
-// comes in with the mobile watch. Each with its export's version.
-export const ROAD = {
-  desktop: "/models/halden_bracelet_road.glb?v=89d8407a",
-  mobile: "/models/halden_bracelet_road_mobile.glb?v=1724e573",
-} as const;
+// This device's set (desktop's on the server, which only lists both).
+export const TOUCH =
+  typeof window !== "undefined" && matchMedia("(hover: none)").matches;
+export const HERO_ASSETS = TOUCH ? ASSETS.touch : ASSETS.desktop;
 
-export const SCENE_URLS: string[] = [
-  HERO_ASSETS.roll,
-  HERO_ASSETS.watch,
-  HERO_ASSETS.envDawn,
-  ...Object.values(HERO_ASSETS.envStudio),
-  HERO_ASSETS.shadowClosed,
-  HERO_ASSETS.shadowOpen,
-  ...HERO_ASSETS.transcoder,
+// What the scene needs before it can draw (the road comes later).
+export const sceneUrls = (set: typeof HERO_ASSETS) => [
+  set.roll,
+  set.watch,
+  set.envDawn,
+  ...Object.values(set.envStudio),
+  set.shadowClosed,
+  set.shadowOpen,
+  ...set.transcoder,
 ];
 
 // After the intro the roll rises from `drop` scene units below, `forward` in

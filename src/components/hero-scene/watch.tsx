@@ -1,4 +1,4 @@
-import { useLoader, useThree } from "@react-three/fiber";
+import { useThree } from "@react-three/fiber";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { use, useLayoutEffect, useRef } from "react";
@@ -22,9 +22,10 @@ import {
   type WebGLRenderer,
   WebGLRenderTarget,
 } from "three";
-import { HDRLoader } from "three/addons/loaders/HDRLoader.js";
-import { HERO_ASSETS, LIFT } from "@/config/hero";
+import { HERO_ASSETS, LIFT, TOUCH } from "@/config/hero";
+import { loadHdr } from "@/lib/hdr";
 import { reached, useIntro } from "@/lib/intro-store";
+import { reflectionsOf } from "./reflections";
 import { useGltf } from "./use-gltf";
 
 // Values from web/dist/hero_camera.json (watch, env) and site_settings.json.
@@ -35,8 +36,11 @@ const STUDIO = Object.keys(HERO_ASSETS.envStudio) as Array<
 >;
 const STUDIO_WEIGHT = 0.12;
 const DAWN_WEIGHT = 1;
-// envIntensity per view (site_settings.json, desktop): front 3/4 and back.
-export const ENV_INTENSITY = { front: 0.78, back: 0.76 };
+// envIntensity per view (site_settings.json, this device's export): front
+// 3/4 and back.
+export const ENV_INTENSITY = TOUCH
+  ? { front: 0.79, back: 0.91 }
+  : { front: 0.78, back: 0.76 };
 // The case's centre sits this far (m) in front of the group origin.
 const CASE_Z = 0.0049;
 const HDR_URLS = [
@@ -155,7 +159,9 @@ async function heroEnvs(gl: WebGLRenderer, [dawn, ...studio]: DataTexture[]) {
   return envs;
 }
 
-// Built once and kept for the page's life; the scene suspends until ready.
+// Decoded and built once, kept for the page's life; the scene suspends
+// until ready.
+let decoded: Promise<DataTexture[]> | undefined;
 const envCache = new WeakMap<
   DataTexture[],
   Promise<Record<EnvName, Texture>>
@@ -174,7 +180,7 @@ export function Watch() {
   const gl = useThree((s) => s.gl);
   const invalidate = useThree((s) => s.invalidate);
   const { scene } = useGltf(HERO_ASSETS.watch);
-  const maps = useLoader(HDRLoader, HDR_URLS);
+  const maps = use((decoded ??= loadHdr(HDR_URLS)));
   const envs = use(loadEnvs(gl, maps));
   const anisotropy = gl.capabilities.getMaxAnisotropy();
 
@@ -204,6 +210,7 @@ export function Watch() {
       }
       material.needsUpdate = true;
     });
+    reflectionsOf(scene);
   }, [scene, envs, anisotropy]);
 
   // Once the roll is open, scrolling through the pinned hero lifts the watch.
