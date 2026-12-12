@@ -9,9 +9,9 @@ const easing = gsap.parseEase(SCROLL.ease);
 
 // To `to` (px) at the links' pace: as many seconds as screens on the way
 // over the pace.
-export function glide(lenis: Lenis, to: number) {
+export function glide(lenis: Lenis, to: number, onComplete?: () => void) {
   const screens = Math.abs(to - lenis.scroll) / innerHeight;
-  lenis.scrollTo(to, { duration: screens / SCROLL.pace, easing });
+  lenis.scrollTo(to, { duration: screens / SCROLL.pace, easing, onComplete });
 }
 
 // A link's click that moves the page. Before the roll is open the page does

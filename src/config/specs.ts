@@ -69,8 +69,8 @@ export const SPECS = {
   // the canvas height, `x` of its width left. The closing rises in over
   // the title block from `rise`, lit by `lit`; from `block` the block
   // comes in on its own clock, a row at a time. The Reserve buttons scroll
-  // to the section's end over `scroll` s. Sent, the form waits `pending`
-  // s; then a light passes over the watch in `sweep` s.
+  // to the section's end at the links' pace (config/scroll). Sent, the form
+  // waits `pending` s; then a light passes over the watch in `sweep` s.
   reserve: {
     at: RESERVE,
     length: 0.9,
@@ -81,7 +81,6 @@ export const SPECS = {
     rise: 0.55,
     lit: 1.1,
     block: 0.8,
-    scroll: { duration: 2.4, ease: "power3.inOut" },
     pending: 1.2,
     sweep: 2,
   },
