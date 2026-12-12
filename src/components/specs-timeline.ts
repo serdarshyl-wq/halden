@@ -1,5 +1,6 @@
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { FINISHES } from "@/config/finishes";
 import { type DimensionKey, SPECS } from "@/config/specs";
 import { TIME } from "@/config/time";
 import content from "@/content/specs.json";
@@ -37,6 +38,7 @@ type Cross = {
 // block, which comes in on its own clock, a row at a time.
 export function buildSpecs(rig: SceneRig, section: HTMLElement) {
   const ending = document.querySelector<HTMLElement>("#finishes [data-close]")!;
+  const finishesStage = ending.parentElement!;
   const sides = [...ending.querySelectorAll<HTMLElement>("p [data-lines]")];
   const stats = ending.querySelector<HTMLElement>("[data-stats]")!;
   const stage = section.querySelector<HTMLElement>("[data-stage]")!;
@@ -333,7 +335,7 @@ export function buildSpecs(rig: SceneRig, section: HTMLElement) {
 
   // The view held at a place in the scroll (-1 before the first, turning,
   // or past the last).
-  const { views: pace, reserve: stop, title: words } = SPECS;
+  const { views: pace, reserve: stop, title: words, exit } = SPECS;
   const last = views.length - 1;
   const viewAt = (time: number) => {
     const k = Math.floor((time - pace.at) / pace.step);
@@ -402,16 +404,25 @@ export function buildSpecs(rig: SceneRig, section: HTMLElement) {
   };
 
   // The title either side of the case as it stands (the crosses under
-  // it, while it is up); the centre lines and dimensions shown (or being
+  // it, while it is up); so the Finishes closing while it leaves (a
+  // Finishes clock still running, a late choice, may have placed it by
+  // this section's watch). The centre lines and dimensions shown (or being
   // erased) on the watch.
   const away = SPECS.title.gap * section.clientWidth;
+  const aside = FINISHES.title.gap * section.clientWidth;
   let titled = false;
+  let parting = false;
   const draw = () => {
     const [left, top, right, bottom] = rig.update();
     const y = (top + bottom) / 2;
     px(stage, "--case-left", left - away);
     px(stage, "--case-right", right + away);
     px(stage, "--case-y", y);
+    if (parting) {
+      px(finishesStage, "--case-left", left - aside);
+      px(finishesStage, "--case-right", right + aside);
+      px(finishesStage, "--case-y", y);
+    }
     if (titled) {
       const [[leadW, leadH], [lastW, lastH]] = sizes;
       const lead: Box = [
@@ -451,6 +462,7 @@ export function buildSpecs(rig: SceneRig, section: HTMLElement) {
       else if (k >= 0) name(k);
       arrive(time >= stop.at + stop.block);
       titled = time >= words.at && time < words.out + words.leave;
+      parting = time < exit.at + exit.length;
       draw();
       conceal(
         (shown >= 0 ? 1 << shown : 0) |
@@ -462,7 +474,7 @@ export function buildSpecs(rig: SceneRig, section: HTMLElement) {
 
   // The Finishes closing out: its lines to either side, its stats down.
   // Not rendered until reached: its timeline shows them first.
-  const { exit, ortho } = SPECS;
+  const { ortho } = SPECS;
   const leave = {
     duration: exit.length,
     ease: exit.ease,

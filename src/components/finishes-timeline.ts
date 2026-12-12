@@ -2,7 +2,12 @@ import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { FINISHES } from "@/config/finishes";
 import { TIME } from "@/config/time";
-import { getFinish, onFinish, setFinish } from "@/lib/finish-store";
+import {
+  getFinish,
+  onFinish,
+  setComparison,
+  setFinish,
+} from "@/lib/finish-store";
 import type { FinishesState, SceneRig } from "@/lib/scene-rig";
 import { beat } from "./beat";
 import { lightPass } from "./light-pass";
@@ -516,6 +521,8 @@ export function buildFinishes(
     animation: timeline,
     onRefresh: measure,
   });
+  // The comparison: on the threshold, rounded up to a whole pixel past it.
+  setComparison(() => Math.ceil(trigger.start + split.at * stage.offsetHeight));
   // Already past the threshold (a reload, a jump): split, at once. Already
   // chosen (a resize): as left, at once.
   if (open) clock.progress(1);
@@ -535,6 +542,7 @@ export function buildFinishes(
     for (const figure of figures) {
       if (figure) figure.el.textContent = String(figure.value);
     }
+    setComparison(null);
     trigger.kill();
     timeline.kill();
     clock.kill();

@@ -29,3 +29,15 @@ export function onFinish(listener: () => void) {
 export function useFinish() {
   return useSyncExternalStore(onFinish, getFinish, () => null);
 }
+
+// Where the finish is chosen, while the Finishes scene is up (its timeline
+// sets it): the header's Specs link goes there until one is.
+let comparison: (() => number) | null = null;
+
+export function setComparison(at: (() => number) | null) {
+  comparison = at;
+}
+
+export function getComparison() {
+  return comparison?.();
+}

@@ -10,6 +10,7 @@ import {
 } from "react";
 import { HORIZON_ROW } from "@/config/hero";
 import { INTRO } from "@/config/intro";
+import { getComparison, getFinish } from "@/lib/finish-store";
 import { reached, useIntro } from "@/lib/intro-store";
 import { useReserveLink } from "@/lib/reserve";
 import { glide, useScrollLink } from "@/lib/scroll-link";
@@ -97,10 +98,14 @@ function useActiveSection() {
 }
 
 // Up or down to a link's section (the top for the H), the scenes between
-// playing through; with reduced motion, there at once.
+// playing through; with reduced motion, there at once. Specs, before a
+// finish is chosen, to where it is chosen.
 function toSection(lenis: Lenis | undefined, link: HTMLAnchorElement) {
+  const choose =
+    link.hash === "#specs" && !getFinish() ? getComparison() : undefined;
   const section = link.hash && document.querySelector(link.hash);
-  const to = section ? section.getBoundingClientRect().top + scrollY : 0;
+  const to =
+    choose ?? (section ? section.getBoundingClientRect().top + scrollY : 0);
   if (lenis) glide(lenis, to);
   else scrollTo(0, to);
 }
