@@ -48,7 +48,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
-      className={`${chillax.variable} ${satoshi.variable} ${geistMono.variable} h-full antialiased [scrollbar-width:none] [&::-webkit-scrollbar]:hidden has-[[data-intro]]:overflow-hidden`}
+      className={`${chillax.variable} ${satoshi.variable} ${geistMono.variable} h-full antialiased [scrollbar-width:none] [&::-webkit-scrollbar]:hidden has-[[data-intro],#site-menu[data-open]]:overflow-hidden`}
     >
       <body
         style={PAGE}

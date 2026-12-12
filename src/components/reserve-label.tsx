@@ -74,7 +74,7 @@ export function ReserveLabel({ own }: { own: string }) {
         {(shown.word || gone) && (
           <span
             ref={mask}
-            className="relative -my-[0.2em] inline-block overflow-clip py-[0.2em] whitespace-pre"
+            className="reserve-word relative -my-[0.2em] inline-block overflow-clip py-[0.2em] whitespace-pre"
           >
             {shown.word && (
               <motion.span

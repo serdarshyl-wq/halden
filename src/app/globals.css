@@ -3,6 +3,7 @@
 @import "../styles/mobile/page.css";
 @import "../styles/mobile/intro.css";
 @import "../styles/mobile/hero.css";
+@import "../styles/mobile/header.css";
 
 @theme {
   --color-white: #ffffff;

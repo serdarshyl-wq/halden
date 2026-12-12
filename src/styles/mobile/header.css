@@ -1,0 +1,38 @@
+/* Header on phones: MENU at the left edge, the H in the middle, Reserve at
+   the right edge as a plain pill (no room kept for the hover arrow) that
+   keeps its first word only, so a finish's name never reaches the H
+   (assistive tech still reads it). The section links move into the menu,
+   its words large. */
+@media (width < theme(--breakpoint-md)) {
+  .header-left {
+    @apply justify-start pl-(--edge);
+  }
+
+  .header-right {
+    @apply justify-end pr-(--edge);
+  }
+
+  .header-link {
+    @apply hidden;
+  }
+
+  .header-menu {
+    @apply block;
+  }
+
+  .header-reserve {
+    @apply [--knob-gap:0px] [--knob:0px];
+  }
+
+  .header-reserve .reserve-word {
+    @apply hidden;
+  }
+
+  .site-menu {
+    @apply flex;
+  }
+
+  .site-menu-list {
+    @apply gap-[0.3em] text-[clamp(2.25rem,11vw,3.25rem)];
+  }
+}

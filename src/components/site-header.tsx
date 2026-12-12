@@ -6,6 +6,7 @@ import {
   type CSSProperties,
   type MouseEventHandler,
   useEffect,
+  useRef,
   useState,
 } from "react";
 import { INTRO } from "@/config/intro";
@@ -19,6 +20,7 @@ import { Button } from "./button";
 import { HaldenMark } from "./halden-mark";
 import { MarkPen } from "./mark-pen";
 import { ReserveLabel } from "./reserve-label";
+import { MenuPanel, MenuToggle, useMenu } from "./site-menu";
 
 const { header } = INTRO;
 
@@ -121,7 +123,11 @@ function Links({
   onClick: MouseEventHandler<HTMLAnchorElement>;
 }) {
   return items.map((item) => (
-    <li key={item.href} className={DROP} style={order(item.order)}>
+    <li
+      key={item.href}
+      className={`header-link ${DROP}`}
+      style={order(item.order)}
+    >
       <a
         href={item.href}
         aria-current={item.href === `#${active}` || undefined}
@@ -135,8 +141,11 @@ function Links({
 }
 
 // Above the intro, so the H shows over its panels. Each link group sits at
-// the centre of its half of the page; the H at the middle.
+// the centre of its half of the page; the H at the middle. A device's styles
+// may move the links into the menu (hidden here) and show its toggle.
 export function SiteHeader() {
+  const bar = useRef<HTMLElement>(null);
+  const [open, setOpen] = useMenu(bar);
   const risen = useIntro((s) => reached(s.stage, "open"));
   const seated = useIntro((s) => reached(s.stage, "revealed"));
   const pace = useIntro((s) => s.pace);
@@ -152,6 +161,7 @@ export function SiteHeader() {
 
   return (
     <header
+      ref={bar}
       style={style}
       data-theme={active?.theme}
       className={`site-header pointer-events-none fixed inset-x-0 top-0 z-50 pt-9 font-mono text-[0.8125rem] font-[450] tracking-[0.2em] uppercase ${SIZE}`}
@@ -164,8 +174,18 @@ export function SiteHeader() {
           data-layout={layout(seated)}
           data-tone="left"
           inert={!seated}
-          className="flex items-center justify-center gap-12"
+          className="header-left flex items-center justify-center gap-12"
         >
+          <li
+            className={`header-menu hidden ${DROP}`}
+            style={order(LEFT.length)}
+          >
+            <MenuToggle
+              open={open}
+              onToggle={() => setOpen(!open)}
+              focus={FOCUS}
+            />
+          </li>
           <Links items={LEFT} active={active?.id} onClick={go} />
         </ul>
         <Link
@@ -183,16 +203,27 @@ export function SiteHeader() {
           data-layout={layout(seated)}
           data-tone="right"
           inert={!seated}
-          className="flex items-center justify-center gap-12"
+          className="header-right flex items-center justify-center gap-12"
         >
           <Links items={RIGHT} active={active?.id} onClick={go} />
           <li className={DROP} style={order(RESERVE.order)}>
-            <Button href={RESERVE.href} onClick={toReserve}>
+            <Button
+              href={RESERVE.href}
+              onClick={toReserve}
+              className="header-reserve"
+            >
               <ReserveLabel own={RESERVE.label} />
             </Button>
           </li>
         </ul>
       </nav>
+      <MenuPanel
+        open={open}
+        items={[...LEFT, ...RIGHT]}
+        active={active?.id}
+        onGo={go}
+        focus={FOCUS}
+      />
     </header>
   );
 }
