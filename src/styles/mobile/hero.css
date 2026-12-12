@@ -1,0 +1,34 @@
+/* Hero on phones: the photo as tall as the screen, its horizon on the
+   intro's line across the middle (the camera frame follows it), its sky
+   fading in from the page colour above. The title keeps the intro's two
+   lines over the roll, the first filling the page between the edges.
+   Reserve sits a foot above the edition line, which takes the count's
+   corner. */
+@media (width < theme(--breakpoint-md)) {
+  body {
+    @apply [--photo-fade:calc(var(--photo-h)*0.1)] [--photo-top:calc(50svh-var(--photo-h)*var(--horizon-share))] [--photo-w:calc(100svh/var(--photo-ratio))];
+  }
+
+  .hero-title {
+    @apply pt-[calc(var(--intro-y)-1em)] text-center [--intro-y:calc(var(--horizon)/2)] [--title-size:clamp(2rem,calc((100vw-2*var(--edge))/var(--title-first-line)),10svh)];
+  }
+
+  .hero-title-part {
+    @apply static [mask-image:none] [transform:none];
+  }
+
+  /* Its own line, as wide as its words, so the open moves it from there. */
+  .hero-title-tail {
+    @apply mx-auto block w-fit;
+  }
+
+  /* Its centre: a foot over the edition line (0.8125rem tall), plus half
+     its own 2.75rem. */
+  .hero-reserve {
+    @apply w-max [--reserve-y:calc(100svh-2*var(--foot)-0.8125rem-1.375rem)];
+  }
+
+  .hero-edition {
+    @apply right-(--edge) bottom-(--foot) leading-none;
+  }
+}

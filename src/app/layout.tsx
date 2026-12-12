@@ -34,12 +34,15 @@ export const metadata: Metadata = {
   description: "Halden One. Time without the rush. An edition of 300.",
 };
 
-// The hero photo's horizon, for the intro's line and the header's H: the
-// photo fills the width from the top, so it lies this share of the width
-// down. A device's styles may place it otherwise.
+// The hero photo's box, for the hero, the intro's line and the header's H:
+// it fills the width from the top, unless a device's styles size and place
+// it otherwise. Its horizon lies this share of its height down.
 const PAGE = {
-  "--horizon-share": HORIZON_ROW / bgBack.width,
+  "--photo-ratio": bgBack.height / bgBack.width,
+  "--horizon-share": HORIZON_ROW / bgBack.height,
 } as CSSProperties;
+const PHOTO =
+  "[--photo-w:100vw] [--photo-top:0px] [--photo-fade:0px] [--photo-h:calc(var(--photo-w)*var(--photo-ratio))] [--horizon:calc(var(--photo-top)+var(--photo-h)*var(--horizon-share))]";
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
@@ -49,7 +52,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     >
       <body
         style={PAGE}
-        className="flex min-h-full flex-col font-primary [--horizon:calc(100vw*var(--horizon-share))]"
+        className={`flex min-h-full flex-col font-primary ${PHOTO}`}
       >
         <LenisProvider>{children}</LenisProvider>
       </body>

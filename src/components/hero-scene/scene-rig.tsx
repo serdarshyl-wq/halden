@@ -30,7 +30,7 @@ import { blendViews, createBracelet, type View } from "./bracelet";
 import { sampleCurve } from "./curve";
 import { createFinish, finishAt } from "./finish";
 import { createMechanism } from "./mechanism";
-import { CAMERA, frame, framing, IMAGE } from "./frame";
+import { CAMERA, frame, frameHeight, framing } from "./frame";
 import { rollFade } from "./roll";
 import { createShadow } from "./shadow";
 import { createReflections } from "./reflections";
@@ -681,11 +681,11 @@ async function createRig(
           const { distance: back, near } = FINISHES.camera;
           distance = mix(distance, back * unit, f.frame);
           if (f.split > 0) {
-            const { width: w, height: h } = size.current;
+            const { height: h } = size.current;
             const [top, bottom] = f.room;
             const tan =
               (Math.tan(MathUtils.degToRad(camera.fov) / 2) * h) /
-              ((IMAGE.height * w) / IMAGE.width);
+              frameHeight();
             const close =
               (Math.max(
                 dial / FINISHES.compare.dial,
@@ -704,12 +704,12 @@ async function createRig(
         // of the canvas high (the reservation's, to the left). Near and far
         // close in around the watch.
         if (sp.ortho > 0 || sp.sheet > 0) {
-          const { width: w, height: h } = size.current;
+          const { height: h } = size.current;
           const { fov, depth } = SPECS.ortho;
           const from = Math.tan(MathUtils.degToRad(camera.fov) / 2);
           const tan =
             from * (Math.tan(MathUtils.degToRad(fov) / 2) / from) ** sp.ortho;
-          const full = (IMAGE.height * w) / IMAGE.width;
+          const full = frameHeight();
           const { reserve } = SPECS;
           const share = mix(SPECS.sheet.size, reserve.size, sp.reserve);
           const sheet = ((flank * full) / (share * h)) * unit;

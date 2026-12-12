@@ -22,7 +22,7 @@ import {
   setIntro,
   useIntro,
 } from "@/lib/intro-store";
-import { createCamera, frame } from "./frame";
+import { createCamera, frame, photo } from "./frame";
 import { Roll, Shadow } from "./roll";
 import { Rig } from "./scene-rig";
 import { Watch } from "./watch";
@@ -34,11 +34,21 @@ DefaultLoadingManager.setURLModifier(resolveAsset);
 // the watch keeps its fit on the pillow.
 const SCALE = 1.25;
 
+// The camera frame takes the photo's box, as the page lays it out.
 function FrameFit() {
   const camera = useThree((s) => s.camera as PerspectiveCamera);
+  const canvas = useThree((s) => s.gl.domElement);
   const { width, height } = useThree((s) => s.size);
 
-  useLayoutEffect(() => frame(camera, width, height), [camera, width, height]);
+  useLayoutEffect(() => {
+    const box = canvas
+      .closest("[data-backdrop]")!
+      .querySelector<HTMLElement>("[data-hero-zoom]")!;
+    photo.left = box.offsetLeft;
+    photo.top = box.offsetTop;
+    photo.width = box.offsetWidth;
+    frame(camera, width, height);
+  }, [camera, canvas, width, height]);
 
   return null;
 }

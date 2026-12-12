@@ -6,13 +6,8 @@ import { type CSSProperties, useLayoutEffect, useRef } from "react";
 import { INTRO } from "@/config/intro";
 import { exitRange, TIME } from "@/config/time";
 import { getIntro, reached, useIntro } from "@/lib/intro-store";
-import bgBack from "../../public/images/halden_bg_back.webp";
 
 const { title, titleMove: move } = INTRO;
-
-// The photo fills the page width, so its rows are a share of 100vw.
-const row = (share: number) =>
-  `calc(100vw * ${(bgBack.height / bgBack.width) * share})`;
 
 const STYLE = {
   // Widths in em; a class sets --title-size from them.
@@ -23,20 +18,20 @@ const STYLE = {
   "--title-margin": title.margin,
   "--hero-scale": title.heroScale,
   "--rest-width": `${title.restEm * title.heroScale}em`,
-  // A share of the width; a class sets --intro-y from it.
-  "--intro-row": (bgBack.height / bgBack.width) * title.introY,
-  "--lead-y": row(title.leadY),
-  "--rest-y": row(title.restY),
+  // Rows as shares of the photo's height; classes place them on the photo.
+  "--intro-row": title.introY,
+  "--lead-row": title.leadY,
+  "--rest-row": title.restY,
   "--melt": title.melt,
   "--reveal-duration": `${INTRO.timing.leadEnter}s`,
   "--reveal-ease": INTRO.ease.leadEnter,
 } as CSSProperties;
 
 // Hero layout by default (and with reduced motion); the intro variant lays
-// the parts out as one centred line (two on phones). Boxes are 1em tall,
-// centred on their row.
+// the parts out as one centred line (two on phones, kept in the hero). Boxes
+// are 1em tall, centred on their row.
 const PART =
-  "absolute inline-block [transform:scale(var(--hero-scale))] intro:static intro:[transform:none]";
+  "hero-title-part absolute inline-block [transform:scale(var(--hero-scale))] intro:static intro:[transform:none]";
 const REST =
   "top-[calc(var(--rest-y)-0.5em)] origin-right [mask-image:linear-gradient(to_bottom,black_45%,rgb(0_0_0/var(--melt)))] intro:[mask-image:none]";
 
@@ -70,21 +65,24 @@ function Word({ exit, children }: { exit: Exit; children: string }) {
 const reduced = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 // One line through the intro; on the fast open the second line parts around
-// the roll's place and "Time" takes the sky.
+// the roll's place and "Time" takes the sky. On phones the two lines stay.
 export function HeroTitle() {
   const h1 = useRef<HTMLHeadingElement>(null);
   const open = useIntro((s) => reached(s.stage, "open"));
 
   // FLIP: note where the intro line has each part, switch to the hero layout,
-  // hold every part there, then send each to its place.
+  // hold every part there, then send each to its place and scale.
   useLayoutEffect(() => {
     if (!open || reduced()) return;
     const parts = [
       ...h1.current!.querySelectorAll<HTMLElement>("[data-title-part]"),
     ];
     const first = parts.map((part) => part.getBoundingClientRect());
-    for (const part of parts) part.style.transform = "none";
     h1.current!.dataset.layout = "hero";
+    const [leadScale, restScale] = parts.map(
+      (part) => new DOMMatrixReadOnly(getComputedStyle(part).transform).a,
+    );
+    for (const part of parts) part.style.transform = "none";
     parts.forEach((part, i) => {
       const box = part.getBoundingClientRect();
       gsap.set(part, {
@@ -103,7 +101,7 @@ export function HeroTitle() {
       {
         x: 0,
         y: 0,
-        scale: title.heroScale,
+        scale: restScale,
         "--melt": title.melt,
         duration: move.rest * pace,
         ease: move.ease,
@@ -113,7 +111,7 @@ export function HeroTitle() {
     gsap.to(lead, {
       x: 0,
       y: 0,
-      scale: title.heroScale,
+      scale: leadScale,
       duration: move.lead * pace,
       ease: move.leadEase,
       delay: move.leadAt * pace,
@@ -162,7 +160,7 @@ export function HeroTitle() {
       data-layout="intro"
       aria-label={title.label}
       style={STYLE}
-      className="hero-title absolute inset-x-0 top-0 z-50 text-(length:--title-size) leading-none font-(--title-weight) tracking-(--title-tracking) whitespace-nowrap uppercase [--intro-y:calc(100vw*var(--intro-row))] [--title-size:calc((100vw-2*var(--title-margin))/var(--title-line))] intro:pt-[calc(var(--intro-y)-0.5em)] intro:text-center"
+      className="hero-title absolute inset-x-0 top-0 z-50 text-(length:--title-size) leading-none font-(--title-weight) tracking-(--title-tracking) whitespace-nowrap uppercase [--intro-y:calc(var(--photo-top)+var(--photo-h)*var(--intro-row))] [--lead-y:calc(var(--photo-top)+var(--photo-h)*var(--lead-row))] [--rest-y:calc(var(--photo-top)+var(--photo-h)*var(--rest-row))] [--title-size:calc((100vw-2*var(--title-margin))/var(--title-line))] intro:pt-[calc(var(--intro-y)-0.5em)] intro:text-center"
     >
       <span
         data-title-part

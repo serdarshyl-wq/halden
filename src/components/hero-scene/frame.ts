@@ -1,7 +1,8 @@
 import { PerspectiveCamera } from "three";
 
 // Values from web/dist/hero_camera.json. The camera frame is 2576 × 1798; the
-// background photo is its top part at the same width, so fit by width.
+// background photo is its top part at the same width, so the frame takes the
+// photo's box.
 export const IMAGE = { width: 2576, height: 1798 };
 export const CAMERA = {
   fov: 15.99303,
@@ -11,9 +12,14 @@ export const CAMERA = {
   quaternion: [-0.0282655, 8.26e-5, -0.0029195, 0.9995962] as const,
 };
 
-// Where the camera's frame sits in the canvas: top-aligned in the hero,
-// centred at `center` 1. The camera's aim lands `x` / `y` of the canvas
-// right / down of where it would be.
+// The photo's box in the canvas, in px (the page lays it out).
+export const photo = { left: 0, top: 0, width: 0 };
+
+export const frameHeight = () => (IMAGE.height * photo.width) / IMAGE.width;
+
+// Where the camera's frame sits in the canvas: on the photo, centred at
+// `center` 1. The camera's aim lands `x` / `y` of the canvas right / down of
+// where it would be.
 export const framing = { center: 0, x: 0, y: 0 };
 
 export function createCamera() {
@@ -34,12 +40,12 @@ export function frame(
   width: number,
   height: number,
 ) {
-  const full = (IMAGE.height * width) / IMAGE.width;
+  const full = frameHeight();
   camera.setViewOffset(
-    width,
+    photo.width,
     full,
-    -framing.x * width,
-    ((full - height) / 2) * framing.center - framing.y * height,
+    -photo.left - framing.x * width,
+    ((full - height) / 2) * framing.center - framing.y * height - photo.top,
     width,
     height,
   );

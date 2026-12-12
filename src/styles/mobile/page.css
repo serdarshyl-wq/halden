@@ -1,0 +1,7 @@
+/* Page-wide measures on phones, shared by the sections: the side edge and
+   the foot (the space under the lowest line). */
+@media (width < theme(--breakpoint-md)) {
+  body {
+    @apply [--edge:clamp(1.25rem,6vw,2rem)] [--foot:clamp(1.25rem,4svh,2rem)];
+  }
+}

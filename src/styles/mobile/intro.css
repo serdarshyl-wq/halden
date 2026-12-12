@@ -1,26 +1,13 @@
-/* Intro on phones: the line across the middle, the title in two lines over
-   it (its first filling the page between the edges), the H under it, the
-   count at the foot's right. */
+/* Intro on phones: the line across the middle (the hero photo's horizon,
+   placed in hero.css, as is the title), the H under it, the count at the
+   foot's right. */
 @media (width < theme(--breakpoint-md)) {
-  body {
-    @apply [--edge:clamp(1.25rem,6vw,2rem)] [--horizon:50svh];
-  }
-
-  .hero-title {
-    @apply [--intro-y:calc(var(--horizon)/2)] [--title-size:clamp(2rem,calc((100vw-2*var(--edge))/var(--title-first-line)),10svh)] intro:pt-[calc(var(--intro-y)-1em)];
-  }
-
-  /* Its own line, as wide as its words, so the open moves it from there. */
-  .hero-title-tail {
-    @apply intro:mx-auto intro:block intro:w-fit;
-  }
-
   .site-header {
     @apply [--mark-h:clamp(6.5rem,17svh,9rem)];
   }
 
   .intro-count {
-    @apply right-(--edge) bottom-[clamp(1.25rem,4svh,2rem)];
+    @apply right-(--edge) bottom-(--foot);
   }
 
   .intro-digits {
