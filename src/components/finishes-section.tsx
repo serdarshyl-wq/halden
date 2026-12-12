@@ -13,6 +13,7 @@ import content from "@/content/finishes.json";
 import { getFinish, setFinish, useFinish } from "@/lib/finish-store";
 import { reached, useIntro } from "@/lib/intro-store";
 import { useSceneRig } from "@/lib/scene-rig";
+import { inTurn } from "@/lib/turns";
 import { Feature, FEATURE_PLACE } from "./feature";
 import { FinishesDebug } from "./finishes-debug";
 import { FinishesRow } from "./finishes-row";
@@ -144,11 +145,13 @@ export function FinishesSection() {
       clearTimeout(timer);
       timer = window.setTimeout(build, 200);
     };
-    document.fonts.ready.then(() => {
-      if (!live) return;
-      build();
-      addEventListener("resize", onResize);
-    });
+    document.fonts.ready.then(() =>
+      inTurn(() => {
+        if (!live) return;
+        build();
+        addEventListener("resize", onResize);
+      }),
+    );
     return () => {
       live = false;
       clearTimeout(timer);

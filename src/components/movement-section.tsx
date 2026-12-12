@@ -13,6 +13,7 @@ import { TIME } from "@/config/time";
 import content from "@/content/movement.json";
 import { reached, useIntro } from "@/lib/intro-store";
 import { useSceneRig } from "@/lib/scene-rig";
+import { inTurn } from "@/lib/turns";
 import { INTRO } from "@/config/intro";
 import { Feature, FEATURE_PLACE } from "./feature";
 import { META } from "./meta";
@@ -159,11 +160,13 @@ export function MovementSection() {
       clearTimeout(timer);
       timer = window.setTimeout(build, 200);
     };
-    document.fonts.ready.then(() => {
-      if (!live) return;
-      build();
-      addEventListener("resize", onResize);
-    });
+    document.fonts.ready.then(() =>
+      inTurn(() => {
+        if (!live) return;
+        build();
+        addEventListener("resize", onResize);
+      }),
+    );
     return () => {
       live = false;
       clearTimeout(timer);
