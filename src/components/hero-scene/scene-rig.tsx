@@ -241,6 +241,9 @@ async function createRig(
         : null;
     if (light) frontLight.set(material, light);
   }
+  const centreLinks = [...frontLight]
+    .filter(([, light]) => light === centre)
+    .map(([material]) => material);
   // The watch's own materials by name, as loaded (Steel), for the long
   // bracelet.
   const own = new Map<string, Material>();
@@ -429,7 +432,7 @@ async function createRig(
       const share = ([from, to]: readonly [number, number]) =>
         turnEase(clamp((b.close - from) / (to - from)));
       const facing = share(close.open);
-      const key = `${total} ${m.theme} ${b.fly} ${b.travel} ${facing}`;
+      const key = `${total} ${m.theme} ${b.fly} ${b.travel} ${facing} ${sp.ortho}`;
       if (key !== envKey) {
         envKey = key;
         turn = total;
@@ -477,6 +480,18 @@ async function createRig(
             material.envMapRotation.set(
               mix(x, Math.PI / 2 + MathUtils.degToRad(light.tilt), facing),
               mix(y, MathUtils.degToRad(light.turn), facing),
+              0,
+            );
+          }
+        }
+        // On the Specs sheet, the centre links' own.
+        if (sp.ortho) {
+          const { tilt, turn } = SPECS.light;
+          for (const material of centreLinks) {
+            const { x, y } = material.envMapRotation;
+            material.envMapRotation.set(
+              mix(x, Math.PI / 2 + MathUtils.degToRad(tilt), sp.ortho),
+              mix(y, MathUtils.degToRad(turn), sp.ortho),
               0,
             );
           }

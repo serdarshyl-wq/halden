@@ -23,6 +23,11 @@ export const SPECS = {
   // `depth` mm either side of the watch.
   ortho: { at: 0.1, length: 1.1, fov: 0.4, depth: 100, ease: "sine.inOut" },
 
+  // Flat and seen square on, each polished centre link mirrors a single
+  // direction: their environment turns to this one (degrees, as the
+  // closing's `light`) as the camera goes orthographic, back as it leaves.
+  light: { tilt: 0, turn: 90 },
+
   // Under the header the page's ground, then a fade over `fade` px: the
   // bracelet melts into the page there.
   veil: { fade: 140 },
