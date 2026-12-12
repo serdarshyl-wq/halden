@@ -1,11 +1,18 @@
 "use client";
 
+import type Lenis from "lenis";
 import Link from "next/link";
-import { type CSSProperties, useEffect, useState } from "react";
+import {
+  type CSSProperties,
+  type MouseEventHandler,
+  useEffect,
+  useState,
+} from "react";
 import { HORIZON_ROW } from "@/config/hero";
 import { INTRO } from "@/config/intro";
 import { reached, useIntro } from "@/lib/intro-store";
 import { useReserveLink } from "@/lib/reserve";
+import { glide, useScrollLink } from "@/lib/scroll-link";
 import { MARK_BOX } from "@/lib/mark-path";
 import { PEN_PAD } from "@/lib/pen";
 import bgBack from "../../public/images/halden_bg_back.webp";
@@ -89,12 +96,30 @@ function useActiveSection() {
   return active;
 }
 
-function Links({ items, active }: { items: typeof LEFT; active?: string }) {
+// Up or down to a link's section (the top for the H), the scenes between
+// playing through; with reduced motion, there at once.
+function toSection(lenis: Lenis | undefined, link: HTMLAnchorElement) {
+  const section = link.hash && document.querySelector(link.hash);
+  const to = section ? section.getBoundingClientRect().top + scrollY : 0;
+  if (lenis) glide(lenis, to);
+  else scrollTo(0, to);
+}
+
+function Links({
+  items,
+  active,
+  onClick,
+}: {
+  items: typeof LEFT;
+  active?: string;
+  onClick: MouseEventHandler<HTMLAnchorElement>;
+}) {
   return items.map((item) => (
     <li key={item.href} className={DROP} style={order(item.order)}>
       <a
         href={item.href}
         aria-current={item.href === `#${active}` || undefined}
+        onClick={onClick}
         className={LINK}
       >
         {item.label}
@@ -111,6 +136,7 @@ export function SiteHeader() {
   const pace = useIntro((s) => s.pace);
   const active = useActiveSection();
   const toReserve = useReserveLink();
+  const go = useScrollLink(toSection);
   const style = {
     ...STYLE,
     "--mark-duration": `${INTRO.titleMove.rest * pace}s`,
@@ -134,11 +160,12 @@ export function SiteHeader() {
           inert={!seated}
           className="flex items-center justify-center gap-12"
         >
-          <Links items={LEFT} active={active?.id} />
+          <Links items={LEFT} active={active?.id} onClick={go} />
         </ul>
         <Link
           href="/"
           aria-label="Halden"
+          onClick={go}
           data-layout={layout(risen)}
           data-tone="mark"
           className={`absolute top-1/2 left-1/2 aspect-[603/568] h-7 -translate-1/2 text-fg transition-opacity duration-300 hover:opacity-70 ${FOCUS}`}
@@ -152,7 +179,7 @@ export function SiteHeader() {
           inert={!seated}
           className="flex items-center justify-center gap-12"
         >
-          <Links items={RIGHT} active={active?.id} />
+          <Links items={RIGHT} active={active?.id} onClick={go} />
           <li className={DROP} style={order(RESERVE.order)}>
             <Button href={RESERVE.href} onClick={toReserve}>
               <ReserveLabel own={RESERVE.label} />

@@ -1,11 +1,9 @@
 import gsap from "gsap";
 import type Lenis from "lenis";
-import { useLenis } from "lenis/react";
-import { type MouseEvent, useEffect, useRef } from "react";
 import { FINISHES } from "@/config/finishes";
 import { SPECS } from "@/config/specs";
 import { getFinish, setFinish } from "./finish-store";
-import { reached, useIntro } from "./intro-store";
+import { useScrollLink } from "./scroll-link";
 
 // The reservation's place in the page: the Specs section's end while its
 // scene is up (its timeline sets it), else the block's, centred.
@@ -41,21 +39,5 @@ function toReserve(lenis: Lenis | undefined) {
   }
 }
 
-// A Reserve button's click. Before the roll is open the page does not
-// scroll: the way waits for it.
-export function useReserveLink() {
-  const lenis = useLenis();
-  const opened = useIntro((s) => reached(s.stage, "opened"));
-  const asked = useRef(false);
-  useEffect(() => {
-    if (!opened || !asked.current) return;
-    asked.current = false;
-    toReserve(lenis);
-  }, [opened, lenis]);
-
-  return (event: MouseEvent<HTMLAnchorElement>) => {
-    event.preventDefault();
-    if (lenis && !opened) asked.current = true;
-    else toReserve(lenis);
-  };
-}
+// A Reserve button's click.
+export const useReserveLink = () => useScrollLink(toReserve);
