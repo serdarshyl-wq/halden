@@ -1,7 +1,8 @@
 /* Hero on phones: the photo as tall as the screen, its horizon on the
    intro's line across the middle (the camera frame follows it), its sky
    fading in from the page colour above. The title keeps the intro's two
-   lines over the roll, the first filling the page between the edges.
+   lines, the first filling the page between the edges, the last a foot
+   over the roll's open lid.
    Reserve sits a foot above the edition line, which takes the count's
    corner. */
 @media (width < theme(--breakpoint-md)) {
@@ -10,16 +11,17 @@
   }
 
   .hero-title {
-    @apply pt-[calc(var(--intro-y)-1em)] text-center [--intro-y:calc(var(--horizon)/2)] [--title-size:clamp(2rem,calc((100vw-2*var(--edge))/var(--title-first-line)),10svh)];
+    @apply pt-[calc(var(--intro-y)-1em-var(--line-gap))] text-center [--line-gap:0.2em] [--intro-y:calc(var(--photo-top)+var(--photo-h)*var(--lid-row)-var(--foot)-var(--title-baseline)*1em)] [--title-size:clamp(2rem,calc((100vw-2*var(--edge))/var(--title-first-line)),10svh)];
   }
 
   .hero-title-part {
     @apply static [mask-image:none] [transform:none];
   }
 
-  /* Its own line, as wide as its words, so the open moves it from there. */
+  /* Its own line, as wide as its words, so the open moves it from there,
+     the first line raised a line gap above it. */
   .hero-title-tail {
-    @apply mx-auto block w-fit;
+    @apply mx-auto mt-(--line-gap) block w-fit;
   }
 
   /* Its centre: a foot over the edition line (0.8125rem tall), plus half

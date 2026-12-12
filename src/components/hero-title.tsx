@@ -10,9 +10,10 @@ import { getIntro, reached, useIntro } from "@/lib/intro-store";
 const { title, titleMove: move } = INTRO;
 
 const STYLE = {
-  // Widths in em; a class sets --title-size from them.
+  // Widths and the baseline in em; classes size and place the title by them.
   "--title-line": title.lineEm,
   "--title-first-line": title.firstLineEm,
+  "--title-baseline": title.baselineEm,
   "--title-tracking": `${title.tracking}em`,
   "--title-weight": title.weight,
   "--title-margin": title.margin,
@@ -22,6 +23,7 @@ const STYLE = {
   "--intro-row": title.introY,
   "--lead-row": title.leadY,
   "--rest-row": title.restY,
+  "--lid-row": title.lidY,
   "--melt": title.melt,
   "--reveal-duration": `${INTRO.timing.leadEnter}s`,
   "--reveal-ease": INTRO.ease.leadEnter,

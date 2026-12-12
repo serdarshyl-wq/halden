@@ -24,6 +24,9 @@ export const INTRO = {
     lineEm: 12.45,
     restEm: 5.044,
     firstLineEm: 7.077,
+    // Its baseline below the top of a line one em tall (ascent 0.98, descent
+    // 0.33).
+    baselineEm: 0.825,
     margin: "2.5rem",
     // The hero words are this share of the intro size; the intro size is
     // what renders, so nothing is ever scaled up.
@@ -34,6 +37,9 @@ export const INTRO = {
     introY: 0.19,
     leadY: 0.2,
     restY: 0.51,
+    // The open lid's top edge in the hero, measured as a share of the image
+    // height; on phones the title's last baseline sits a foot above it.
+    lidY: 0.324,
     // The second line melts towards the mist down to this opacity.
     melt: 0.55,
   },
