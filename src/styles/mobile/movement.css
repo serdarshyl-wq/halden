@@ -50,3 +50,39 @@
     @apply bg-[linear-gradient(to_bottom,var(--bg)_var(--veil-top),transparent_calc(var(--veil-top)+4rem),transparent_calc(var(--veil-bottom)-4rem),var(--bg)_var(--veil-bottom))];
   }
 }
+
+/* The stops: the title under the header, the line and meta over the
+   counter at the foot (7rem: its 84px and a gap), the part between them
+   (MOVEMENT.phone.path). Time's feature sizes. */
+@media (width < theme(--breakpoint-md)) {
+  .movement-stop .feature-block {
+    @apply inset-x-0 w-auto justify-end px-(--edge) pb-[calc(var(--foot)+7rem)];
+  }
+
+  .movement-stop .feature-title {
+    @apply top-[calc(var(--head)+clamp(1.5rem,4svh,2.5rem))] text-[clamp(2rem,10.5vw,2.875rem)];
+  }
+
+  .movement-stop .feature-line {
+    @apply mt-0 text-[clamp(1.5rem,6.4vw,1.875rem)];
+  }
+
+  .movement-stop .feature-meta {
+    @apply mt-[clamp(1rem,3svh,1.75rem)] text-[clamp(0.8125rem,3.6vw,0.9375rem)];
+  }
+
+  .movement-slow {
+    @apply mt-[clamp(1.25rem,3svh,2rem)];
+  }
+
+  .movement-counter {
+    @apply right-(--edge) bottom-(--foot);
+  }
+
+  /* Ink over the movement behind the text: from the top to the title's
+     foot and from the text's top to the foot, fading to the part over
+     4rem (both set for each stop). */
+  .movement-stop-veil {
+    @apply w-full bg-[linear-gradient(to_bottom,var(--shade)_var(--veil-top),transparent_calc(var(--veil-top)+4rem),transparent_calc(var(--veil-bottom)-4rem),var(--shade)_var(--veil-bottom))] [--shade:color-mix(in_oklab,var(--color-ink)_82%,transparent)];
+  }
+}

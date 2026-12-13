@@ -105,7 +105,7 @@ function Counter({ scene }: { scene: boolean }) {
       data-counter={scene || undefined}
       data-tone={scene || undefined}
       aria-hidden
-      className={`text-right font-mono uppercase ${COUNTER_TEXT} ${scene ? "absolute right-10 bottom-9 opacity-0" : "mt-6"}`}
+      className={`text-right font-mono uppercase ${COUNTER_TEXT} ${scene ? "movement-counter absolute right-10 bottom-9 opacity-0" : "mt-6"}`}
     >
       <p data-fade className="mb-3 text-[0.6875rem] tracking-[0.24em]">
         {content.counter}
@@ -285,7 +285,7 @@ export function MovementSection() {
           <div
             data-veil
             aria-hidden
-            className="absolute inset-y-0 left-0 w-[62vw] bg-[radial-gradient(ellipse_100%_75%_at_0%_50%,color-mix(in_oklab,var(--color-ink)_82%,transparent),color-mix(in_oklab,var(--color-ink)_45%,transparent)_45%,transparent_100%)] opacity-0"
+            className="movement-stop-veil absolute inset-y-0 left-0 w-[62vw] bg-[radial-gradient(ellipse_100%_75%_at_0%_50%,color-mix(in_oklab,var(--color-ink)_82%,transparent),color-mix(in_oklab,var(--color-ink)_45%,transparent)_45%,transparent_100%)] opacity-0"
           />
         )}
 
@@ -297,7 +297,7 @@ export function MovementSection() {
               key={stop.name}
               data-stop={stop.name}
               data-tone
-              className={scene ? "text-fg opacity-0" : "mt-28"}
+              className={scene ? "movement-stop text-fg opacity-0" : "mt-28"}
             >
               <Feature
                 feature={feature}
@@ -305,7 +305,7 @@ export function MovementSection() {
                 scene={scene}
               >
                 {stop.name === "balance" && scene && (
-                  <div data-meta className="mt-12">
+                  <div data-meta className="movement-slow mt-12">
                     <SlowControl label={content.slow} held={content.slowed} />
                   </div>
                 )}

@@ -24,6 +24,7 @@ import {
   BACK_SHOT,
   MOVEMENT,
   MOVEMENT_TURN,
+  type PathKey,
   PHONE_BACK_SHOT,
 } from "@/config/movement";
 import { SPECS } from "@/config/specs";
@@ -278,21 +279,38 @@ async function createRig(
   let lidAt = 0;
 
   // The path's keys as values (aim, from, distance, up, x, y); the back
-  // shot, first and last, is filled in as the camera stands.
+  // shot, first and last, is filled in as the camera stands. Phones frame
+  // and tone the keys their own way and mix the distance in proportion (its log):
+  // out to their back shot, far off, a straight mix would dip the camera
+  // into the balance.
   const times = [0, ...path.keys.map((key) => key.at), path.length];
-  const values = [
+  const same = (distance: number) => distance;
+  const keyValues = (
+    view: (key: PathKey) => Pick<PathKey, "x" | "y" | "tone">,
+    scale: (distance: number) => number,
+  ) => [
     [] as number[],
     ...path.keys.map((key) => [
       ...key.aim,
       ...new Vector3(...key.from).normalize().toArray(),
-      key.distance,
+      scale(key.distance),
       ...(key.up ?? [0, 0, -1]),
-      key.x,
-      key.y,
-      ...key.tone,
+      view(key).x,
+      view(key).y,
+      ...view(key).tone,
     ]),
     [] as number[],
   ];
+  const deskPath = {
+    values: keyValues((key) => key, same),
+    scale: same,
+    unscale: same,
+  };
+  const phonePath = {
+    values: keyValues(() => MOVEMENT.phone.path, Math.log),
+    scale: Math.log,
+    unscale: Math.exp,
+  };
   const shot: number[] = [];
 
   const mechanism = createMechanism(watch);
@@ -620,10 +638,11 @@ async function createRig(
         toWatch.copy(seen).invert();
         point.copy(aim).applyMatrix4(toWatch);
         dir.copy(offset).transformDirection(toWatch);
+        const { values, scale, unscale } = phone.matches ? phonePath : deskPath;
         values[0] = values[times.length - 1] = [
           ...point.toArray(),
           ...dir.toArray(),
-          distance / unit,
+          scale(distance / unit),
           ...dir.copy(up).transformDirection(toWatch).toArray(),
           framing.x,
           framing.y,
@@ -632,7 +651,7 @@ async function createRig(
         sampleCurve(times, values, m.path, shot);
         aim.fromArray(shot).applyMatrix4(seen);
         offset.fromArray(shot, 3).transformDirection(seen);
-        distance = shot[6] * unit;
+        distance = unscale(shot[6]) * unit;
         up.fromArray(shot, 7).transformDirection(seen);
         framing.x = shot[10];
         framing.y = shot[11];

@@ -67,8 +67,15 @@ export const MOVEMENT = {
   back: { distance: 0.72, x: 0, y: 0 },
 
   // Phones (under 48rem) keep the watch in the middle, the title above it
-  // and the intro below: their own back shot.
-  phone: { back: { distance: 1.2, x: 0, y: -0.135 } },
+  // and the intro below: their own back shot. Along the path the aim lands
+  // centred across and `y` down, between a stop's title and its text; the
+  // movement fills the screen, behind every zone (`tone`). The counter
+  // comes in once the camera is over the movement, clear of the bracelet.
+  phone: {
+    back: { distance: 1.2, x: 0, y: -0.135 },
+    path: { x: 0, y: -0.22, tone: [0, 0, 0, 0, 0] },
+    counter: { at: PATH.at + 0.6 },
+  },
 
   // On paper the back is lit as in Cycles' back shot, whose light rig turns
   // with the watch (export notes 5.4): as the page changes the environment

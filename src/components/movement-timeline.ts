@@ -89,9 +89,11 @@ export function buildMovement(rig: SceneRig, section: HTMLElement) {
     // for the page's veil.
     const along = state.path > 0 && state.path < path.length;
     const inside = timeline.progress() > 0 && timeline.progress() < 1;
+    // On phones what stands over the ink veil reads light.
+    const lift = phone ? 1 - veiled.level : 1;
     tones.forEach((el, i) => {
       const tone = along
-        ? rig.tone[Math.min(i, rig.tone.length - 1)]
+        ? rig.tone[Math.min(i, rig.tone.length - 1)] * lift
         : inside && el === mark
           ? paged.level
           : undefined;
@@ -99,9 +101,11 @@ export function buildMovement(rig: SceneRig, section: HTMLElement) {
       else el.style.setProperty("--theme", String(tone));
     });
     count(woundAt(state.path));
-    // The veil only where the text is light, over the movement.
+    // The veil only where the text is light, over the movement; on phones
+    // with every stop's text.
     const textTone = rig.tone[rig.tone.length - 1];
-    veil.style.opacity = String(along ? veiled.level * (1 - textTone) : 0);
+    const shade = phone ? 1 : 1 - textTone;
+    veil.style.opacity = String(along ? veiled.level * shade : 0);
     pageVeil.style.opacity = String(paged.level);
     const t = timeline.time();
     control.inert = t < shown[0] || t > shown[1];
@@ -186,13 +190,16 @@ export function buildMovement(rig: SceneRig, section: HTMLElement) {
   draw();
   const leadPart = title.querySelector<HTMLElement>("h2 [data-part]")!;
   title.style.setProperty("--lead-width", `${leadPart.offsetWidth}px`);
-  // The veil runs from the title's foot to the intro's top.
+  // On phones the veils run from a title's foot to its text's top: the
+  // page's under the opening, the ink's under each stop in turn.
+  const top = stage.getBoundingClientRect().top;
+  const reach = (root: HTMLElement, text: string) => ({
+    "--veil-top": `${root.querySelector("h2, h3")!.getBoundingClientRect().bottom - top}px`,
+    "--veil-bottom": `${root.querySelector(text)!.getBoundingClientRect().top - top}px`,
+  });
   if (phone) {
-    const top = stage.getBoundingClientRect().top;
-    const edge = (selector: string, side: "top" | "bottom") =>
-      `${title.querySelector(selector)!.getBoundingClientRect()[side] - top}px`;
-    pageVeil.style.setProperty("--veil-top", edge("h2", "bottom"));
-    pageVeil.style.setProperty("--veil-bottom", edge("[data-words]", "top"));
+    gsap.set(pageVeil, reach(title, "[data-words]"));
+    gsap.set(veil, reach(stops[0], "[data-words]"));
   }
 
   // The title beat: label, title and intro rise out of their masks in turn,
@@ -302,19 +309,23 @@ export function buildMovement(rig: SceneRig, section: HTMLElement) {
     const out = onPath(stop.to + stopText.after);
     addBeat(stops[i], start, start + (out - start) * text.lit, out);
     if (stop.name === "balance") shown = [start, out];
+    if (phone) {
+      const edges = reach(stops[i], "[data-words]");
+      timeline.to(veil, { ...edges, duration: screens(text.in) }, start);
+    }
     timeline
       .to(veiled, { level: 1, duration: screens(text.in) }, start)
       .to(veiled, { level: 0, duration: screens(text.out) }, out);
   });
 
-  // The counter comes in as the lid lifts and stays; the closing rises
-  // either side of the case as the camera comes back, the stats after it,
-  // counting up.
+  // The counter comes in as the lid lifts (on phones, later) and stays; the
+  // closing rises either side of the case as the camera comes back, the
+  // stats after it, counting up.
   timeline.fromTo(
     counter,
     { opacity: 0 },
     { opacity: 1, duration: screens(text.in) },
-    MOVEMENT.counter.at,
+    (phone ? MOVEMENT.phone : MOVEMENT).counter.at,
   );
   // The last stat, the power reserve, takes the counter's number: it moves
   // from the corner into the stat's place (measured before any stat moves)
