@@ -697,7 +697,10 @@ async function createRig(
         camera.fov = view[12];
         const { camera: eye, fog: far } = BRACELET;
         camera.near = eye.near * unit;
-        camera.far = eye.far * unit;
+        // From further off than the back shot (a phone's), the far plane
+        // moves out in step, past the whole watch.
+        camera.far =
+          eye.far * unit * Math.max(1, distance / BACK_SHOT.distance);
         // Finishes: back from the front for the title, then in as the
         // strips form, the dial `dial` of the canvas high, unless the case
         // (lugs and all) would overflow its room; chosen, back out.
@@ -766,7 +769,8 @@ async function createRig(
       camera.updateMatrixWorld();
 
       flat.shadow.set(b.shadow * BRACELET.shadow.opacity);
-      flat.reveal(rig.eye.z, b.fly > 0 ? b.land : 0);
+      // Phones read the title on screen instead.
+      flat.reveal(rig.eye.z, b.fly > 0 && !phone.matches ? b.land : 0);
 
       invalidate();
 

@@ -196,4 +196,10 @@ export const BRACELET = {
     out: TRAVEL.at - 0.15,
     halves: { at: 4.7, lit: 5.0, gap: 0.3 },
   },
+
+  // Phones (under 48rem): the ground beside the bracelet is out of their
+  // frame, so the title reads on screen with the label, on the paper over
+  // the horizon: in as the camera lands (shares of the way down), gone
+  // before the intro (screens).
+  phone: { intro: { at: 0.85, lit: 1, out: 4.35 } },
 } as const;

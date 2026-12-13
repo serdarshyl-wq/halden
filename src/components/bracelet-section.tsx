@@ -162,17 +162,23 @@ export function BraceletSection() {
             : "mx-auto max-w-4xl"
         }
       >
-        {/* The title is the scene's words on the ground; here, read only. */}
-        <div data-beat="intro" className={scene ? "opacity-0" : ""}>
+        {/* The title is the scene's words on the ground; here, read only
+          (on phones, on screen with the label). */}
+        <div
+          data-beat="intro"
+          className={scene ? "bracelet-opening opacity-0" : ""}
+        >
           <p
             data-lines
-            className={`${LABEL} ${scene ? "absolute right-10 bottom-9 -mr-[0.2em]" : "mb-8 text-center"}`}
+            className={`${LABEL} ${scene ? "bracelet-label absolute right-10 bottom-9 -mr-[0.2em]" : "mb-8 text-center"}`}
           >
             {content.label}
           </p>
           <h2
             id="bracelet-title"
-            className={scene ? "sr-only" : `${TITLE} text-center`}
+            className={
+              scene ? `bracelet-title sr-only ${TITLE}` : `${TITLE} text-center`
+            }
           >
             <Lines lines={content.title} />
           </h2>
@@ -191,15 +197,23 @@ export function BraceletSection() {
         </div>
         {/* The intro's halves, once the title on the ground has been read. */}
         {scene && (
-          <div data-beat="halves" aria-hidden className="opacity-0">
+          <div
+            data-beat="halves"
+            aria-hidden
+            className="bracelet-intro opacity-0"
+          >
             {(["left", "right"] as const).map((half) => (
-              <div key={half} className={HALF[half]}>
-                <p data-lines data-words className={LINE}>
+              <div key={half} className={`bracelet-intro-half ${HALF[half]}`}>
+                <p
+                  data-lines
+                  data-words
+                  className={`bracelet-intro-line ${LINE}`}
+                >
                   <Lines lines={content.intro[half]} />
                 </p>
                 <ul
                   data-meta
-                  className={`mt-8 flex whitespace-nowrap ${META} ${half === "right" ? "justify-end" : ""}`}
+                  className={`bracelet-intro-meta mt-8 flex whitespace-nowrap ${META} ${half === "right" ? "justify-end" : ""}`}
                 >
                   {content.introMeta[half].map((item) => (
                     <li key={item} className={DOT}>

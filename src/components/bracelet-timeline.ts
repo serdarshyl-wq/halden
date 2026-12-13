@@ -151,11 +151,15 @@ export function buildBracelet(rig: SceneRig, section: HTMLElement) {
   timeline.set({}, {}, BRACELET.length);
 
   // The label as the camera comes down; gone as it sets off along the
-  // bracelet. The intro's halves once the title on the ground has been
+  // bracelet (on phones the title with it, on to the intro). The intro's halves once the title on the ground has been
   // read; gone `gap` before the first stop's caption.
-  const start = share([BRACELET.intro.at, 1]).at;
-  const lit = share([BRACELET.intro.lit, 1]).at;
-  const splits = beat(timeline, intro, start, lit, BRACELET.intro.out);
+  // Phones read the title with the label, from the landing.
+  const phone = matchMedia("(width < 48rem)").matches;
+  intro.querySelector("h2")!.toggleAttribute("data-lines", phone);
+  const opening = phone ? BRACELET.phone.intro : BRACELET.intro;
+  const start = share([opening.at, 1]).at;
+  const lit = share([opening.lit, 1]).at;
+  const splits = beat(timeline, intro, start, lit, opening.out);
   const after = BRACELET.intro.halves;
   const firstCaption =
     travel.at + STOPS[0].dwell[0] * travel.length - BRACELET.stops.enter;

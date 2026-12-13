@@ -7,6 +7,7 @@
 @import "../styles/mobile/stats.css";
 @import "../styles/mobile/time.css";
 @import "../styles/mobile/movement.css";
+@import "../styles/mobile/bracelet.css";
 
 @theme {
   --color-white: #ffffff;

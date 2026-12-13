@@ -1,0 +1,40 @@
+/* Bracelet's opening on phones: the ground beside the bracelet is out of
+   their frame, so the title reads on screen, the label over it, centred on
+   the paper over the horizon as Movement's opening (BRACELET.phone). */
+@media (width < theme(--breakpoint-md)) {
+  .bracelet-opening {
+    @apply absolute inset-x-0 top-0 flex flex-col items-center pt-[calc(var(--head)+clamp(1.5rem,4svh,2.5rem))];
+  }
+
+  .bracelet-label {
+    @apply static mr-0 mb-[clamp(1rem,2.5svh,1.5rem)] pl-[0.2em] text-[clamp(1rem,4.6vw,1.25rem)];
+  }
+
+  .bracelet-title {
+    @apply not-sr-only text-center text-[clamp(1.75rem,10vw,2.75rem)];
+  }
+}
+
+/* The intro after it, where it stood: one sentence, line under line, each
+   half's meta on a row of its own below, centred. */
+@media (width < theme(--breakpoint-md)) {
+  .bracelet-intro {
+    @apply absolute inset-x-0 top-[calc(var(--head)+clamp(1.5rem,4svh,2.5rem))] flex flex-col items-center px-(--edge) text-center;
+  }
+
+  .bracelet-intro-half {
+    @apply contents;
+  }
+
+  .bracelet-intro-line {
+    @apply order-1 text-[clamp(1.5rem,6.4vw,1.875rem)];
+  }
+
+  .bracelet-intro-meta {
+    @apply order-2 mt-2 justify-center text-[clamp(0.8125rem,3.6vw,0.9375rem)];
+  }
+
+  .bracelet-intro-half:first-child .bracelet-intro-meta {
+    @apply mt-[clamp(1rem,3svh,1.75rem)];
+  }
+}
