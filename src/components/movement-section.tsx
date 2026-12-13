@@ -39,8 +39,8 @@ const LINE =
 // Without the scene (reduced motion, no WebGL) the text stacks on a light
 // page.
 const PLACE = {
-  label: "absolute right-10 bottom-9 -mr-[0.2em]",
-  title: "",
+  label: "movement-label absolute right-10 bottom-9 -mr-[0.2em]",
+  title: "movement-title",
   lead: "absolute top-(--case-y) right-[calc(100%-var(--case-left))] -translate-y-1/2 whitespace-nowrap",
   last: "absolute top-(--case-y) left-(--case-right) -translate-y-1/2 whitespace-nowrap",
 };
@@ -200,7 +200,18 @@ export function MovementSection() {
             : "mx-auto max-w-4xl"
         }
       >
-        <div data-beat="title" className={scene ? "opacity-0" : ""}>
+        {/* Phones: the page over the bracelet behind the opening's text. */}
+        {scene && (
+          <div
+            data-page-veil
+            aria-hidden
+            className="movement-veil absolute inset-0 opacity-0"
+          />
+        )}
+        <div
+          data-beat="title"
+          className={scene ? "movement-opening opacity-0" : ""}
+        >
           <p data-lines className={`${LABEL} ${place("label")}`}>
             {content.label}
           </p>
@@ -209,10 +220,10 @@ export function MovementSection() {
             data-lines
             className={`${TITLE} ${place("title")}`}
           >
-            <span data-part className={place("lead")}>
+            <span data-part className={`movement-title-part ${place("lead")}`}>
               {lead}
             </span>{" "}
-            <span data-part className={place("last")}>
+            <span data-part className={`movement-title-part ${place("last")}`}>
               {last}
             </span>
           </h2>
@@ -231,15 +242,18 @@ export function MovementSection() {
             ))}
           </ul>
           {scene && (
-            <div data-lines data-words aria-hidden>
+            <div data-lines data-words aria-hidden className="movement-intro">
               {(["left", "right"] as const).map((half) => (
-                <div key={half} className={`${HALF_TOP} ${HALF[half]}`}>
-                  <p data-part className={LINE}>
+                <div
+                  key={half}
+                  className={`movement-intro-half ${HALF_TOP} ${HALF[half]}`}
+                >
+                  <p data-part className={`movement-intro-line ${LINE}`}>
                     <Lines lines={content.intro[half]} />
                   </p>
                   <ul
                     data-meta
-                    className={`mt-8 flex whitespace-nowrap ${META}`}
+                    className={`movement-intro-meta mt-8 flex whitespace-nowrap ${META}`}
                   >
                     {content.introMeta[half].map((item) => (
                       <li key={item} className={DOT}>

@@ -38,6 +38,10 @@ export function buildMovement(rig: SceneRig, section: HTMLElement) {
   const tones = [...zones, ...stops];
   const veil = section.querySelector<HTMLElement>("[data-veil]")!;
   const veiled = { level: 0 };
+  // Phones: the page comes over the bracelet behind the opening's text.
+  const phone = matchMedia("(width < 48rem)").matches;
+  const pageVeil = section.querySelector<HTMLElement>("[data-page-veil]")!;
+  const paged = { level: 0 };
   fitMeta(section);
   const mark = zones[1];
   const { lid, path, text: stopText, closing: end } = MOVEMENT;
@@ -81,14 +85,15 @@ export function buildMovement(rig: SceneRig, section: HTMLElement) {
     }
     closing.style.setProperty("--closing-x", `${right + closingGap}px`);
     closing.style.setProperty("--closing-y", `${(top + bottom) / 2}px`);
-    // Off the path the bracelet stands behind the mark: light over it.
+    // Off the path the bracelet stands behind the mark: light over it, but
+    // for the page's veil.
     const along = state.path > 0 && state.path < path.length;
     const inside = timeline.progress() > 0 && timeline.progress() < 1;
     tones.forEach((el, i) => {
       const tone = along
         ? rig.tone[Math.min(i, rig.tone.length - 1)]
         : inside && el === mark
-          ? 0
+          ? paged.level
           : undefined;
       if (tone === undefined) el.style.removeProperty("--theme");
       else el.style.setProperty("--theme", String(tone));
@@ -97,6 +102,7 @@ export function buildMovement(rig: SceneRig, section: HTMLElement) {
     // The veil only where the text is light, over the movement.
     const textTone = rig.tone[rig.tone.length - 1];
     veil.style.opacity = String(along ? veiled.level * (1 - textTone) : 0);
+    pageVeil.style.opacity = String(paged.level);
     const t = timeline.time();
     control.inert = t < shown[0] || t > shown[1];
   };
@@ -180,6 +186,14 @@ export function buildMovement(rig: SceneRig, section: HTMLElement) {
   draw();
   const leadPart = title.querySelector<HTMLElement>("h2 [data-part]")!;
   title.style.setProperty("--lead-width", `${leadPart.offsetWidth}px`);
+  // The veil runs from the title's foot to the intro's top.
+  if (phone) {
+    const top = stage.getBoundingClientRect().top;
+    const edge = (selector: string, side: "top" | "bottom") =>
+      `${title.querySelector(selector)!.getBoundingClientRect()[side] - top}px`;
+    pageVeil.style.setProperty("--veil-top", edge("h2", "bottom"));
+    pageVeil.style.setProperty("--veil-bottom", edge("[data-words]", "top"));
+  }
 
   // The title beat: label, title and intro rise out of their masks in turn,
   // as Time's opening does; the title's parts as one. The intro then lights
@@ -258,6 +272,15 @@ export function buildMovement(rig: SceneRig, section: HTMLElement) {
       leave,
     )
     .set(title, { opacity: 0 }, leave + MOVEMENT.title.out);
+  if (phone) {
+    timeline
+      .to(paged, { level: 1, duration: screens(text.in), ease: text.ease }, at)
+      .to(
+        paged,
+        { level: 0, duration: screens(text.out), ease: "power2.in" },
+        leave,
+      );
+  }
 
   // The lid comes off and the camera goes in; the lid goes back on as the
   // camera comes back to the back shot.

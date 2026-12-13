@@ -5,6 +5,7 @@
 @import "../styles/mobile/hero.css";
 @import "../styles/mobile/header.css";
 @import "../styles/mobile/time.css";
+@import "../styles/mobile/movement.css";
 
 @theme {
   --color-white: #ffffff;

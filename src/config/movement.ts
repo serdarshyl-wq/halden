@@ -66,6 +66,10 @@ export const MOVEMENT = {
   // bracelet running off the frame above and below.
   back: { distance: 0.72, x: 0, y: 0 },
 
+  // Phones (under 48rem) keep the watch in the middle, the title above it
+  // and the intro below: their own back shot.
+  phone: { back: { distance: 1.2, x: 0, y: -0.135 } },
+
   // On paper the back is lit as in Cycles' back shot, whose light rig turns
   // with the watch (export notes 5.4): as the page changes the environment
   // turns `turn` degrees with the watch, tilts `tilt` degrees towards the
@@ -244,6 +248,7 @@ export const BACK_SHOT: Shot = {
   azimuth: 6,
   ...MOVEMENT.back,
 };
+export const PHONE_BACK_SHOT: Shot = { ...BACK_SHOT, ...MOVEMENT.phone.back };
 
 // How far wound (0–1) the camera's path has it.
 export function woundAt(path: number) {

@@ -1,0 +1,52 @@
+/* Movement's opening on phones, Time's closing turned over: the watch stays
+   in the middle as it turns on to its back (MOVEMENT.phone), the title
+   rises where Time's sentence stood and the intro where its stats did,
+   centred as Time's opening. The title fills the width on one line
+   (8.7em); the intro's halves read as one sentence, line under line, each
+   half's meta on a row of its own below. */
+@media (width < theme(--breakpoint-md)) {
+  .movement-opening {
+    @apply absolute inset-0 flex flex-col items-center pt-[calc(var(--head)+clamp(1.5rem,4svh,2.5rem))];
+  }
+
+  .movement-label {
+    @apply static mr-0 pl-[0.2em] text-[clamp(1rem,4.6vw,1.25rem)];
+  }
+
+  .movement-title {
+    @apply mt-[clamp(1rem,2.5svh,1.5rem)] text-[clamp(1.75rem,10vw,2.75rem)] whitespace-nowrap;
+  }
+
+  .movement-title-part {
+    @apply static inline-block translate-none;
+  }
+
+  .movement-intro {
+    @apply absolute inset-x-0 bottom-(--foot) flex flex-col items-center px-(--edge) text-center;
+  }
+
+  .movement-intro-half {
+    @apply contents;
+  }
+
+  .movement-intro-line {
+    @apply order-1 text-[clamp(1.5rem,6.4vw,1.875rem)];
+  }
+
+  .movement-intro-meta {
+    @apply order-2 mt-2 text-[clamp(0.8125rem,3.6vw,0.9375rem)];
+  }
+
+  .movement-intro-half:first-child .movement-intro-meta {
+    @apply mt-[clamp(1rem,3svh,1.75rem)];
+  }
+}
+
+/* The page over the bracelet behind the text: solid above the title's foot
+   and below the intro's top (set when the timeline is built), fading to
+   the watch over 4rem. */
+@media (width < theme(--breakpoint-md)) {
+  .movement-veil {
+    @apply bg-[linear-gradient(to_bottom,var(--bg)_var(--veil-top),transparent_calc(var(--veil-top)+4rem),transparent_calc(var(--veil-bottom)-4rem),var(--bg)_var(--veil-bottom))];
+  }
+}

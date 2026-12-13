@@ -20,7 +20,12 @@ import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { BRACELET, type FlyKey } from "@/config/bracelet";
 import { FINISHES } from "@/config/finishes";
 import { HERO_ASSETS, LIFT } from "@/config/hero";
-import { BACK_SHOT, MOVEMENT, MOVEMENT_TURN } from "@/config/movement";
+import {
+  BACK_SHOT,
+  MOVEMENT,
+  MOVEMENT_TURN,
+  PHONE_BACK_SHOT,
+} from "@/config/movement";
 import { SPECS } from "@/config/specs";
 import { TIME, watchPoint } from "@/config/time";
 import { reached, useIntro } from "@/lib/intro-store";
@@ -30,13 +35,7 @@ import { blendViews, createBracelet, type View } from "./bracelet";
 import { sampleCurve } from "./curve";
 import { createFinish, finishAt } from "./finish";
 import { createMechanism } from "./mechanism";
-import {
-  CAMERA,
-  frame,
-  frameHeight,
-  framing,
-  smallViewport,
-} from "./frame";
+import { CAMERA, frame, frameHeight, framing, smallViewport } from "./frame";
 import { rollFade } from "./roll";
 import { createShadow } from "./shadow";
 import { reflectionsOf } from "./reflections";
@@ -300,8 +299,9 @@ async function createRig(
   const frames = new Set<() => void>();
   const tone: SceneRig["tone"] = [1, 1, 1, 1, 1];
 
-  const back = BACK_SHOT;
-  const [bx, by, bz] = watchPoint(back.at);
+  // Phones take their own back shot, read as the frame is drawn.
+  const phone = matchMedia("(width < 48rem)");
+  const [bx, by, bz] = watchPoint(BACK_SHOT.at);
   const mix = (from: number, to: number, t: number) => from + (to - from) * t;
   const clamp = (t: number) => Math.min(Math.max(t, 0), 1);
 
@@ -592,6 +592,7 @@ async function createRig(
       // Camera: Time's shot, then towards the back shot. Polar off the
       // dial's normal, towards the hour `azimuth`.
       const v = m.view;
+      const back = phone.matches ? PHONE_BACK_SHOT : BACK_SHOT;
       const polar = MathUtils.degToRad(mix(s.polar, back.polar, v));
       const azimuth = mix(s.azimuth, back.azimuth, v) * HOUR;
       aim
@@ -814,8 +815,7 @@ async function createRig(
         camera.up.applyQuaternion(sway);
         camera.lookAt(aim);
         camera.updateMatrixWorld();
-        if (cut)
-          strips?.cut(camera, rig.edges, rig.front, width, height);
+        if (cut) strips?.cut(camera, rig.edges, rig.front, width, height);
       }
       // Specs: its points on the watch as turned, on the canvas.
       if (sp.points.length) {
