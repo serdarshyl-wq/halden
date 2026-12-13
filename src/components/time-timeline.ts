@@ -53,10 +53,11 @@ export function buildTime(
     return beats[i + 1]?.at ?? 1;
   };
 
-  // Phones keep the text over the watch: their own shots where they have them.
-  const shots = matchMedia("(width < 48rem)").matches
-    ? { ...TIME.shots, ...TIME.phone.shots }
-    : TIME.shots;
+  // Phones share the screen in halves: their own shots where they have them,
+  // their text later into each move.
+  const phone = matchMedia("(width < 48rem)").matches;
+  const shots = phone ? { ...TIME.shots, ...TIME.phone.shots } : TIME.shots;
+  const riseShare = phone ? TIME.phone.rise : 0.6;
   const local = localTime();
   const state: TimeState = {
     sink: 0,
@@ -181,7 +182,7 @@ export function buildTime(
     const start =
       name === "settle"
         ? away.end
-        : at(name) + move * (name === "close" ? TIME.closing.rise : 0.6);
+        : at(name) + move * (name === "close" ? TIME.closing.rise : riseShare);
     const end = next(name) - text.out;
     const parts = queryAll(el, "[data-lines]").map(split);
     const groups = parts.map((part) => part.lines);

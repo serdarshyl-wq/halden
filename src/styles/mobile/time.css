@@ -23,3 +23,39 @@
     @apply static mt-[clamp(1.25rem,3svh,2rem)] max-w-[34ch] px-(--edge);
   }
 }
+
+/* Features: the text takes the half the watch leaves, between the edges:
+   low under the watch for the hand and the reserve, high over it for the
+   dial. One title size for all three: the widest ("The reserve", 6.42em)
+   fills 77% of the width. */
+@media (width < theme(--breakpoint-md)) {
+  .time-feature .feature-block {
+    @apply inset-x-0 w-auto px-(--edge);
+  }
+
+  .time-hand .feature-block,
+  .time-reserve .feature-block {
+    @apply top-auto bottom-(--foot) justify-end;
+  }
+
+  .time-dial .feature-block {
+    @apply bottom-auto top-[calc(var(--head)+clamp(1.5rem,4svh,2.5rem))] justify-start;
+  }
+
+  .time-feature .feature-title {
+    @apply static text-[clamp(2.25rem,12vw,3.25rem)];
+  }
+
+  .time-feature .feature-line {
+    @apply mt-[clamp(1rem,3svh,1.75rem)] text-[clamp(1.5rem,6.4vw,1.875rem)];
+  }
+
+  .time-feature .feature-meta {
+    @apply mt-[clamp(1rem,3svh,1.75rem)] text-[clamp(0.8125rem,3.6vw,0.9375rem)];
+  }
+
+  /* The hand's local time, a meta line of its own. */
+  .time-local {
+    @apply mt-2 text-[clamp(0.8125rem,3.6vw,0.9375rem)];
+  }
+}

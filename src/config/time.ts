@@ -110,9 +110,10 @@ export const TIME = {
       y: 0,
     },
   } satisfies Record<string, Shot>,
-  // Phones (under 48rem): the text stands over the watch, so these replace
-  // the shots above, the watch low in the frame. The settle's is eased into
-  // from the hero's as the watch settles.
+  // Phones (under 48rem): the text and the watch share the screen in halves,
+  // so these replace the shots above: the watch low under the settle's and
+  // the dial's text, high over the hand's and the reserve's. The settle's
+  // is eased into from the hero's as the watch settles.
   phone: {
     shots: {
       settle: {
@@ -123,7 +124,27 @@ export const TIME = {
         x: 0,
         y: 0.12,
       },
+      hand: { at: "dial", polar: 6, azimuth: 6, distance: 1.3, x: 0, y: -0.24 },
+      dial: {
+        at: "index",
+        polar: 60,
+        azimuth: 4,
+        distance: 0.34,
+        x: 0,
+        y: 0.09,
+      },
+      reserve: {
+        at: "reserve",
+        polar: -40,
+        azimuth: 6,
+        distance: 0.56,
+        x: 0,
+        y: -0.19,
+      },
     } satisfies Partial<Record<string, Shot>>,
+    // A feature's text rises this far into its camera's move (0.6 on wider
+    // screens), once the watch has left its half.
+    rise: 0.85,
   },
   // Along the dial beat the camera glides over the indices to this hour.
   glide: 3,

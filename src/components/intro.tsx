@@ -225,6 +225,9 @@ export function Intro({
         opensAt,
       )
       .to(zoom, { scale: 1, duration: t.zoom, ease: ease.zoom }, opensAt)
+      // GSAP holds their CSS translate at none while it zooms; the backdrop's
+      // sink (translate-y) takes it back.
+      .set(zoom, { clearProps: "translate" }, opensAt + t.zoom)
       .call(() => advanceStage("open"), [], opensAt)
       .call(() => advanceStage("revealed"), [], opensAt + t.reveal)
       // Without WebGL there is no roll to wait for.

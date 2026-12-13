@@ -204,7 +204,11 @@ export function TimeSection() {
             ["reserve", reserve],
           ] as const
         ).map(([name, feature]) => (
-          <div key={name} data-beat={name} className={hidden}>
+          <div
+            key={name}
+            data-beat={name}
+            className={`time-feature time-${name} ${hidden}`}
+          >
             <Feature
               feature={feature}
               place={FEATURE_PLACE[scene ? "scene" : "stack"]}
@@ -212,7 +216,7 @@ export function TimeSection() {
               metaBreak={META_BREAK[name]}
             >
               {name === "hand" && TIME.showLocalTime && scene && (
-                <p data-meta aria-hidden className={`mt-5 ${META}`}>
+                <p data-meta aria-hidden className={`time-local mt-5 ${META}`}>
                   <span data-local-time />
                 </p>
               )}

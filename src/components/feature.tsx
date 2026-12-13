@@ -46,24 +46,24 @@ export function Feature({
 }) {
   const breaks = metaBreak !== undefined;
   return (
-    <div className={place.block}>
+    <div className={`feature-block ${place.block}`}>
       <h3
         data-lines
-        className={`w-fit text-[clamp(4rem,6.25vw,7.5rem)] leading-[0.92] font-[500] tracking-[-0.02em] whitespace-nowrap uppercase ${place.title}`}
+        className={`feature-title w-fit text-[clamp(4rem,6.25vw,7.5rem)] leading-[0.92] font-[500] tracking-[-0.02em] whitespace-nowrap uppercase ${place.title}`}
       >
         {feature.title}
       </h3>
       <p
         data-lines
         data-words
-        className={`${GAP} max-w-[22ch] text-[clamp(2rem,2.3vw,2.75rem)] leading-[1.25] font-[350] tracking-[-0.01em]`}
+        className={`feature-line ${GAP} max-w-[22ch] text-[clamp(2rem,2.3vw,2.75rem)] leading-[1.25] font-[350] tracking-[-0.01em]`}
       >
         {feature.line}
       </p>
       <ul
         data-meta-list
         data-stack={scene ? undefined : ""}
-        className={`group ${GAP} flex whitespace-nowrap data-stack:flex-col data-stack:gap-2 ${breaks ? "flex-wrap gap-y-2 max-[100rem]:flex-col" : ""} ${META}`}
+        className={`feature-meta group ${GAP} flex whitespace-nowrap data-stack:flex-col data-stack:gap-2 ${breaks ? "flex-wrap gap-y-2 max-[100rem]:flex-col" : ""} ${META}`}
       >
         {feature.meta.map((item, i) => (
           <li
