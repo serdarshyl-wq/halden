@@ -200,6 +200,7 @@ export const BRACELET = {
   // Phones (under 48rem): the ground beside the bracelet is out of their
   // frame, so the title reads on screen with the label, on the paper over
   // the horizon: in as the camera lands (shares of the way down), gone
-  // before the intro (screens).
-  phone: { intro: { at: 0.85, lit: 1, out: 4.35 } },
+  // before the intro (screens). The stops' last caption leaves `leave`
+  // screens before its stop ends, gone as the clasp rises into it.
+  phone: { intro: { at: 0.85, lit: 1, out: 4.35 }, leave: 0.15 },
 } as const;

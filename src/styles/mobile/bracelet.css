@@ -38,3 +38,24 @@
     @apply mt-[clamp(1rem,3svh,1.75rem)];
   }
 }
+
+/* The stops' captions, one at a time in the same place, centred: the mono
+   title, the line, the meta under it. The last leaves just before its
+   stop ends (BRACELET.phone.leave), before the clasp rises into it. */
+@media (width < theme(--breakpoint-md)) {
+  .bracelet-stop {
+    @apply inset-x-0 top-[calc(var(--head)+clamp(1.5rem,4svh,2.5rem))] w-auto max-w-none translate-y-0 px-(--edge) text-center;
+  }
+
+  .bracelet-stop-title {
+    @apply text-[clamp(0.8125rem,3.6vw,0.9375rem)];
+  }
+
+  .bracelet-stop-line {
+    @apply mt-[clamp(0.75rem,2svh,1.25rem)] text-[clamp(1.5rem,6.4vw,1.875rem)];
+  }
+
+  .bracelet-stop-meta {
+    @apply mt-[clamp(1rem,3svh,1.75rem)] items-center gap-1.5 text-[clamp(0.8125rem,3.6vw,0.9375rem)];
+  }
+}

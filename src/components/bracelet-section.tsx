@@ -232,15 +232,21 @@ export function BraceletSection() {
             <div
               key={feature.title}
               data-stop={i}
-              className={`${CAPTION[sideOf(i)]} w-max max-w-[min(30rem,26vw)] opacity-0`}
+              className={`bracelet-stop ${CAPTION[sideOf(i)]} w-max max-w-[min(30rem,26vw)] opacity-0`}
             >
-              <h3 data-lines className={CAPTION_TITLE}>
+              <h3 data-lines className={`bracelet-stop-title ${CAPTION_TITLE}`}>
                 {feature.title}
               </h3>
-              <p data-lines data-words className={CAPTION_LINE}>
+              <p
+                data-lines
+                data-words
+                className={`bracelet-stop-line ${CAPTION_LINE}`}
+              >
                 {feature.line}
               </p>
-              <ul className={`mt-6 flex flex-col gap-2 ${META}`}>
+              <ul
+                className={`bracelet-stop-meta mt-6 flex flex-col gap-2 ${META}`}
+              >
                 {feature.meta.map((item) => (
                   <li key={item} data-meta>
                     {item}

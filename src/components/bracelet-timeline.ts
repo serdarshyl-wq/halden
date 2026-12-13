@@ -168,20 +168,22 @@ export function buildBracelet(rig: SceneRig, section: HTMLElement) {
   );
 
   // Each stop's caption as the camera slows there, its words lit through
-  // the stop; gone as the camera moves on (the last stays).
+  // the stop; gone as the camera moves on (the last stays, but on phones,
+  // where the clasp rises into it, it goes before).
   const stage = section.firstElementChild as HTMLElement;
   STOPS.forEach((stop, k) => {
     const caption = stage.querySelector<HTMLElement>(
       `[data-stop="${stop.feature}"]`,
     )!;
     const [a, b] = stop.dwell.map((at) => travel.at + at * travel.length);
+    const last = phone ? b - BRACELET.phone.leave : close.at;
     splits.push(
       ...beat(
         timeline,
         caption,
         a - BRACELET.stops.enter,
         a + (b - a) * 0.3,
-        k < STOPS.length - 1 ? b : close.at,
+        k < STOPS.length - 1 ? b : last,
       ),
     );
   });
