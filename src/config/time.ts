@@ -110,6 +110,21 @@ export const TIME = {
       y: 0,
     },
   } satisfies Record<string, Shot>,
+  // Phones (under 48rem): the text stands over the watch, so these replace
+  // the shots above, the watch low in the frame. The settle's is eased into
+  // from the hero's as the watch settles.
+  phone: {
+    shots: {
+      settle: {
+        at: "case",
+        polar: 0,
+        azimuth: 6,
+        distance: 1.35,
+        x: 0,
+        y: 0.12,
+      },
+    } satisfies Partial<Record<string, Shot>>,
+  },
   // Along the dial beat the camera glides over the indices to this hour.
   glide: 3,
 

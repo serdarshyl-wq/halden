@@ -53,6 +53,10 @@ export function buildTime(
     return beats[i + 1]?.at ?? 1;
   };
 
+  // Phones keep the text over the watch: their own shots where they have them.
+  const shots = matchMedia("(width < 48rem)").matches
+    ? { ...TIME.shots, ...TIME.phone.shots }
+    : TIME.shots;
   const local = localTime();
   const state: TimeState = {
     sink: 0,
@@ -140,15 +144,19 @@ export function buildTime(
 
   // Camera: into each beat's shot, then a slow drift closer until the next.
   for (const { name } of beats) {
-    const target = shot(TIME.shots[name]);
+    const target = shot(shots[name]);
     const arrive = name === "settle" ? settle.end : at(name) + move;
-    if (name !== "settle") {
-      timeline.to(
-        state,
-        { ...target, duration: move, ease: TIME.moveEase },
-        at(name),
-      );
-    }
+    // The settle's from the hero's (only a phone's differs), as the watch
+    // settles.
+    timeline.to(
+      state,
+      {
+        ...target,
+        duration: arrive - at(name),
+        ease: name === "settle" ? settle.ease : TIME.moveEase,
+      },
+      at(name),
+    );
     timeline.to(
       state,
       {

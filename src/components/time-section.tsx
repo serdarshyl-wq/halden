@@ -29,9 +29,11 @@ const BODY =
 // same text stacks around a still of the watch.
 const PLACE = {
   // The page's bottom-right corner; the trailing tracking hangs past it.
-  label: "absolute right-10 bottom-9 -mr-[0.2em]",
-  settle: "absolute inset-x-10 top-1/2 -translate-y-1/2 text-center",
-  intro: "absolute inset-x-0 bottom-[9svh] mx-auto max-w-[46ch] text-center",
+  label: "time-label absolute right-10 bottom-9 -mr-[0.2em]",
+  settle:
+    "time-settle absolute inset-x-10 top-1/2 -translate-y-1/2 text-center",
+  intro:
+    "time-intro absolute inset-x-0 bottom-[9svh] mx-auto max-w-[46ch] text-center",
   // Right of the case, level with it: set from its projection.
   closing: "absolute top-(--closing-y) left-(--closing-x) -translate-y-1/2",
 };
@@ -135,7 +137,7 @@ export function TimeSection() {
         data-beat="settle"
         className={
           scene
-            ? "pointer-events-none sticky top-0 -z-10 -mb-[100svh] h-svh overflow-hidden opacity-0"
+            ? "time-settle-layer pointer-events-none sticky top-0 -z-10 -mb-[100svh] h-svh overflow-hidden opacity-0"
             : "mx-auto mb-28 max-w-4xl"
         }
       >
@@ -153,7 +155,7 @@ export function TimeSection() {
             id="time-title"
             aria-label={content.title}
             style={{ "--em": TIME.titleEm } as CSSProperties}
-            className={`@container leading-[0.88] font-[500] uppercase ${scene ? "[--gap:24cqw]" : "[--gap:4cqw]"}`}
+            className={`@container leading-[0.88] font-[500] uppercase ${scene ? "time-title [--gap:24cqw]" : "[--gap:4cqw]"}`}
           >
             {titleRows.map((row) => (
               <span
