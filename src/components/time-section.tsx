@@ -35,7 +35,8 @@ const PLACE = {
   intro:
     "time-intro absolute inset-x-0 bottom-[9svh] mx-auto max-w-[46ch] text-center",
   // Right of the case, level with it: set from its projection.
-  closing: "absolute top-(--closing-y) left-(--closing-x) -translate-y-1/2",
+  closing:
+    "time-closing absolute top-(--closing-y) left-(--closing-x) -translate-y-1/2",
 };
 const STACK = {
   label: "mb-8 text-center",
@@ -238,7 +239,7 @@ export function TimeSection() {
           </p>
           <Stats
             stats={content.stats}
-            className={STATS_PLACE[scene ? "scene" : "stack"]}
+            className={`time-stats ${STATS_PLACE[scene ? "scene" : "stack"]}`}
           />
         </div>
 

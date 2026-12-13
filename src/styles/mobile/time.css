@@ -59,3 +59,34 @@
     @apply mt-2 text-[clamp(0.8125rem,3.6vw,0.9375rem)];
   }
 }
+
+/* Closing: the sentence high where the dial's text stands (no longer
+   following the case), the watch turning between it and the stats, two by
+   two at the foot. The widest line ("on the other side.", 8.16em) fills 73%
+   of the width; the longest label ("smallest division", 13.6em) keeps to its
+   column from 360px up. */
+@media (width < theme(--breakpoint-md)) {
+  .time-closing {
+    @apply top-[calc(var(--head)+clamp(1.5rem,4svh,2.5rem))] left-(--edge) translate-y-0 text-[clamp(1.75rem,9vw,2.625rem)];
+  }
+
+  .time-stats {
+    @apply inset-x-(--edge) bottom-(--foot) grid grid-cols-2 gap-x-6 gap-y-[clamp(1.25rem,3svh,2rem)];
+  }
+
+  .time-stats .stat {
+    @apply gap-2;
+  }
+
+  .time-stats .stat-value {
+    @apply text-[clamp(2.25rem,10vw,2.75rem)];
+  }
+
+  .time-stats .stat-unit {
+    @apply text-[0.9375rem];
+  }
+
+  .time-stats .stat-label {
+    @apply text-[clamp(0.625rem,2.8vw,0.75rem)];
+  }
+}

@@ -289,6 +289,15 @@ export function buildTime(
     { turn: TIME.turn, duration: 1 - TURN_AT, ease: "power1.in" },
     TURN_AT,
   );
+  // On phones the frame follows it from the camera's arrival, keeping it
+  // centred as its bracelet comes round.
+  if (phone) {
+    timeline.to(
+      state,
+      { x: TIME.phone.turnX, duration: 1 - at("close") - move },
+      at("close") + move,
+    );
+  }
   stats.forEach((stat, i) => {
     const start = TIME.stats.at + i * TIME.stats.step;
     timeline
