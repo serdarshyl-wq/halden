@@ -19,6 +19,7 @@ export function buildBracelet(rig: SceneRig, section: HTMLElement) {
   const stats = movement.querySelector<HTMLElement>(
     "[data-beat='close'] [data-stats]",
   )!;
+  const pageVeil = movement.querySelector<HTMLElement>("[data-page-veil]")!;
   const intro = section.querySelector<HTMLElement>("[data-beat='intro']")!;
   const sides = section.querySelector<HTMLElement>("[data-beat='halves']")!;
   const closeLines = section.querySelector<HTMLElement>("[data-closing]")!;
@@ -78,7 +79,8 @@ export function buildBracelet(rig: SceneRig, section: HTMLElement) {
     },
   });
 
-  // Movement's closing: its halves out to either side, the stats sink.
+  // Movement's closing: its halves out to either side, the stats sink;
+  // on phones the page behind it goes too.
   const { exit, fly, travel, arrive, close } = BRACELET;
   timeline
     .fromTo(
@@ -96,6 +98,11 @@ export function buildBracelet(rig: SceneRig, section: HTMLElement) {
       stats,
       { yPercent: 0, opacity: 1 },
       { yPercent: 60, opacity: 0, duration: exit.length, ease: exit.ease },
+      exit.at,
+    )
+    .to(
+      pageVeil,
+      { opacity: 0, duration: exit.length, ease: exit.ease },
       exit.at,
     );
 
@@ -209,6 +216,7 @@ export function buildBracelet(rig: SceneRig, section: HTMLElement) {
     sweep.kill();
     rig.sweep(0, 0);
     for (const split of splits) split.revert();
+    gsap.set(pageVeil, { clearProps: "opacity" });
     gsap.set([...halves, stats, intro, sides, choose, light, ...words], {
       clearProps: "transform,opacity",
     });

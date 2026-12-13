@@ -1,0 +1,24 @@
+/* A closing's stats on phones (Time's, Movement's): two by two at the foot.
+   The longest label ("smallest division", 13.6em) keeps to its column from
+   360px up. */
+@media (width < theme(--breakpoint-md)) {
+  .closing-stats {
+    @apply inset-x-(--edge) bottom-(--foot) grid grid-cols-2 gap-x-6 gap-y-[clamp(1.25rem,3svh,2rem)];
+  }
+
+  .closing-stats .stat {
+    @apply gap-2;
+  }
+
+  .closing-stats .stat-value {
+    @apply text-[clamp(2.25rem,10vw,2.75rem)];
+  }
+
+  .closing-stats .stat-unit {
+    @apply text-[0.9375rem];
+  }
+
+  .closing-stats .stat-label {
+    @apply text-[clamp(0.625rem,2.8vw,0.75rem)];
+  }
+}

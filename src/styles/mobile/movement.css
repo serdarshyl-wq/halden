@@ -44,10 +44,12 @@
 
 /* The page over the bracelet behind the text: solid above the title's foot
    and below the intro's top (set when the timeline is built), fading to
-   the watch over 4rem. */
+   the watch over 4rem. Held to the screen, out of the stage's clip, and
+   as tall as it gets: on down into the strip an address bar leaves as it
+   hides, where the scene runs on. */
 @media (width < theme(--breakpoint-md)) {
   .movement-veil {
-    @apply bg-[linear-gradient(to_bottom,var(--bg)_var(--veil-top),transparent_calc(var(--veil-top)+4rem),transparent_calc(var(--veil-bottom)-4rem),var(--bg)_var(--veil-bottom))];
+    @apply fixed bottom-auto h-lvh bg-[linear-gradient(to_bottom,var(--bg)_var(--veil-top),transparent_calc(var(--veil-top)+4rem),transparent_calc(var(--veil-bottom)-4rem),var(--bg)_var(--veil-bottom))];
   }
 }
 
@@ -81,8 +83,23 @@
 
   /* Ink over the movement behind the text: from the top to the title's
      foot and from the text's top to the foot, fading to the part over
-     4rem (both set for each stop). */
+     4rem (both set for each stop). Held to the screen as the page's. */
   .movement-stop-veil {
-    @apply w-full bg-[linear-gradient(to_bottom,var(--shade)_var(--veil-top),transparent_calc(var(--veil-top)+4rem),transparent_calc(var(--veil-bottom)-4rem),var(--shade)_var(--veil-bottom))] [--shade:color-mix(in_oklab,var(--color-ink)_82%,transparent)];
+    @apply fixed bottom-auto h-lvh w-full bg-[linear-gradient(to_bottom,var(--shade)_var(--veil-top),transparent_calc(var(--veil-top)+4rem),transparent_calc(var(--veil-bottom)-4rem),var(--shade)_var(--veil-bottom))] [--shade:color-mix(in_oklab,var(--color-ink)_82%,transparent)];
+  }
+}
+
+/* The closing, the opening turned over again: its two lines centred under
+   the header where the title stood, the watch back on its back between
+   them and the stats, two by two at the foot (stats.css). Time's closing
+   voice: the wider line ("Nothing hidden.", 7.58em) fills 68% of the
+   width. */
+@media (width < theme(--breakpoint-md)) {
+  .movement-closing {
+    @apply absolute inset-x-0 top-[calc(var(--head)+clamp(1.5rem,4svh,2.5rem))] px-(--edge) text-center text-[clamp(1.75rem,9vw,2.625rem)];
+  }
+
+  .movement-closing-line {
+    @apply static block translate-none;
   }
 }

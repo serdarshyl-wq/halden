@@ -318,7 +318,7 @@ export function MovementSection() {
         <div data-beat="close" className={scene ? "opacity-0" : "mt-28"}>
           <p
             data-closing
-            className={`${CLOSING} ${scene ? "" : "text-center"}`}
+            className={`${CLOSING} ${scene ? "movement-closing" : "text-center"}`}
           >
             {content.closing.map((line, i) => (
               <Fragment key={line}>
@@ -326,7 +326,11 @@ export function MovementSection() {
                 <span
                   data-lines
                   data-words
-                  className={scene ? (i ? PLACE.last : PLACE.lead) : "block"}
+                  className={
+                    scene
+                      ? `movement-closing-line ${i ? PLACE.last : PLACE.lead}`
+                      : "block"
+                  }
                 >
                   {line}
                 </span>
@@ -335,7 +339,7 @@ export function MovementSection() {
           </p>
           <Stats
             stats={content.stats}
-            className={STATS_PLACE[scene ? "scene" : "stack"]}
+            className={`closing-stats ${STATS_PLACE[scene ? "scene" : "stack"]}`}
           />
         </div>
 

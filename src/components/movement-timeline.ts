@@ -190,16 +190,20 @@ export function buildMovement(rig: SceneRig, section: HTMLElement) {
   draw();
   const leadPart = title.querySelector<HTMLElement>("h2 [data-part]")!;
   title.style.setProperty("--lead-width", `${leadPart.offsetWidth}px`);
-  // On phones the veils run from a title's foot to its text's top: the
-  // page's under the opening, the ink's under each stop in turn.
+  // On phones the veils run from the foot of the text above to the top of
+  // the text below: the page's under the opening and the closing, the
+  // ink's under each stop in turn.
   const top = stage.getBoundingClientRect().top;
-  const reach = (root: HTMLElement, text: string) => ({
-    "--veil-top": `${root.querySelector("h2, h3")!.getBoundingClientRect().bottom - top}px`,
-    "--veil-bottom": `${root.querySelector(text)!.getBoundingClientRect().top - top}px`,
+  const edge = (root: HTMLElement, selector: string, side: "top" | "bottom") =>
+    `${root.querySelector(selector)!.getBoundingClientRect()[side] - top}px`;
+  const reach = (root: HTMLElement, above: string, below: string) => ({
+    "--veil-top": edge(root, above, "bottom"),
+    "--veil-bottom": edge(root, below, "top"),
   });
+  const stopReach = (stop: HTMLElement) => reach(stop, "h3", "[data-words]");
   if (phone) {
-    gsap.set(pageVeil, reach(title, "[data-words]"));
-    gsap.set(veil, reach(stops[0], "[data-words]"));
+    gsap.set(pageVeil, reach(title, "h2", "[data-words]"));
+    gsap.set(veil, stopReach(stops[0]));
   }
 
   // The title beat: label, title and intro rise out of their masks in turn,
@@ -310,8 +314,11 @@ export function buildMovement(rig: SceneRig, section: HTMLElement) {
     addBeat(stops[i], start, start + (out - start) * text.lit, out);
     if (stop.name === "balance") shown = [start, out];
     if (phone) {
-      const edges = reach(stops[i], "[data-words]");
-      timeline.to(veil, { ...edges, duration: screens(text.in) }, start);
+      timeline.to(
+        veil,
+        { ...stopReach(stops[i]), duration: screens(text.in) },
+        start,
+      );
     }
     timeline
       .to(veiled, { level: 1, duration: screens(text.in) }, start)
@@ -340,7 +347,20 @@ export function buildMovement(rig: SceneRig, section: HTMLElement) {
   const scale =
     parseFloat(getComputedStyle(target).fontSize) /
     parseFloat(getComputedStyle(number).fontSize);
-  const closeAt = onPath(path.length - end.rise);
+  const closeAt = onPath(
+    path.length - (phone ? MOVEMENT.phone.closing : end).rise,
+  );
+  // On phones the page comes back over the bracelet with it (it leaves with
+  // the closing, under Bracelet).
+  if (phone) {
+    timeline
+      .set(pageVeil, reach(close, "[data-closing]", "[data-stats]"), closeAt)
+      .to(
+        paged,
+        { level: 1, duration: screens(text.in), ease: text.ease },
+        closeAt,
+      );
+  }
   addBeat(close, closeAt, closeAt + end.rise);
   const handAt = closeAt + end.stats + slot * end.step;
   timeline

@@ -70,11 +70,14 @@ export const MOVEMENT = {
   // and the intro below: their own back shot. Along the path the aim lands
   // centred across and `y` down, between a stop's title and its text; the
   // movement fills the screen, behind every zone (`tone`). The counter
-  // comes in once the camera is over the movement, clear of the bracelet.
+  // comes in once the camera is over the movement, clear of the bracelet;
+  // the closing rises (`rise` screens before the path's end) as the camera
+  // settles on the back, the page over the bracelet with it.
   phone: {
     back: { distance: 1.2, x: 0, y: -0.135 },
     path: { x: 0, y: -0.22, tone: [0, 0, 0, 0, 0] },
     counter: { at: PATH.at + 0.6 },
+    closing: { rise: 0.1 },
   },
 
   // On paper the back is lit as in Cycles' back shot, whose light rig turns

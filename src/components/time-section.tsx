@@ -239,7 +239,7 @@ export function TimeSection() {
           </p>
           <Stats
             stats={content.stats}
-            className={`time-stats ${STATS_PLACE[scene ? "scene" : "stack"]}`}
+            className={`closing-stats ${STATS_PLACE[scene ? "scene" : "stack"]}`}
           />
         </div>
 
