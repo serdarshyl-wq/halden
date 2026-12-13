@@ -27,7 +27,7 @@
 /* Features: the text takes the half the watch leaves, between the edges:
    low under the watch for the hand and the reserve, high over it for the
    dial. One title size for all three: the widest ("The reserve", 6.42em)
-   fills 77% of the width. */
+   fills 67% of the width. */
 @media (width < theme(--breakpoint-md)) {
   .time-feature .feature-block {
     @apply inset-x-0 w-auto px-(--edge);
@@ -43,7 +43,7 @@
   }
 
   .time-feature .feature-title {
-    @apply static text-[clamp(2.25rem,12vw,3.25rem)];
+    @apply static text-[clamp(2rem,10.5vw,2.875rem)];
   }
 
   .time-feature .feature-line {

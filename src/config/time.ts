@@ -124,7 +124,7 @@ export const TIME = {
         x: 0,
         y: 0.12,
       },
-      hand: { at: "dial", polar: 6, azimuth: 6, distance: 1.3, x: 0, y: -0.24 },
+      hand: { at: "dial", polar: 6, azimuth: 6, distance: 1.3, x: 0, y: -0.27 },
       dial: {
         at: "index",
         polar: 60,
@@ -133,13 +133,15 @@ export const TIME = {
         x: 0,
         y: 0.09,
       },
+      // Nearly face on, from beyond 12 (the bracelet at 6 curves away): any
+      // steeper, the dial reads squashed and its crystal shows the sky.
       reserve: {
         at: "reserve",
-        polar: -40,
+        polar: -10,
         azimuth: 6,
-        distance: 0.56,
+        distance: 0.76,
         x: 0,
-        y: -0.19,
+        y: -0.24,
       },
     } satisfies Partial<Record<string, Shot>>,
     // A feature's text rises this far into its camera's move (0.6 on wider
