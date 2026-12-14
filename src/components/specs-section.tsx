@@ -39,7 +39,7 @@ const CROSSES =
 const VEIL =
   "absolute inset-x-0 top-0 h-[calc(var(--solid)+var(--fade))] bg-bg opacity-0 [mask-image:linear-gradient(to_bottom,black_var(--solid),rgb(0_0_0/0.84)_calc(var(--solid)+var(--fade)*0.25),rgb(0_0_0/0.5)_calc(var(--solid)+var(--fade)*0.5),rgb(0_0_0/0.16)_calc(var(--solid)+var(--fade)*0.75),transparent)]";
 
-// Phones: the same over the list at the foot (its top `--rest` px up).
+// Phones: the same over the list at the foot (solid `--rest` px up).
 const MELT =
   "specs-melt absolute inset-x-0 bottom-0 hidden h-[calc(var(--rest)+var(--fade))] bg-bg opacity-0 [mask-image:linear-gradient(to_top,black_var(--rest),rgb(0_0_0/0.84)_calc(var(--rest)+var(--fade)*0.25),rgb(0_0_0/0.5)_calc(var(--rest)+var(--fade)*0.5),rgb(0_0_0/0.16)_calc(var(--rest)+var(--fade)*0.75),transparent)]";
 

@@ -161,7 +161,7 @@ export function buildSpecs(rig: SceneRig, section: HTMLElement) {
     const width = stage.clientWidth;
     const height = stage.clientHeight;
     px(stage, "--solid", header.offsetHeight);
-    px(stage, "--rest", height - Math.min(...lists.map((l) => l.offsetTop)));
+    px(stage, "--list", height - Math.min(...lists.map((l) => l.offsetTop)));
     const regions = [...lists, reserve, label].map(boxOf);
     sizes = halves.map((half) => [half.offsetWidth, half.offsetHeight]);
     const step = (SPECS.crosses.pitch * width) / SPECS.crosses.width;
@@ -607,12 +607,13 @@ export function buildSpecs(rig: SceneRig, section: HTMLElement) {
     onRefresh: measure,
   });
   setReserveStop(() => trigger.end);
-  // Past the pin the stage leaves upwards; its veil stays under the header.
+  // Past the pin the stage leaves upwards; its veil stays under the header,
+  // the melt (held to the screen) goes with it.
   const stay = gsap.fromTo(
-    veil,
+    [veil, melt],
     { y: 0 },
     {
-      y: () => stage.offsetHeight,
+      y: (i) => (i ? -1 : 1) * stage.offsetHeight,
       ease: "none",
       scrollTrigger: {
         trigger: section,

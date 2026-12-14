@@ -35,7 +35,10 @@
     @apply gap-4 py-[clamp(0.5rem,1.4svh,0.75rem)] text-[clamp(0.6875rem,3vw,0.75rem)];
   }
 
+  /* Solid a gap over the list (`--list` px up): the bracelet gone before
+     it. Held to the screen, out of the stage's clip, and as tall as it
+     gets: on down into the strip an address bar leaves as it hides. */
   .specs-melt {
-    @apply block;
+    @apply fixed top-0 bottom-auto block h-lvh [--rest:calc(var(--list)+clamp(1rem,3svh,1.75rem)+100lvh-100svh)];
   }
 }
