@@ -27,7 +27,8 @@ const SPRING = { stiffness: 240, damping: 18, mass: 0.6 };
 // to its slow scale; let go, back. In the ring a small balance swings with
 // the real one, so it slows with it; held, the ring fills in the accent, each
 // beat sends a ring out and the label turns over to `held`, over the time
-// scale. A button of its own, so touch scrolling elsewhere is untouched.
+// scale. A swipe from it still scrolls the page (the browser cancels the
+// press as it pans).
 export function SlowControl({
   label,
   held: heldLabel,
@@ -131,7 +132,7 @@ export function SlowControl({
       onKeyUp={key(false)}
       onBlur={release}
       onContextMenu={(event) => event.preventDefault()}
-      className="group pointer-events-auto -m-3 flex touch-none items-center gap-6 rounded-full p-3 text-left font-mono text-[0.8125rem] font-[450] tracking-[0.2em] text-fg uppercase select-none focus-visible:outline-1 focus-visible:outline-offset-4 focus-visible:outline-accent"
+      className="group pointer-events-auto -m-3 flex touch-pan-y items-center gap-6 rounded-full p-3 text-left font-mono text-[0.8125rem] font-[450] tracking-[0.2em] text-fg uppercase select-none focus-visible:outline-1 focus-visible:outline-offset-4 focus-visible:outline-accent"
     >
       <span
         className={`relative grid size-16 shrink-0 place-items-center transition-transform ${EASE} group-active:scale-[0.92] group-data-held:scale-[0.96]`}

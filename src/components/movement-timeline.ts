@@ -66,7 +66,8 @@ export function buildMovement(rig: SceneRig, section: HTMLElement) {
   };
   const { lid, path, text: stopText, closing: end } = MOVEMENT;
   const onPath = (at: number) => path.at + at;
-  // When the balance's text is up (timeline time), set with the beats.
+  // When the balance's slow control is up (timeline time), set with the
+  // beats.
   let shown = [0, 0];
 
   const state: MovementState = {
@@ -332,14 +333,16 @@ export function buildMovement(rig: SceneRig, section: HTMLElement) {
     splits.push(...beat(timeline, el, start, lit, out));
 
   // The stops' text: in ahead of the camera, lit through the stop, out as
-  // it leaves. The slow control works while the balance's is up.
+  // it leaves. The slow control works from its rise (with the meta, once
+  // the line is lit) until it leaves: unseen, it would take touches.
   MOVEMENT.stops.forEach((stop, i) => {
     const start = onPath(
       stop.from + (stopText.late[stop.name] ?? -stopText.before),
     );
     const out = onPath(stop.to + stopText.after);
-    addBeat(stops[i], start, start + (out - start) * text.lit, out);
-    if (stop.name === "balance") shown = [start, out];
+    const lit = start + (out - start) * text.lit;
+    addBeat(stops[i], start, lit, out);
+    if (stop.name === "balance") shown = [lit, out];
     if (phone) {
       timeline.to(
         veil,

@@ -151,7 +151,9 @@ async function compileEnvShaders(
 // Each studio layer becomes STUDIO_WEIGHT · studio + DAWN_WEIGHT · dawn, then
 // PMREM. The sapphire gets dawn alone, so the dial never shows a studio panel.
 // One layer per frame: all five at once hold the GPU long enough to stall the
-// intro's line.
+// intro's line. On touch each waits for the GPU to have drawn the one before:
+// a phone's GPU puts its drawing off, and the layers would pile up into one
+// long hold.
 async function heroEnvs(gl: WebGLRenderer, [dawn, ...studio]: DataTexture[]) {
   const pmrem = new PMREMGenerator(gl);
   const material = new ShaderMaterial({
@@ -196,6 +198,7 @@ async function heroEnvs(gl: WebGLRenderer, [dawn, ...studio]: DataTexture[]) {
   for (const [i, name] of STUDIO.entries()) {
     prepared("envs", layers.length / (STUDIO.length + 1));
     await nextFrame();
+    if (TOUCH) await gpuDone(gl);
     layers.push([name, sum(studio[i], STUDIO_WEIGHT)]);
   }
   prepared("envs");
@@ -205,6 +208,18 @@ async function heroEnvs(gl: WebGLRenderer, [dawn, ...studio]: DataTexture[]) {
   material.dispose();
   quad.geometry.dispose();
   return envs;
+}
+
+// Resolves, a frame at a time, once the GPU has done the work sent so far
+// (never waiting on it).
+async function gpuDone(gl: WebGLRenderer) {
+  const context = gl.getContext() as WebGL2RenderingContext;
+  const sync = context.fenceSync(context.SYNC_GPU_COMMANDS_COMPLETE, 0)!;
+  context.flush();
+  while (context.clientWaitSync(sync, 0, 0) === context.TIMEOUT_EXPIRED) {
+    await nextFrame();
+  }
+  context.deleteSync(sync);
 }
 
 // Decoded and built once, kept for the page's life; the scene suspends
