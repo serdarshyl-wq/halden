@@ -23,6 +23,17 @@ const SEEN = "halden-intro-seen";
 
 const pad = (n: number) => String(n).padStart(2, "0");
 
+// A GSAP ease as a CSS curve, for motion run on the compositor; browsers
+// without linear() take the nearest cubic-bezier.
+function cssEase(name: string, fallback: string) {
+  if (!CSS.supports("transition-timing-function", "linear(0, 1)")) {
+    return fallback;
+  }
+  const ease = gsap.parseEase(name);
+  const stops = Array.from({ length: 65 }, (_, i) => ease(i / 64).toFixed(4));
+  return `linear(${stops.join(", ")})`;
+}
+
 // Time scales: 1 normal, ?introSlow=1 slower, reduced motion 0. Replay and
 // no-WebGL shorten only the outro; the line always fills at its own pace.
 function timeScales(webgl: boolean, params: URLSearchParams) {
@@ -110,25 +121,32 @@ export function Intro({
     };
 
     // The old value leaves through the top of its window, the new one comes
-    // in from below. A value cut short by the next one leaves from where it is.
-    // New values come from a clean copy: a clone of a moving span would carry
-    // its inline transform, which GSAP reads in as a pixel offset.
+    // in from below, on the compositor, so a busy main thread never holds a
+    // value half way. A value cut short by the next one leaves from where it
+    // is. New values come from a clean copy of the first.
     let current = digits.current!;
     const template = current.cloneNode() as HTMLSpanElement;
+    const motion = {
+      duration: t.roll * scale.fill * 1000,
+      easing: cssEase(ease.roll, ease.rollFallback),
+      fill: "forwards" as const,
+    };
     const roll = (text: string) => {
       const leaving = current;
       current = template.cloneNode() as HTMLSpanElement;
       current.textContent = text;
       leaving.after(current);
-      const motion = { duration: t.roll * scale.fill, ease: ease.roll };
-      gsap.killTweensOf(leaving);
+      const from = getComputedStyle(leaving).transform;
+      for (const animation of leaving.getAnimations()) animation.cancel();
       // Past the edge: expo.out crawls through its last few percent.
-      gsap.to(leaving, {
-        ...motion,
-        yPercent: -120,
-        onComplete: () => leaving.remove(),
-      });
-      gsap.fromTo(current, { yPercent: 100 }, { ...motion, yPercent: 0 });
+      leaving.animate(
+        [{ transform: from }, { transform: "translateY(-120%)" }],
+        motion,
+      ).onfinish = () => leaving.remove();
+      current.animate(
+        [{ transform: "translateY(100%)" }, { transform: "none" }],
+        motion,
+      );
     };
 
     // Each word slides in as the counter passes its hour (hero-title).

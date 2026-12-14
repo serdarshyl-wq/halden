@@ -79,6 +79,7 @@ export function Hero() {
             src={bgBack}
             alt=""
             preload
+            fetchPriority="high"
             unoptimized
             onLoad={() => imageLoaded(bgBack.src)}
             className={`h-auto w-full ${FADE_IN}`}

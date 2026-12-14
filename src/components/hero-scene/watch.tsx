@@ -210,8 +210,16 @@ async function heroEnvs(gl: WebGLRenderer, [dawn, ...studio]: DataTexture[]) {
 }
 
 // Decoded and built once, kept for the page's life; the scene suspends
-// until ready.
+// until ready. The maps start decoding as soon as the downloads are in,
+// while the models parse (hero-scene).
 let decoded: Promise<DataTexture[]> | undefined;
+
+export function decodeMaps() {
+  return (decoded ??= loadHdr(HDR_URLS).then((maps) => {
+    prepared("maps");
+    return maps;
+  }));
+}
 const envCache = new WeakMap<
   DataTexture[],
   Promise<Record<EnvName, Texture>>
@@ -230,12 +238,7 @@ export function Watch() {
   const gl = useThree((s) => s.gl);
   const invalidate = useThree((s) => s.invalidate);
   const { scene } = useGltf(HERO_ASSETS.watch);
-  const maps = use(
-    (decoded ??= loadHdr(HDR_URLS).then((maps) => {
-      prepared("maps");
-      return maps;
-    })),
-  );
+  const maps = use(decodeMaps());
   const envs = use(loadEnvs(gl, maps));
   const anisotropy = gl.capabilities.getMaxAnisotropy();
 

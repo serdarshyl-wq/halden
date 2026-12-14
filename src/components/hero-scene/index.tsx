@@ -26,7 +26,7 @@ import {
 import { canvasBox, createCamera, frame, photo, smallViewport } from "./frame";
 import { Roll, Shadow } from "./roll";
 import { Rig } from "./scene-rig";
-import { Watch } from "./watch";
+import { decodeMaps, Watch } from "./watch";
 
 // three's loaders read the bytes the intro already downloaded. A model's own
 // URL ends once it is parsed (its file's ends under its blob URL).
@@ -99,6 +99,9 @@ function Ready() {
 export default function HeroScene() {
   const [camera] = useState(createCamera);
   const bytesDone = useIntro((s) => s.bytesDone);
+  useEffect(() => {
+    if (bytesDone) decodeMaps();
+  }, [bytesDone]);
   // Above the pedestal's front layer while the roll rises in front of it.
   const [seated, setSeated] = useState(false);
   const [dpr, setDpr] = useState<Dpr>(CANVAS_DPR);

@@ -97,25 +97,26 @@ export const INTRO = {
 
   // The scene's set-up after the download, per device set, measured on first
   // visits (touch: a 4× slower CPU): its seconds, and each step's share of
-  // them, counted once the step is done. In finishing order: the models
-  // parsed, the maps decoded, the studio built, shaders compiled, a frame.
+  // them (from the step that ends before it to its own end), counted once
+  // the step is done. The models parse while the maps decode; then the
+  // studio is built, shaders compiled, a frame drawn.
   prep: {
-    seconds: { desktop: 1.8, touch: 1.7 },
+    seconds: { desktop: 1.35, touch: 1.5 },
     steps: {
       desktop: {
-        roll: 0.18,
-        watch: 0.13,
-        maps: 0.26,
-        envs: 0.12,
-        shaders: 0.3,
+        roll: 0.26,
+        maps: 0.15,
+        watch: 0.04,
+        envs: 0.15,
+        shaders: 0.39,
         frame: 0.01,
       },
       touch: {
-        roll: 0.34,
+        maps: 0.18,
+        roll: 0.21,
         watch: 0.03,
-        maps: 0.12,
-        envs: 0.16,
-        shaders: 0.32,
+        envs: 0.19,
+        shaders: 0.36,
         frame: 0.03,
       },
     },
@@ -161,6 +162,8 @@ export const INTRO = {
     // CSS (power3.inOut).
     words: "cubic-bezier(0.65, 0, 0.35, 1)",
     roll: "expo.out",
+    // CSS, where linear() is missing: expo.out's usual stand-in.
+    rollFallback: "cubic-bezier(0.16, 1, 0.3, 1)",
     glow: "sine.inOut",
     // The slit slows, the open takes over and leaves at full speed as the
     // pull-back peaks.
