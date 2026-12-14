@@ -336,7 +336,11 @@ async function createRig(
     y,
     key.fov,
   ];
-  const flyValues: View[] = [[], ...fly.map(toView), flat.onBracelet(0, [])];
+  const flyValues: View[] = [
+    [],
+    ...fly.map((key) => toView(key)),
+    flat.onBracelet(0, []),
+  ];
   // The closing: on the clasp, at its side (aimed where it is), then to
   // the watch's front.
   const { close } = BRACELET;

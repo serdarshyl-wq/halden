@@ -60,20 +60,21 @@
   }
 }
 
-/* The closing's rows wrap the watch: the first over it, the second under,
-   each centred, a gap off its bracelet (which reaches 0.725 of the case's
-   width above and below its middle, as BRACELET.phone.front frames it). */
+/* The closing's rows wrap the watch, each centred: the first over it, a
+   gap off its bracelet; the second in the middle of the room under it. The
+   bracelet reaches 0.725 of the case's width above and below its middle,
+   as BRACELET.phone.front frames it. */
 @media (width < theme(--breakpoint-md)) {
   .bracelet-closing-row {
-    @apply absolute inset-x-0 px-(--edge) text-center text-[clamp(2.25rem,11vw,3rem)] [--reach:calc(0.725*(var(--case-right)-var(--case-left))+clamp(1rem,3svh,1.75rem))];
+    @apply absolute inset-x-0 px-(--edge) text-center text-[clamp(2.25rem,11vw,3rem)] [--reach:calc(0.725*(var(--case-right)-var(--case-left)))];
   }
 
   .bracelet-closing-row:first-child {
-    @apply bottom-[calc(100%-var(--case-y)+var(--reach))];
+    @apply bottom-[calc(100%-var(--case-y)+var(--reach)+clamp(1rem,3svh,1.75rem))];
   }
 
   .bracelet-closing-row:last-child {
-    @apply top-[calc(var(--case-y)+var(--reach))];
+    @apply top-[calc((var(--case-y)+var(--reach)+100%)/2)] -translate-y-1/2;
   }
 
   .bracelet-closing-words {
