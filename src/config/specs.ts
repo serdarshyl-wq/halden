@@ -54,15 +54,17 @@ export const SPECS = {
   title: { at: 0.5, lit: 1.2, out: 1.6, leave: 0.35, shift: 6, gap: 0.03 },
 
   // Then the sheet: the case's diameter `size` of the canvas height, its
-  // centre `y` of it down. Phones (under 48rem): `size` of its width, the
-  // watch up between the counter and the list at the foot.
+  // centre `y` of it down. Phones (under 48rem): `size` of its width, at
+  // most `tall` of its height (as at 390 × 844, so shorter screens keep the
+  // figures off the counter), the watch up between the counter and the
+  // list at the foot.
   sheet: {
     at: 1.6,
     length: 0.8,
     size: 0.45,
     y: 0.03,
     ease: "sine.inOut",
-    phone: { size: 0.55, y: -0.22 },
+    phone: { size: 0.55, tall: 0.254, y: -0.22 },
   },
 
   // FRONT, SIDE, BACK from `at`, `step` apart: each held, then the turn to
@@ -84,6 +86,10 @@ export const SPECS = {
   // comes in on its own clock, a row at a time. The Reserve buttons scroll
   // to the section's end at the links' pace (config/scroll). Sent, the form
   // waits `pending` s; then a light passes over the watch in `sweep` s.
+  // Phones: the watch centred in the room between the closing under the
+  // header and the block at the foot, as large as fills it: the whole
+  // watch, bracelet round, stands `reach` of its case's diameter tall
+  // (measured).
   reserve: {
     at: RESERVE,
     length: 0.9,
@@ -96,6 +102,7 @@ export const SPECS = {
     block: 0.8,
     pending: 1.2,
     sweep: 2,
+    phone: { reach: 1.8 },
   },
 
   // On a view, its dimensions draw in turn (s): the extension lines out of

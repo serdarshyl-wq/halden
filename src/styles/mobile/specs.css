@@ -42,3 +42,45 @@
     @apply fixed top-0 bottom-auto block h-lvh [--rest:calc(var(--list)+clamp(1rem,3svh,1.75rem)+100lvh-100svh)];
   }
 }
+
+/* The reservation on phones: the closing under the header, the watch in
+   the middle (config reserve.phone), the block full width at the foot,
+   its rows tighter. */
+@media (width < theme(--breakpoint-md)) {
+  .specs-reserve {
+    @apply contents;
+  }
+
+  .specs-closing {
+    @apply absolute inset-x-0 top-[calc(var(--head)+clamp(1.5rem,4svh,2.5rem))] mb-0 px-(--edge) text-center;
+  }
+
+  .specs-closing h3 {
+    @apply text-[clamp(1.75rem,8.4vw,2.625rem)];
+  }
+
+  .specs-block {
+    @apply absolute inset-x-(--edge) bottom-(--foot);
+  }
+
+  .specs-block [data-row] {
+    @apply min-h-9 gap-4 px-4 py-2 text-[clamp(0.6875rem,3vw,0.75rem)];
+  }
+
+  .specs-block [data-entry] {
+    @apply px-4 pt-3;
+  }
+
+  /* The email over the button, each full width. */
+  .specs-block [data-entry] form > div {
+    @apply flex-col items-stretch gap-3;
+  }
+
+  .specs-block #reserve-error {
+    @apply min-h-7;
+  }
+
+  .specs-block [data-note] {
+    @apply px-4 py-2.5;
+  }
+}

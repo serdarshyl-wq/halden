@@ -55,7 +55,7 @@ const LIST_PLACE = [
 ];
 // The reservation's title block bottom right, as on a drawing sheet.
 const RESERVE_PLACE =
-  "pointer-events-auto absolute right-[6vw] bottom-14 w-[min(36rem,32vw)]";
+  "specs-reserve pointer-events-auto absolute right-[6vw] bottom-14 w-[min(36rem,32vw)]";
 const ROW = `flex items-baseline justify-between gap-8 border-b border-fg/15 py-3.5 text-[0.8125rem] leading-[1.4] tracking-[0.14em] first:border-t ${MONO}`;
 
 // Drawn end to end by their offset (0 drawn, 1 not yet).

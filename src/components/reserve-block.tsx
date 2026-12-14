@@ -242,7 +242,10 @@ export function ReserveBlock({
 
   return (
     <div data-reserve className={className}>
-      <div data-beat="reserve" className={scene ? "mb-9 opacity-0" : "mb-10"}>
+      <div
+        data-beat="reserve"
+        className={scene ? "specs-closing mb-9 opacity-0" : "mb-10"}
+      >
         <h3 className={CLOSING}>
           {content.reserve.closing.map((line, i) => (
             <Fragment key={line}>
@@ -257,7 +260,7 @@ export function ReserveBlock({
       <div
         id="reserve"
         data-block
-        className={`border border-fg/30 bg-bg ${scene ? "opacity-0" : ""}`}
+        className={`border border-fg/30 bg-bg ${scene ? "specs-block opacity-0" : ""}`}
       >
         <dl>
           {content.specs.map((row) => {

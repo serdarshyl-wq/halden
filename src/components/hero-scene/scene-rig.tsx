@@ -404,6 +404,8 @@ async function createRig(
       ortho: 0,
       sheet: 0,
       lay: 0,
+      risen: 0,
+      room: [0, 0],
       turn: 0,
       reserve: 0,
       points: [],
@@ -758,9 +760,18 @@ async function createRig(
           const full = frameHeight();
           const { reserve, sheet: drawn } = SPECS;
           const across = phone.matches
-            ? (drawn.phone.size * size.current.width) / h
+            ? Math.min(
+                (drawn.phone.size * size.current.width) / h,
+                drawn.phone.tall,
+              )
             : drawn.size;
-          const share = mix(across, reserve.size, sp.reserve);
+          const share = mix(
+            across,
+            phone.matches
+              ? (sp.room[1] - sp.room[0]) / reserve.phone.reach / h
+              : reserve.size,
+            sp.reserve,
+          );
           const sheet = ((flank * full) / (share * h)) * unit;
           const half = mix(distance * from, sheet, sp.sheet);
           camera.fov = MathUtils.radToDeg(2 * Math.atan(tan));
@@ -772,7 +783,7 @@ async function createRig(
             phone.matches ? drawn.phone.y : drawn.y,
             sp.sheet,
           );
-          framing.x = mix(framing.x, reserve.x, sp.reserve);
+          framing.x = mix(framing.x, phone.matches ? 0 : reserve.x, sp.reserve);
         }
         if (b.land > 0) {
           fog.near = (far.near * unit) / b.land;
@@ -811,6 +822,18 @@ async function createRig(
 
       // Compared, the case down out of the header (or up off the names)
       // into its room.
+      // Phones: the reservation's case into the middle of its room, which
+      // leaves with the stage past the pin.
+      if (phone.matches && sp.reserve > 0) {
+        const [top, bottom] = sp.room;
+        const shift =
+          ((top + bottom) / 2 - sp.risen - (box[1] + box[3]) / 2) * sp.reserve;
+        framing.y += shift / smallViewport.height;
+        frame(camera, width, height);
+        camera.updateMatrixWorld();
+        box[1] += shift;
+        box[3] += shift;
+      }
       if (f.split > 0) {
         const [top, bottom] = f.room;
         const shift =

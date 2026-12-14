@@ -53,6 +53,8 @@ export function buildSpecs(rig: SceneRig, section: HTMLElement) {
   const reserve = stage.querySelector<HTMLElement>("[data-reserve]")!;
   const closing = reserve.querySelector<HTMLElement>("[data-beat]")!;
   const block = reserve.querySelector<HTMLElement>("[data-block]")!;
+  const heading = closing.querySelector<HTMLElement>("h3")!;
+  const phone = matchMedia("(width < 48rem)").matches;
   const parts = [
     ...block.querySelectorAll<HTMLElement>(
       "[data-row], [data-entry], [data-note]",
@@ -106,6 +108,8 @@ export function buildSpecs(rig: SceneRig, section: HTMLElement) {
     ortho: 0,
     sheet: 0,
     lay: 0,
+    risen: 0,
+    room: [0, 0],
     turn: 0,
     reserve: 0,
     points,
@@ -161,8 +165,22 @@ export function buildSpecs(rig: SceneRig, section: HTMLElement) {
     const width = stage.clientWidth;
     const height = stage.clientHeight;
     px(stage, "--solid", header.offsetHeight);
+    // Phones: the watch's room between the closing and the block, a gap
+    // off each (as the CSS gaps: clamp(1rem, 3svh, 1.75rem)).
+    if (phone) {
+      const gap = Math.min(28, Math.max(16, 0.03 * height));
+      state.room = [
+        closing.offsetTop + closing.offsetHeight + gap,
+        block.offsetTop - gap,
+      ];
+    }
     px(stage, "--list", height - Math.min(...lists.map((l) => l.offsetTop)));
-    const regions = [...lists, reserve, label].map(boxOf);
+    // Phones part the closing from the block: the watch between them.
+    const regions = [
+      ...lists.map((list) => [list]),
+      phone ? [closing, block] : [reserve],
+      [label],
+    ].map((els) => els.map(boxOf));
     sizes = halves.map((half) => [half.offsetWidth, half.offsetHeight]);
     const step = (SPECS.crosses.pitch * width) / SPECS.crosses.width;
     const nodes = (size: number) => {
@@ -184,7 +202,8 @@ export function buildSpecs(rig: SceneRig, section: HTMLElement) {
         );
         paper.append(path);
         const under = regions.reduce(
-          (bits, box, k) => (within(box, x, y) ? bits | (1 << k) : bits),
+          (bits, boxes, k) =>
+            boxes.some((box) => within(box, x, y)) ? bits | (1 << k) : bits,
           0,
         );
         return {
@@ -416,7 +435,6 @@ export function buildSpecs(rig: SceneRig, section: HTMLElement) {
   const aside = FINISHES.title.gap * section.clientWidth;
   let titled = false;
   // Phones: the title over and under the still case, read once it stands.
-  const phone = matchMedia("(width < 48rem)").matches;
   let stood = NaN;
   let parting = false;
   const draw = () => {
@@ -608,13 +626,21 @@ export function buildSpecs(rig: SceneRig, section: HTMLElement) {
   });
   setReserveStop(() => trigger.end);
   // Past the pin the stage leaves upwards; its veil stays under the header,
-  // the melt (held to the screen) goes with it.
+  // the melt (held to the screen) goes with it, and on phones the watch.
   const stay = gsap.fromTo(
     [veil, melt],
     { y: 0 },
     {
       y: (i) => (i ? -1 : 1) * stage.offsetHeight,
       ease: "none",
+      onUpdate: () => {
+        if (!phone) return;
+        state.risen = -gsap.getProperty(melt, "y");
+        // The closing gone before it reaches the header.
+        const room = closing.offsetTop - header.offsetHeight;
+        gsap.set(heading, { opacity: 1 - Math.min(1, state.risen / room) });
+        draw();
+      },
       scrollTrigger: {
         trigger: section,
         start: "bottom bottom",
@@ -650,6 +676,7 @@ export function buildSpecs(rig: SceneRig, section: HTMLElement) {
         counter,
         ...names,
         closing,
+        heading,
         block,
         ...parts,
         ...views.flatMap((view) => [
