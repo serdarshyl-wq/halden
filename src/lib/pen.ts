@@ -11,8 +11,6 @@ export type PenSetup = {
   dpr: number;
   // The outline's length in path units.
   length: number;
-  // The share of the line from which the H fills in.
-  fillFrom: number;
 };
 
 // Workers without requestAnimationFrame fall back to a 60 Hz timer.
@@ -21,9 +19,8 @@ const nextFrame: (draw: (now: number) => void) => unknown =
     ? requestAnimationFrame
     : (draw) => setTimeout(() => draw(performance.now()), 16);
 
-// Draws the outline up to the line's share of its length, and the H filling
-// in under it over the line's last stretch.
-export function pen({ canvas, dpr, length, fillFrom }: PenSetup) {
+// Draws the outline up to the line's share of its length.
+export function pen({ canvas, dpr, length }: PenSetup) {
   const ctx = canvas.getContext("2d") as CanvasRenderingContext2D;
   const path = new Path2D(MARK_PATH);
   const pad = PEN_PAD * dpr;
@@ -39,7 +36,6 @@ export function pen({ canvas, dpr, length, fillFrom }: PenSetup) {
   ctx.lineWidth = WIDTH;
   ctx.lineJoin = "round";
   ctx.strokeStyle = "#fff";
-  ctx.fillStyle = "#fff";
 
   const line = track();
   let running = false;
@@ -50,12 +46,6 @@ export function pen({ canvas, dpr, length, fillFrom }: PenSetup) {
     ctx.resetTransform();
     ctx.clearRect(0, 0, canvas.width, canvas.height);
     ctx.restore();
-    const fill = (shown - fillFrom) / (1 - fillFrom);
-    if (fill > 0) {
-      ctx.globalAlpha = Math.min(1, fill);
-      ctx.fill(path);
-      ctx.globalAlpha = 1;
-    }
     ctx.setLineDash([length * shown, length]);
     ctx.stroke(path);
     running = !line.done(now);

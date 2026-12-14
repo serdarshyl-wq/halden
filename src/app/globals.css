@@ -24,15 +24,14 @@
   --color-paper: #f5f2ec;
   --color-accent-dark: #27365c;
 
-  /* A whole word fades in and rises a fifth of its height, inside its
-     clipping window's padding. */
-  --animate-rise-in: rise-in var(--reveal-duration, 0.9s)
+  /* A whole word slides in from the left edge of its clipping window; 105%
+     because tight tracking lets the last letter overhang its box. */
+  --animate-slide-in: slide-in var(--reveal-duration, 0.9s)
     var(--reveal-ease, ease) both;
 
-  @keyframes rise-in {
+  @keyframes slide-in {
     from {
-      opacity: 0;
-      translate: 0 20%;
+      transform: translateX(-105%);
     }
   }
 }

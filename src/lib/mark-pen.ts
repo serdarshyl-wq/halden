@@ -1,4 +1,3 @@
-import { INTRO } from "@/config/intro";
 import { pen } from "./pen";
 import type { Move } from "./track";
 
@@ -18,20 +17,17 @@ export function startPen(canvas: HTMLCanvasElement, length: number) {
   if (started.has(canvas)) return;
   started.add(canvas);
   const dpr = devicePixelRatio;
-  const { fillFrom } = INTRO.header;
   canvas.width = Math.round(canvas.offsetWidth * dpr);
   canvas.height = Math.round(canvas.offsetHeight * dpr);
 
   if ("transferControlToOffscreen" in canvas) {
     const worker = new Worker(new URL("./pen.worker.ts", import.meta.url));
     const offscreen = canvas.transferControlToOffscreen();
-    worker.postMessage({ canvas: offscreen, dpr, length, fillFrom }, [
-      offscreen,
-    ]);
+    worker.postMessage({ canvas: offscreen, dpr, length }, [offscreen]);
     move = (next) => worker.postMessage(next);
     stop = () => worker.terminate();
   } else {
-    move = pen({ canvas, dpr, length, fillFrom });
+    move = pen({ canvas, dpr, length });
   }
   if (pending) move(pending);
 }

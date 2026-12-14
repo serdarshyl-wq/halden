@@ -74,8 +74,6 @@ export const INTRO = {
     duration: 1.1,
     step: 0.08,
     ease: "cubic-bezier(0.16, 1, 0.3, 1)",
-    // Under its outline the pen fills the H in, from this share of the line.
-    fillFrom: 0.7,
   },
 
   edition: "Edition of 300",
@@ -136,15 +134,14 @@ export const INTRO = {
     // Least time between two rolls, so a value settles before the next comes.
     // Faster loads skip to the latest value.
     rollGap: 0.18,
-    // Line and counter run to the end, starting at the line's own speed;
-    // then the pen's outline fades over `glow`.
-    counterFinish: 0.6,
+    // Line and counter run to the end, starting at the line's own speed.
+    counterFinish: 1,
     // The glow grows with the line, its opacity line × glowFill (full from
-    // 1/glowFill on), then flares from glowAt, as the line comes to rest.
+    // 1/glowFill on), then fades from glowAt.
     glowFill: 1.2,
-    glowAt: 0.4,
+    glowAt: 1,
     glow: 0.6,
-    revealAt: 0.8,
+    revealAt: 1.4,
     slit: 1.2,
     // The fast open starts this long after revealAt, while the slit is still
     // slowing, so the panels never come to rest between the beats.

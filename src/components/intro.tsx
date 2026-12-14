@@ -90,7 +90,7 @@ export function Intro({
     // gliding while the main thread parses models and compiles shaders. Each
     // move leaves at the line's speed and comes to rest at its value: new
     // progress never jolts it, and a pause settles it. The glow grows and
-    // brightens with it; the header's pen draws and fills the H with the same
+    // brightens with it; the header's pen draws the H with the same
     // moves, off the main thread; `shown` follows them for the counter.
     const fill = line.current!;
     const halo = glow.current!;
@@ -131,7 +131,7 @@ export function Intro({
       gsap.fromTo(current, { yPercent: 100 }, { ...motion, yPercent: 0 });
     };
 
-    // Each word shows whole as the counter passes its hour (hero-title).
+    // Each word slides in as the counter passes its hour (hero-title).
     const words = document.querySelectorAll<HTMLElement>("[data-title-word]");
     const reveal = (word: HTMLElement) => {
       word.style.transitionDuration = `${t.words * scale.fill}s`;
@@ -166,23 +166,25 @@ export function Intro({
         setIntro({ phase: "done" });
       },
     });
-    // GSAP takes the glow's opacity over from its CSS transition for the
-    // flare; its width keeps gliding with the line.
+    // GSAP takes the glow over from its CSS transition for the flare.
     outro
-      .set(halo, { transitionProperty: "transform" }, t.glowAt)
+      .set(halo, { transition: "none" }, t.glowAt)
       .to(halo, { opacity: 1, duration: t.glow / 2, ease: ease.glow }, t.glowAt)
       .to(
         halo,
         { opacity: 0, duration: t.glow / 2, ease: ease.glow },
         t.glowAt + t.glow / 2,
       )
-      // With the line at its end the pen's H is filled: the mark takes it
-      // over and the pen's outline fades.
-      .set("[data-mark-fill]", { fillOpacity: 1 }, t.counterFinish)
+      // The drawn H fills as the line glows, and the pen's outline fades.
+      .to(
+        "[data-mark-fill]",
+        { fillOpacity: 1, duration: t.glow, ease: ease.glow },
+        t.glowAt,
+      )
       .to(
         "[data-mark-pen]",
         { opacity: 0, duration: t.glow, ease: ease.glow, onComplete: stopPen },
-        t.counterFinish,
+        t.glowAt,
       )
       .call(() => setIntro({ phase: "revealing" }), [], t.revealAt)
       .to(
