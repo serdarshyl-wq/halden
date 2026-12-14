@@ -1,7 +1,7 @@
 /* Time on phones: the text stands over the watch (the shots aim low:
    TIME.phone). The settle beat stacks under the header: the label, the
    title's two rows split on the watch's axis, the intro. */
-@media (width < theme(--breakpoint-md)) {
+@variant phone {
   .time-settle-layer {
     @apply flex flex-col items-center pt-[calc(var(--head)+clamp(1.5rem,4svh,2.5rem))];
   }
@@ -28,7 +28,7 @@
    low under the watch for the hand and the reserve, high over it for the
    dial. One title size for all three: the widest ("The reserve", 6.42em)
    fills 67% of the width. */
-@media (width < theme(--breakpoint-md)) {
+@variant phone {
   .time-feature .feature-block {
     @apply inset-x-0 w-auto px-(--edge);
   }
@@ -64,7 +64,7 @@
    following the case), the watch turning between it and the stats, two by
    two at the foot (stats.css). The widest line ("on the other side.",
    8.16em) fills 73% of the width. */
-@media (width < theme(--breakpoint-md)) {
+@variant phone {
   .time-closing {
     @apply top-[calc(var(--head)+clamp(1.5rem,4svh,2.5rem))] left-(--edge) translate-y-0 text-[clamp(1.75rem,9vw,2.625rem)];
   }

@@ -54,7 +54,7 @@ export const SPECS = {
   title: { at: 0.5, lit: 1.2, out: 1.6, leave: 0.35, shift: 6, gap: 0.03 },
 
   // Then the sheet: the case's diameter `size` of the canvas height, its
-  // centre `y` of it down. Phones (under 48rem): `size` of its width, at
+  // centre `y` of it down. Phones (the phone layout): `size` of its width, at
   // most `tall` of its height (as at 390 × 844, so shorter screens keep the
   // figures off the counter), the watch up between the counter and the
   // list at the foot.

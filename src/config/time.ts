@@ -110,7 +110,7 @@ export const TIME = {
       y: 0,
     },
   } satisfies Record<string, Shot>,
-  // Phones (under 48rem): the text and the watch share the screen in halves,
+  // Phones (the phone layout): the text and the watch share the screen in halves,
   // so these replace the shots above: the watch low under the settle's and
   // the dial's text, high over the hand's and the reserve's, and at the
   // close between the sentence and the stats. The settle's

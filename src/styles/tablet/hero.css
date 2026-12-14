@@ -1,0 +1,7 @@
+/* Hero on tablets on their side: the photo as tall as the screen at least,
+   as on a 16:9 desktop, its sides cropped. */
+@variant tablet {
+  body {
+    @apply [--photo-w:max(100vw,calc(100svh/var(--photo-ratio)))];
+  }
+}

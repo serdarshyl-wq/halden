@@ -1,7 +1,7 @@
 /* Page-wide measures on phones, shared by the sections: the side edge, the
    foot (the space under the lowest line) and the header's height (its top
    padding and bar). */
-@media (width < theme(--breakpoint-md)) {
+@variant phone {
   body {
     @apply [--edge:clamp(1.25rem,6vw,2rem)] [--foot:clamp(1.25rem,4svh,2rem)] [--head:4.75rem];
   }

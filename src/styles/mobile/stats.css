@@ -1,7 +1,7 @@
 /* A closing's stats on phones (Time's, Movement's): two by two at the foot.
    The longest label ("smallest division", 13.6em) keeps to its column from
    360px up. */
-@media (width < theme(--breakpoint-md)) {
+@variant phone {
   .closing-stats {
     @apply inset-x-(--edge) bottom-(--foot) grid grid-cols-2 gap-x-6 gap-y-[clamp(1.25rem,3svh,2rem)];
   }

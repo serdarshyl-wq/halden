@@ -5,7 +5,7 @@
    over the roll's open lid.
    Reserve sits a foot above the edition line, which takes the count's
    corner. */
-@media (width < theme(--breakpoint-md)) {
+@variant phone {
   body {
     @apply [--photo-fade:calc(var(--photo-h)*0.1)] [--photo-top:calc(50svh-var(--photo-h)*var(--horizon-share))] [--photo-w:calc(100svh/var(--photo-ratio))];
   }

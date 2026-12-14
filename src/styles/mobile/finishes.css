@@ -2,7 +2,7 @@
    wrapping the watch, "One watch," over it, a gap off its bracelet, "three
    lights." in the middle of the room under it. At the title's 600 mm the
    bracelet reaches 24svh above and below the case's middle. */
-@media (width < theme(--breakpoint-md)) {
+@variant phone {
   .finishes-scene {
     @apply [--reach:24svh] [--title:clamp(1.75rem,10vw,2.75rem)];
   }
@@ -23,7 +23,7 @@
 /* The choice on phones, over the title's whole watch: "Make it graphite."
    on one line over it where "One watch," stood; the finish's line under
    it, the names under that and the hint at the foot. */
-@media (width < theme(--breakpoint-md)) {
+@variant phone {
   .finishes-pick {
     @apply absolute inset-x-0 bottom-[calc(100%-var(--case-y)+var(--reach)+clamp(1rem,3svh,1.75rem))] flex justify-center gap-[0.25em] text-[clamp(1.5rem,7.2vw,2rem)];
   }
@@ -62,7 +62,7 @@
 /* The closing on phones, as Movement's: its two lines centred under the
    header, the stats two by two at the foot (stats.css), half a foot
    lower, clear of the watch. */
-@media (width < theme(--breakpoint-md)) {
+@variant phone {
   .finishes-closing {
     @apply absolute inset-x-0 top-[calc(var(--head)+clamp(1.5rem,4svh,2.5rem))] px-(--edge) text-center text-[clamp(1.75rem,9vw,2.625rem)];
   }

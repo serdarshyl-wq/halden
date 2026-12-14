@@ -3,7 +3,7 @@
    keeps its first word only, so a finish's name never reaches the H
    (assistive tech still reads it). The section links move into the menu,
    its words large. */
-@media (width < theme(--breakpoint-md)) {
+@variant phone {
   .header-left {
     @apply justify-start pl-(--edge);
   }

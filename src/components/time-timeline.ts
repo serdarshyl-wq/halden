@@ -1,6 +1,7 @@
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { SplitText } from "gsap/SplitText";
+import { PHONE } from "@/config/layout";
 import { type Shot, TIME, TURN_AT, watchPoint } from "@/config/time";
 import content from "@/content/time.json";
 import type { SceneRig, TimeState } from "@/lib/scene-rig";
@@ -55,7 +56,7 @@ export function buildTime(
 
   // Phones share the screen in halves: their own shots where they have them,
   // their text later into each move.
-  const phone = matchMedia("(width < 48rem)").matches;
+  const phone = matchMedia(PHONE).matches;
   const shots = phone ? { ...TIME.shots, ...TIME.phone.shots } : TIME.shots;
   const riseShare = phone ? TIME.phone.rise : 0.6;
   const local = localTime();

@@ -66,7 +66,7 @@ export const MOVEMENT = {
   // bracelet running off the frame above and below.
   back: { distance: 0.72, x: 0, y: 0 },
 
-  // Phones (under 48rem) keep the watch in the middle, the title above it
+  // Phones (the phone layout) keep the watch in the middle, the title above it
   // and the intro below: their own back shot. Along the path the aim lands
   // centred across and `y` down, between a stop's title and its text; the
   // movement fills the screen, behind every zone (`tone`). The counter

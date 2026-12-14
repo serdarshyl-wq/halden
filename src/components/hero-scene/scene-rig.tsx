@@ -17,6 +17,7 @@ import {
 } from "three";
 import { type GLTF, GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
+import { PHONE } from "@/config/layout";
 import { BRACELET, type FlyKey } from "@/config/bracelet";
 import { FINISHES } from "@/config/finishes";
 import { CANVAS_DPR, HERO_ASSETS, LIFT, TOUCH } from "@/config/hero";
@@ -32,7 +33,7 @@ import { TIME, watchPoint } from "@/config/time";
 import { reached, useIntro } from "@/lib/intro-store";
 import { type CaseBox, type SceneRig, setSceneRig } from "@/lib/scene-rig";
 
-const phone = matchMedia("(width < 48rem)");
+const phone = matchMedia(PHONE);
 import { boxInWatch } from "./bounds";
 import { blendViews, createBracelet, type View } from "./bracelet";
 import { sampleCurve } from "./curve";

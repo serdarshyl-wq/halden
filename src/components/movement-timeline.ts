@@ -1,6 +1,7 @@
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { SplitText } from "gsap/SplitText";
+import { PHONE } from "@/config/layout";
 import { INTRO } from "@/config/intro";
 import { MOVEMENT, woundAt } from "@/config/movement";
 import { TIME } from "@/config/time";
@@ -39,7 +40,7 @@ export function buildMovement(rig: SceneRig, section: HTMLElement) {
   const veil = section.querySelector<HTMLElement>("[data-veil]")!;
   const veiled = { level: 0 };
   // Phones: the page comes over the bracelet behind the opening's text.
-  const phone = matchMedia("(width < 48rem)").matches;
+  const phone = matchMedia(PHONE).matches;
   const pageVeil = section.querySelector<HTMLElement>("[data-page-veil]")!;
   const paged = { level: 0 };
   fitMeta(section);

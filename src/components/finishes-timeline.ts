@@ -1,5 +1,6 @@
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { PHONE } from "@/config/layout";
 import { FINISHES } from "@/config/finishes";
 import { TIME } from "@/config/time";
 import {
@@ -138,7 +139,7 @@ export function buildFinishes(
   // bigger than fits, the row under it stacked where it would not. The lines run past the case, drawn as the strips'
   // front passes.
   // Phones keep the row in one line, under the watch.
-  const phone = matchMedia("(width < 48rem)").matches;
+  const phone = matchMedia(PHONE).matches;
   const gap = FINISHES.title.gap * section.clientWidth;
   const edge = FINISHES.pick.edge * section.clientWidth;
   const draw = () => {

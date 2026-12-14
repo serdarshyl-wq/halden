@@ -1,5 +1,6 @@
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { PHONE } from "@/config/layout";
 import { FINISHES } from "@/config/finishes";
 import { type DimensionKey, SPECS } from "@/config/specs";
 import { TIME } from "@/config/time";
@@ -53,7 +54,7 @@ export function buildSpecs(rig: SceneRig, section: HTMLElement) {
   const reserve = stage.querySelector<HTMLElement>("[data-reserve]")!;
   const closing = reserve.querySelector<HTMLElement>("[data-beat]")!;
   const block = reserve.querySelector<HTMLElement>("[data-block]")!;
-  const phone = matchMedia("(width < 48rem)").matches;
+  const phone = matchMedia(PHONE).matches;
   const parts = [
     ...block.querySelectorAll<HTMLElement>(
       "[data-row], [data-entry], [data-note]",

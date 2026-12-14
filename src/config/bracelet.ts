@@ -197,7 +197,7 @@ export const BRACELET = {
     halves: { at: 4.7, lit: 5.0, gap: 0.3 },
   },
 
-  // Phones (under 48rem): the ground beside the bracelet is out of their
+  // Phones (the phone layout): the ground beside the bracelet is out of their
   // frame, so the title reads on screen with the label, on the paper over
   // the horizon: in as the camera lands (shares of the way down), gone
   // before the intro (screens). The stops' last caption leaves `leave`

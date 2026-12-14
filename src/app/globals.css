@@ -10,6 +10,7 @@
 @import "../styles/mobile/bracelet.css";
 @import "../styles/mobile/finishes.css";
 @import "../styles/mobile/specs.css";
+@import "../styles/tablet/hero.css";
 
 @theme {
   --color-white: #ffffff;
@@ -29,6 +30,22 @@
     from {
       transform: translateX(-105%);
     }
+  }
+}
+
+/* The phone layout: phones, and tablets held upright (tablets on their side
+   take the desktop's). As PHONE in config/layout.ts. */
+@custom-variant phone {
+  @media (width < theme(--breakpoint-md)),
+    (orientation: portrait) and (width < theme(--breakpoint-xl)) {
+    @slot;
+  }
+}
+
+/* Tablets on their side: the desktop layout, a few things fitted. */
+@custom-variant tablet {
+  @media (orientation: landscape) and (theme(--breakpoint-md) <= width < theme(--breakpoint-xl)) {
+    @slot;
   }
 }
 

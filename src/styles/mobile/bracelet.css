@@ -1,7 +1,7 @@
 /* Bracelet's opening on phones: the ground beside the bracelet is out of
    their frame, so the title reads on screen, the label over it, centred on
    the paper over the horizon as Movement's opening (BRACELET.phone). */
-@media (width < theme(--breakpoint-md)) {
+@variant phone {
   .bracelet-opening {
     @apply absolute inset-x-0 top-0 flex flex-col items-center pt-[calc(var(--head)+clamp(1.5rem,4svh,2.5rem))];
   }
@@ -17,7 +17,7 @@
 
 /* The intro after it, where it stood: one sentence, line under line, each
    half's meta on a row of its own below, centred. */
-@media (width < theme(--breakpoint-md)) {
+@variant phone {
   .bracelet-intro {
     @apply absolute inset-x-0 top-[calc(var(--head)+clamp(1.5rem,4svh,2.5rem))] flex flex-col items-center px-(--edge) text-center;
   }
@@ -42,7 +42,7 @@
 /* The stops' captions, one at a time in the same place, centred: the mono
    title, the line, the meta under it. The last leaves just before its
    stop ends (BRACELET.phone.leave), before the clasp rises into it. */
-@media (width < theme(--breakpoint-md)) {
+@variant phone {
   .bracelet-stop {
     @apply inset-x-0 top-[calc(var(--head)+clamp(1.5rem,4svh,2.5rem))] w-auto max-w-none translate-y-0 px-(--edge) text-center;
   }
@@ -64,7 +64,7 @@
    gap off its bracelet; the second in the middle of the room under it. The
    bracelet reaches 0.725 of the case's width above and below its middle,
    as BRACELET.phone.front frames it. */
-@media (width < theme(--breakpoint-md)) {
+@variant phone {
   .bracelet-closing-row {
     @apply absolute inset-x-0 px-(--edge) text-center text-[clamp(2.25rem,11vw,3rem)] [--reach:calc(0.725*(var(--case-right)-var(--case-left)))];
   }

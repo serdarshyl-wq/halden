@@ -1,7 +1,7 @@
 /* Specs' opening on phones, as Finishes': the label under the header, the
    title over and under the watch, its bracelet still round (it lays flat
    as the title leaves). */
-@media (width < theme(--breakpoint-md)) {
+@variant phone {
   .specs-scene {
     @apply [--reach:24svh] [--title:clamp(1.75rem,10vw,2.75rem)];
   }
@@ -22,7 +22,7 @@
 /* The views on phones: the counter under the header, the watch up (config
    sheet.phone), each list full width at the foot, the bracelet melting into
    the ground over it. */
-@media (width < theme(--breakpoint-md)) {
+@variant phone {
   .specs-counter {
     @apply inset-x-0 top-[calc(var(--head)+clamp(1rem,2.5svh,1.5rem))] justify-center;
   }
@@ -46,7 +46,7 @@
 /* The reservation on phones: the closing under the header, the watch in
    the middle (config reserve.phone), the block full width at the foot,
    its rows tighter. */
-@media (width < theme(--breakpoint-md)) {
+@variant phone {
   .specs-reserve {
     @apply contents;
   }

@@ -1,7 +1,7 @@
 /* Intro on phones: the line across the middle (the hero photo's horizon,
    placed in hero.css, as is the title), the H under it, the count at the
    foot's right. */
-@media (width < theme(--breakpoint-md)) {
+@variant phone {
   .site-header {
     @apply [--mark-h:clamp(6.5rem,17svh,9rem)];
   }

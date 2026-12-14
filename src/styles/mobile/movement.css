@@ -4,7 +4,7 @@
    centred as Time's opening. The title fills the width on one line
    (8.7em); the intro's halves read as one sentence, line under line, each
    half's meta on a row of its own below. */
-@media (width < theme(--breakpoint-md)) {
+@variant phone {
   .movement-opening {
     @apply absolute inset-0 flex flex-col items-center pt-[calc(var(--head)+clamp(1.5rem,4svh,2.5rem))];
   }
@@ -47,7 +47,7 @@
    the watch over 4rem. Held to the screen, out of the stage's clip, and
    as tall as it gets: on down into the strip an address bar leaves as it
    hides, where the scene runs on. */
-@media (width < theme(--breakpoint-md)) {
+@variant phone {
   .movement-veil {
     @apply fixed bottom-auto h-lvh bg-[linear-gradient(to_bottom,var(--bg)_var(--veil-top),transparent_calc(var(--veil-top)+4rem),transparent_calc(var(--veil-bottom)-4rem),var(--bg)_var(--veil-bottom))];
   }
@@ -56,7 +56,7 @@
 /* The stops: the title under the header, the line and meta over the
    counter at the foot (7rem: its 84px and a gap), the part between them
    (MOVEMENT.phone.path). Time's feature sizes. */
-@media (width < theme(--breakpoint-md)) {
+@variant phone {
   .movement-stop .feature-block {
     @apply inset-x-0 w-auto justify-end px-(--edge) pb-[calc(var(--foot)+7rem)];
   }
@@ -94,7 +94,7 @@
    them and the stats, two by two at the foot (stats.css). Time's closing
    voice: the wider line ("Nothing hidden.", 7.58em) fills 68% of the
    width. */
-@media (width < theme(--breakpoint-md)) {
+@variant phone {
   .movement-closing {
     @apply absolute inset-x-0 top-[calc(var(--head)+clamp(1.5rem,4svh,2.5rem))] px-(--edge) text-center text-[clamp(1.75rem,9vw,2.625rem)];
   }

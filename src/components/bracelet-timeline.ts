@@ -1,5 +1,6 @@
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { PHONE } from "@/config/layout";
 import { BRACELET } from "@/config/bracelet";
 import { TIME } from "@/config/time";
 import { STOPS } from "@/lib/bracelet-plan";
@@ -154,7 +155,7 @@ export function buildBracelet(rig: SceneRig, section: HTMLElement) {
   // bracelet (on phones the title with it, on to the intro). The intro's halves once the title on the ground has been
   // read; gone `gap` before the first stop's caption.
   // Phones read the title with the label, from the landing.
-  const phone = matchMedia("(width < 48rem)").matches;
+  const phone = matchMedia(PHONE).matches;
   intro.querySelector("h2")!.toggleAttribute("data-lines", phone);
   const opening = phone ? BRACELET.phone.intro : BRACELET.intro;
   const start = share([opening.at, 1]).at;

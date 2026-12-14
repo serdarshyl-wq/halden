@@ -8,13 +8,14 @@ import {
   useEffect,
   useState,
 } from "react";
+import { PHONE } from "@/config/layout";
 
 type Item = { label: string; href: string };
 
 // While the menu is open the page under it is inert and still, and the
 // header's parts drop the tones they take from the scene for the panel's.
-// Any link in the header (the menu's, the H, Reserve), Escape or a screen
-// too wide for the menu closes it; the page moves again before a link's
+// Any link in the header (the menu's, the H, Reserve), Escape or a change
+// to the desktop layout closes it; the page moves again before a link's
 // glide starts.
 export function useMenu(header: RefObject<HTMLElement | null>) {
   const [open, setOpen] = useState(false);
@@ -24,7 +25,7 @@ export function useMenu(header: RefObject<HTMLElement | null>) {
     if (!open) return;
     const root = header.current!;
     const main = document.querySelector("main")!;
-    const wide = matchMedia("(width >= 48rem)");
+    const layout = matchMedia(PHONE);
     const close = () => {
       lenis?.start();
       setOpen(false);
@@ -45,7 +46,7 @@ export function useMenu(header: RefObject<HTMLElement | null>) {
     lenis?.stop();
     root.addEventListener("click", onClick, true);
     addEventListener("keydown", onKey);
-    wide.addEventListener("change", close);
+    layout.addEventListener("change", close);
     return () => {
       for (const [el, theme] of tones) {
         if (theme) el.style.setProperty("--theme", theme);
@@ -54,7 +55,7 @@ export function useMenu(header: RefObject<HTMLElement | null>) {
       lenis?.start();
       root.removeEventListener("click", onClick, true);
       removeEventListener("keydown", onKey);
-      wide.removeEventListener("change", close);
+      layout.removeEventListener("change", close);
     };
   }, [open, lenis, header]);
 
