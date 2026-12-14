@@ -323,7 +323,7 @@ export function FinishesSection() {
         <div data-close className={scene ? "opacity-0" : "mt-28"}>
           <Stats
             stats={content.stats}
-            className={`closing-stats ${STATS_PLACE[scene ? "scene" : "stack"]}`}
+            className={`closing-stats finishes-stats ${STATS_PLACE[scene ? "scene" : "stack"]}`}
           />
           <p
             className={`${CLOSING} ${scene ? "finishes-closing" : "mt-20 text-center"}`}

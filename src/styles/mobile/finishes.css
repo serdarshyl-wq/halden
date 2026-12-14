@@ -60,7 +60,8 @@
 }
 
 /* The closing on phones, as Movement's: its two lines centred under the
-   header, the stats two by two at the foot (stats.css). */
+   header, the stats two by two at the foot (stats.css), half a foot
+   lower, clear of the watch. */
 @media (width < theme(--breakpoint-md)) {
   .finishes-closing {
     @apply absolute inset-x-0 top-[calc(var(--head)+clamp(1.5rem,4svh,2.5rem))] px-(--edge) text-center text-[clamp(1.75rem,9vw,2.625rem)];
@@ -68,5 +69,9 @@
 
   .finishes-closing-line {
     @apply static block translate-none;
+  }
+
+  .finishes-stats {
+    @apply bottom-[calc(var(--foot)/2)];
   }
 }
