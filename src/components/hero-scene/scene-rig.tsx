@@ -30,8 +30,9 @@ import {
 } from "@/config/movement";
 import { SPECS } from "@/config/specs";
 import { TIME, watchPoint } from "@/config/time";
-import { reached, useIntro } from "@/lib/intro-store";
+import { prepared, reached, useIntro } from "@/lib/intro-store";
 import { type CaseBox, type SceneRig, setSceneRig } from "@/lib/scene-rig";
+import { nextFrame } from "@/lib/turns";
 import { boxInWatch } from "./bounds";
 import { blendViews, createBracelet, type View } from "./bracelet";
 import { sampleCurve } from "./curve";
@@ -67,6 +68,63 @@ function find(root: Object3D, name: string) {
   return object;
 }
 
+// The rig's heavy parts, watch-framed, so on touch made while the intro
+// still covers the page, each in its own frame: the finishes' own materials
+// compiled, the contact shadow drawn in the pose the back shows, the flat
+// bracelet measured, its shadow drawn and its words laid.
+async function makeParts(
+  gltf: GLTF,
+  gl: WebGLRenderer,
+  scene: Scene,
+  camera: PerspectiveCamera,
+  invalidate: () => void,
+) {
+  const watch = find(scene, "watch");
+  // Its own parts, before the shadows and words join them.
+  const parts = [...watch.children];
+  const reflections = reflectionsOf(gltf.scene);
+  const finish = await createFinish(gltf, gl, camera, scene, reflections.add);
+  if (TOUCH) await nextFrame();
+  const pose = bracelet(watch);
+  const joints: [Object3D, Quaternion][] = [];
+  watch.traverse((object) => joints.push([object, object.quaternion.clone()]));
+  const rest = () => {
+    for (const [object, quaternion] of joints) {
+      object.quaternion.copy(quaternion);
+    }
+    watch.updateWorldMatrix(false, true);
+  };
+  pose(1, MOVEMENT.open);
+  const shadow = createShadow(gl, scene, watch, {
+    ...MOVEMENT.shadow,
+    color: "#0e0c0a",
+  });
+  rest();
+  if (TOUCH) await nextFrame();
+  pose(1, 1);
+  const flat = createBracelet(gl, scene, watch, invalidate);
+  rest();
+  return { parts, finish, shadow, flat };
+}
+
+let made: ReturnType<typeof makeParts> | null = null;
+
+// Started in the touch scene's set-up (hero-scene); none with reduced
+// motion, which has no rig.
+export async function prepareRig(
+  gltf: GLTF,
+  gl: WebGLRenderer,
+  scene: Scene,
+  camera: PerspectiveCamera,
+  invalidate: () => void,
+) {
+  if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    made ??= makeParts(gltf, gl, scene, camera, invalidate);
+    await made;
+  }
+  prepared("rig");
+}
+
 // Builds what the sections' timelines drive: backdrop, watch pose, hands,
 // camera, finish, contact shadow, the balance; update() returns the case's
 // box on screen.
@@ -78,12 +136,15 @@ async function createRig(
   size: { current: { width: number; height: number } },
   invalidate: () => void,
 ) {
+  // The parts made ahead go to the first rig; one built again makes its own.
+  const ahead = made;
+  made = null;
+  const { parts, finish, shadow, flat } = await (ahead ??
+    makeParts(gltf, gl, scene, camera, invalidate));
   const lift = find(scene, "watch_lift");
   const settle = find(scene, "time_settle");
   const spin = find(scene, "time_spin");
   const watch = find(scene, "watch");
-  // Its own parts, before the sections add theirs (shadows, words).
-  const parts = [...watch.children];
   const hand = find(scene, "hand_main");
   const reserveHand = find(scene, "hand_reserve");
   const roll = find(scene, "halden_roll");
@@ -209,10 +270,8 @@ async function createRig(
   const unturned = new Matrix4();
   let turned = 0;
 
-  // Movement: the Graphite finish, the bracelet's poses, the contact shadow
-  // drawn once in the pose the back shows, the balance's loop.
+  // Movement: the Graphite finish, the bracelet's poses, the balance's loop.
   const reflections = reflectionsOf(gltf.scene);
-  const finish = await createFinish(gltf, gl, camera, scene, reflections.add);
   for (const material of finish.swapped) {
     materials.push([material, material.userData.env_gain ?? 1]);
   }
@@ -254,24 +313,14 @@ async function createRig(
   // The watch's own materials by name, as loaded (Steel), for the long
   // bracelet.
   const own = new Map<string, Material>();
-  watch.traverse((object) => {
-    const mesh = object as Mesh;
-    if (mesh.isMesh)
-      own.set((mesh.material as Material).name, mesh.material as Material);
-  });
+  for (const part of parts) {
+    part.traverse((object) => {
+      const mesh = object as Mesh;
+      if (mesh.isMesh)
+        own.set((mesh.material as Material).name, mesh.material as Material);
+    });
+  }
   const pose = bracelet(watch);
-  const joints: [Object3D, Quaternion][] = [];
-  watch.traverse((object) => joints.push([object, object.quaternion.clone()]));
-  pose(1, MOVEMENT.open);
-  const shadow = createShadow(gl, scene, watch, {
-    ...MOVEMENT.shadow,
-    color: "#0e0c0a",
-  });
-  // Bracelet: the flat bracelet measured, its shadow drawn, its words laid.
-  pose(1, 1);
-  const flat = createBracelet(gl, scene, watch, invalidate);
-  for (const [object, quaternion] of joints) object.quaternion.copy(quaternion);
-  watch.updateWorldMatrix(false, true);
   // The bracelet's parts' corners in the watch frame, measured again as it
   // opens.
   const strap: Vector3[] = [];

@@ -101,7 +101,7 @@ export const INTRO = {
   // the step is done. The models parse while the maps decode; then the
   // studio is built, shaders compiled, a frame drawn.
   prep: {
-    seconds: { desktop: 1.35, touch: 1.5 },
+    seconds: { desktop: 1.35, touch: 2.35 },
     steps: {
       desktop: {
         roll: 0.26,
@@ -109,15 +109,18 @@ export const INTRO = {
         watch: 0.04,
         envs: 0.15,
         shaders: 0.39,
+        // Made at the roll's opening here.
+        rig: 0,
         frame: 0.01,
       },
       touch: {
-        maps: 0.18,
-        roll: 0.21,
-        watch: 0.03,
-        envs: 0.19,
-        shaders: 0.36,
-        frame: 0.03,
+        roll: 0.28,
+        watch: 0.07,
+        maps: 0.1,
+        envs: 0.11,
+        shaders: 0.28,
+        rig: 0.14,
+        frame: 0.02,
       },
     },
   },

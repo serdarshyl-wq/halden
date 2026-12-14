@@ -28,6 +28,7 @@ import {
 import { HERO_ASSETS, LIFT, TOUCH } from "@/config/hero";
 import { loadHdr } from "@/lib/hdr";
 import { prepared, reached, useIntro } from "@/lib/intro-store";
+import { nextFrame } from "@/lib/turns";
 import { reflectionsOf } from "./reflections";
 import { useGltf } from "./use-gltf";
 
@@ -102,9 +103,6 @@ export function bracelet(scene: Object3D) {
     }
   };
 }
-
-const nextFrame = () =>
-  new Promise((resolve) => requestAnimationFrame(resolve));
 
 // PMREMGenerator's own parts (three is pinned).
 type PmremParts = {

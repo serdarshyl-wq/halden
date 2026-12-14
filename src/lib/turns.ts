@@ -16,6 +16,9 @@ export function inTurn(task: () => void) {
   frame ||= requestAnimationFrame(next);
 }
 
+export const nextFrame = () =>
+  new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
+
 // Sections' scroll scenes are built as the page nears them, `AHEAD`
 // screens before they show, each after every scene above it: none is built
 // on load for a part of the page not yet in sight. Kept in page order.

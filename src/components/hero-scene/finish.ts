@@ -10,6 +10,7 @@ import {
   type WebGLRenderer,
 } from "three";
 import type { GLTF } from "three/addons/loaders/GLTFLoader.js";
+import { compileInTurns } from "./compile";
 
 type Physical = MeshPhysicalMaterial;
 type Variants = {
@@ -136,7 +137,7 @@ export async function createFinish(
       tracks.push({ mesh, shown, values });
     }),
   );
-  await gl.compileAsync(compile, camera, scene as Scene);
+  await compileInTurns(gl, compile, camera, scene as Scene);
 
   const apply = (material: Physical, from: Values, to: Values, t: number) => {
     from.colors.forEach(([key, color], i) =>

@@ -16,7 +16,7 @@ import {
   DefaultLoadingManager,
   type PerspectiveCamera,
 } from "three";
-import { CANVAS_DPR, HERO_ASSETS } from "@/config/hero";
+import { CANVAS_DPR, HERO_ASSETS, TOUCH } from "@/config/hero";
 import {
   advanceStage,
   prepared,
@@ -25,7 +25,9 @@ import {
 } from "@/lib/intro-store";
 import { canvasBox, createCamera, frame, photo, smallViewport } from "./frame";
 import { Roll, Shadow } from "./roll";
-import { Rig } from "./scene-rig";
+import { compileInTurns } from "./compile";
+import { prepareRig, Rig } from "./scene-rig";
+import { useGltf } from "./use-gltf";
 import { decodeMaps, Watch } from "./watch";
 
 // three's loaders read the bytes the intro already downloaded. A model's own
@@ -60,14 +62,16 @@ function FrameFit() {
   return null;
 }
 
-// Holds rendering until every shader is compiled off the main thread (a first
-// render would compile them synchronously and freeze the intro), then reports
-// the first drawn frame so the intro may finish.
+// Holds rendering until every shader is compiled (a first render would
+// compile them in one go and freeze the intro) and, on touch, the rig's
+// heavy parts are made, then reports the first drawn frame so the intro may
+// finish.
 function Ready() {
   const gl = useThree((s) => s.gl);
   const scene = useThree((s) => s.scene);
-  const camera = useThree((s) => s.camera);
+  const camera = useThree((s) => s.camera as PerspectiveCamera);
   const invalidate = useThree((s) => s.invalidate);
+  const gltf = useGltf(HERO_ASSETS.watch);
   const compiled = useRef(false);
 
   // A positive priority hands rendering to this callback.
@@ -78,20 +82,26 @@ function Ready() {
   useEffect(() => {
     let frame = 0;
     let live = true;
-    gl.compileAsync(scene, camera).then(() => {
-      if (!live) return;
-      compiled.current = true;
-      prepared("shaders");
-      invalidate();
-      frame = requestAnimationFrame(() => {
-        frame = requestAnimationFrame(() => prepared("frame"));
+    compileInTurns(gl, scene, camera, scene, (done) =>
+      prepared("shaders", done),
+    )
+      .then(() => {
+        prepared("shaders");
+        if (TOUCH) return prepareRig(gltf, gl, scene, camera, invalidate);
+      })
+      .then(() => {
+        if (!live) return;
+        compiled.current = true;
+        invalidate();
+        frame = requestAnimationFrame(() => {
+          frame = requestAnimationFrame(() => prepared("frame"));
+        });
       });
-    });
     return () => {
       live = false;
       cancelAnimationFrame(frame);
     };
-  }, [gl, scene, camera, invalidate]);
+  }, [gl, scene, camera, invalidate, gltf]);
 
   return null;
 }
