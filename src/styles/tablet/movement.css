@@ -18,3 +18,15 @@
     @apply text-[clamp(0.8125rem,0.9vw,1.0625rem)];
   }
 }
+
+/* The closing's stats: two each side of the bracelet (13.4vw wide, measured
+   at 1920), every gap the same, the bracelet's sides included. */
+@variant tablet {
+  #movement .closing-stats {
+    @apply after:order-2 after:w-[13.4vw] after:content-[''];
+  }
+
+  #movement .closing-stats .stat:nth-child(n + 3) {
+    @apply order-3;
+  }
+}
