@@ -28,7 +28,7 @@ const CLOSING =
 // A title block: a thin frame, its rows ruled, the views' lists' voice.
 const ROW = `flex min-h-12 items-center justify-between gap-6 border-b border-fg/15 px-5 py-2.5 text-[0.8125rem] leading-[1.4] tracking-[0.14em] ${MONO}`;
 const INPUT =
-  "h-11 min-w-0 flex-1 rounded-none border-b border-fg/35 bg-transparent font-mono text-[0.875rem] tracking-[0.04em] text-fg transition-[border-color,box-shadow] duration-300 outline-none focus-visible:border-fg focus-visible:shadow-[0_1px_0_0_var(--color-fg)] aria-invalid:border-accent-text aria-invalid:shadow-[0_1px_0_0_var(--color-accent-text)] motion-reduce:transition-none";
+  "h-11 min-w-0 flex-1 rounded-none border-b border-fg/35 bg-transparent font-mono text-[0.875rem] tracking-[0.04em] text-fg transition-[border-color,box-shadow] duration-300 in-data-turning:transition-none outline-none focus-visible:border-fg focus-visible:shadow-[0_1px_0_0_var(--color-fg)] aria-invalid:border-accent-text aria-invalid:shadow-[0_1px_0_0_var(--color-accent-text)] motion-reduce:transition-none";
 const DONE =
   "absolute inset-x-5 top-1/2 -translate-y-1/2 text-[1.75rem] leading-[1.15] font-[300] tracking-[-0.01em] outline-none";
 
@@ -96,7 +96,7 @@ function Dots({ chosen }: { chosen: FinishName }) {
           className="group/dot flex size-7 cursor-pointer items-center justify-center rounded-full focus-visible:outline-1 focus-visible:outline-accent-text"
         >
           <span
-            className={`size-2 rounded-full ring-1 ring-transparent ring-offset-3 ring-offset-bg transition-[box-shadow] duration-300 group-hover/dot:ring-fg/40 group-aria-checked/dot:ring-fg motion-reduce:transition-none ${DOT[name]}`}
+            className={`size-2 rounded-full ring-1 ring-transparent ring-offset-3 ring-offset-bg transition-[box-shadow] duration-300 in-data-turning:transition-none group-hover/dot:ring-fg/40 group-aria-checked/dot:ring-fg motion-reduce:transition-none ${DOT[name]}`}
           />
         </button>
       ))}
@@ -241,10 +241,10 @@ export function ReserveBlock({
   };
 
   return (
-    <div data-reserve className={className}>
+    <div data-reserve data-tone={scene || undefined} className={className}>
       <div
         data-beat="reserve"
-        className={scene ? "specs-closing mb-9 opacity-0" : "mb-10"}
+        className={`text-fg ${scene ? "specs-closing mb-9 opacity-0" : "mb-10"}`}
       >
         <h3 className={CLOSING}>
           {content.reserve.closing.map((line, i) => (

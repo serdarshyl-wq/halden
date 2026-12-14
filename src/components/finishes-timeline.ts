@@ -91,6 +91,18 @@ export function buildFinishes(
     stage,
     document.querySelector<HTMLElement>("#bracelet [data-closing]")!,
   ];
+  // And Specs' reservation while it is on screen (its parts that show
+  // there): it turns the finish too.
+  const specs = document.getElementById("specs")!;
+  const withSpecs = [
+    ...toned,
+    ...specs.querySelectorAll<HTMLElement>("[data-tone]"),
+  ];
+  let specsShown = false;
+  const seen = new IntersectionObserver(([entry]) => {
+    specsShown = entry.isIntersecting;
+  });
+  seen.observe(specs);
   let themed = false;
 
   // The case's room and the lines' reach, between the header and the hint;
@@ -164,7 +176,8 @@ export function buildFinishes(
         look.theme,
         state.split,
       );
-      setTheme(theme, toned);
+      const turning = theme > 0 && theme < 1;
+      setTheme(theme, specsShown || !turning ? withSpecs : toned);
     }
   };
 
@@ -565,6 +578,7 @@ export function buildFinishes(
     clock.kill();
     busy?.kill();
     unsubscribe();
+    seen.disconnect();
     choices.removeAttribute("data-stack");
     pass.kill();
     rig.sweep(0, 0);
@@ -598,6 +612,6 @@ export function buildFinishes(
       },
     );
     gsap.set(tips, { clearProps: "opacity" });
-    for (const el of toned) el.style.removeProperty("--theme");
+    for (const el of withSpecs) el.style.removeProperty("--theme");
   };
 }

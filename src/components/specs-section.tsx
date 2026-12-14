@@ -149,6 +149,7 @@ export function SpecsSection() {
       {scene && (
         <svg
           data-crosses
+          data-tone
           aria-hidden
           shapeRendering="crispEdges"
           className={CROSSES}
@@ -166,8 +167,8 @@ export function SpecsSection() {
       >
         {scene && (
           <>
-            <div data-veil aria-hidden className={VEIL} />
-            <div data-melt aria-hidden className={MELT} />
+            <div data-veil data-tone aria-hidden className={VEIL} />
+            <div data-melt data-tone aria-hidden className={MELT} />
           </>
         )}
         <div data-beat="title" className={scene ? "opacity-0" : ""}>
