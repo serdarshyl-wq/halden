@@ -1,0 +1,16 @@
+/* Movement's opening on tablets on their side: the desktop's sizes to the
+   width (the title's lead and the intro's halves fit beside the case as at
+   1920), floored for reading. */
+@variant tablet {
+  #movement {
+    @apply [--title:clamp(2.25rem,5vw,4rem)];
+  }
+
+  .movement-intro-line {
+    @apply text-[clamp(1.25rem,2.3vw,2rem)];
+  }
+
+  .movement-intro-meta {
+    @apply text-[clamp(0.8125rem,0.9vw,1.0625rem)];
+  }
+}

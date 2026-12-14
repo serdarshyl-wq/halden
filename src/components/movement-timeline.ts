@@ -45,6 +45,24 @@ export function buildMovement(rig: SceneRig, section: HTMLElement) {
   const paged = { level: 0 };
   fitMeta(section);
   const mark = zones[1];
+  // Off the path the mark reads light over the bracelet behind it, as much
+  // as it covers (on phones the whole; its top and height as laid out), but
+  // for the page's veil.
+  const markHeight = mark.offsetHeight;
+  const markTop =
+    mark.offsetParent!.getBoundingClientRect().top +
+    mark.offsetTop -
+    markHeight / 2;
+  const markTone = () => {
+    const covered = phone
+      ? 1
+      : gsap.utils.clamp(
+          0,
+          1,
+          (markTop + markHeight - rig.strapTop()) / markHeight,
+        );
+    return gsap.utils.interpolate(state.theme, paged.level, covered);
+  };
   const { lid, path, text: stopText, closing: end } = MOVEMENT;
   const onPath = (at: number) => path.at + at;
   // When the balance's text is up (timeline time), set with the beats.
@@ -86,8 +104,6 @@ export function buildMovement(rig: SceneRig, section: HTMLElement) {
     }
     closing.style.setProperty("--closing-x", `${right + closingGap}px`);
     closing.style.setProperty("--closing-y", `${(top + bottom) / 2}px`);
-    // Off the path the bracelet stands behind the mark: light over it, but
-    // for the page's veil.
     const along = state.path > 0 && state.path < path.length;
     const inside = timeline.progress() > 0 && timeline.progress() < 1;
     // On phones what stands over the ink veil reads light.
@@ -96,7 +112,7 @@ export function buildMovement(rig: SceneRig, section: HTMLElement) {
       const tone = along
         ? rig.tone[Math.min(i, rig.tone.length - 1)] * lift
         : inside && el === mark
-          ? paged.level
+          ? markTone()
           : undefined;
       if (tone === undefined) el.style.removeProperty("--theme");
       else el.style.setProperty("--theme", String(tone));

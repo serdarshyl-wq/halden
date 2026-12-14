@@ -1,0 +1,8 @@
+/* Features on tablets on their side (Time, Movement): the title over its
+   line, one step above it, so the group stays together, centred on the
+   height. */
+@variant tablet {
+  .feature-title {
+    @apply static;
+  }
+}

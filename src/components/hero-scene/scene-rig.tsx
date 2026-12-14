@@ -271,6 +271,10 @@ async function createRig(
   const flat = createBracelet(gl, scene, watch, invalidate);
   for (const [object, quaternion] of joints) object.quaternion.copy(quaternion);
   watch.updateWorldMatrix(false, true);
+  // The bracelet's parts' corners in the watch frame, measured again as it
+  // opens.
+  const strap: Vector3[] = [];
+  let strapOpen = NaN;
 
   // The lid, off the back.
   const { lid, path } = MOVEMENT;
@@ -417,6 +421,31 @@ async function createRig(
     front: 0,
     eye: { z: 0, width: 0 },
     tone,
+    strapTop() {
+      if (open !== strapOpen) {
+        strapOpen = open;
+        strap.length = 0;
+        for (const end of ["bracelet_12_end", "bracelet_06_end"])
+          find(watch, end).traverse((object) => {
+            if (!(object as Mesh).isMesh) return;
+            const { min, max } = boxInWatch(watch, object);
+            for (let k = 0; k < 8; k++)
+              strap.push(
+                new Vector3(
+                  k & 1 ? max.x : min.x,
+                  k & 2 ? max.y : min.y,
+                  k & 4 ? max.z : min.z,
+                ),
+              );
+          });
+      }
+      let top = Infinity;
+      for (const local of strap) {
+        point.copy(local).applyMatrix4(seen).project(camera);
+        top = Math.min(top, ((1 - point.y) / 2) * size.current.height);
+      }
+      return top;
+    },
     sweep(at, strength) {
       const unit = seen.getMaxScaleOnAxis();
       const { width, facing } = BRACELET.close.sweep;

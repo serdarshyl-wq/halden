@@ -11,7 +11,8 @@
 @import "../styles/mobile/finishes.css";
 @import "../styles/mobile/specs.css";
 @import "../styles/tablet/hero.css";
-@import "../styles/tablet/time.css";
+@import "../styles/tablet/feature.css";
+@import "../styles/tablet/movement.css";
 
 @theme {
   --color-white: #ffffff;
