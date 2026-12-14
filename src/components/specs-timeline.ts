@@ -53,7 +53,6 @@ export function buildSpecs(rig: SceneRig, section: HTMLElement) {
   const reserve = stage.querySelector<HTMLElement>("[data-reserve]")!;
   const closing = reserve.querySelector<HTMLElement>("[data-beat]")!;
   const block = reserve.querySelector<HTMLElement>("[data-block]")!;
-  const heading = closing.querySelector<HTMLElement>("h3")!;
   const phone = matchMedia("(width < 48rem)").matches;
   const parts = [
     ...block.querySelectorAll<HTMLElement>(
@@ -108,7 +107,6 @@ export function buildSpecs(rig: SceneRig, section: HTMLElement) {
     ortho: 0,
     sheet: 0,
     lay: 0,
-    risen: 0,
     room: [0, 0],
     turn: 0,
     reserve: 0,
@@ -611,10 +609,40 @@ export function buildSpecs(rig: SceneRig, section: HTMLElement) {
 
   measure();
   draw();
-  const splits = [
-    ...beat(timeline, title, words.at, words.lit),
-    ...beat(timeline, closing, stop.at + stop.rise, stop.at + stop.lit),
-  ];
+  const closed = beat(
+    timeline,
+    closing,
+    stop.at + stop.rise,
+    stop.at + stop.lit,
+  );
+  const splits = [...beat(timeline, title, words.at, words.lit), ...closed];
+
+  // Phones: as the page's foot comes, the closing's lines out of their
+  // masks upwards; on the way back, up into them from below. On their own
+  // clock, as Finishes' pick; in px (y), apart from the timeline's
+  // yPercent, which a refresh renders again.
+  const lines = closed.flatMap((part) => part.lines);
+  const beyond = (_: number, line: HTMLElement) => 1.1 * line.offsetHeight;
+  let foot: gsap.core.Tween | null = null;
+  let gone = false;
+  const toFoot = (out: boolean) => {
+    if (!phone || out === gone) return;
+    gone = out;
+    const { rise: duration, stagger } = FINISHES.pick;
+    foot?.kill();
+    foot = out
+      ? gsap.to(lines, {
+          y: (i: number, line: HTMLElement) => -beyond(i, line),
+          duration,
+          stagger,
+          ease: "power2.in",
+        })
+      : gsap.fromTo(
+          lines,
+          { y: beyond },
+          { y: 0, duration, stagger, ease: TIME.text.ease },
+        );
+  };
 
   const trigger = ScrollTrigger.create({
     trigger: section,
@@ -626,27 +654,20 @@ export function buildSpecs(rig: SceneRig, section: HTMLElement) {
   });
   setReserveStop(() => trigger.end);
   // Past the pin the stage leaves upwards; its veil stays under the header,
-  // the melt (held to the screen) goes with it, and on phones the watch.
+  // the melt (held to the screen) goes with it.
   const stay = gsap.fromTo(
     [veil, melt],
     { y: 0 },
     {
       y: (i) => (i ? -1 : 1) * stage.offsetHeight,
       ease: "none",
-      onUpdate: () => {
-        if (!phone) return;
-        state.risen = -gsap.getProperty(melt, "y");
-        // The closing gone before it reaches the header.
-        const room = closing.offsetTop - header.offsetHeight;
-        gsap.set(heading, { opacity: 1 - Math.min(1, state.risen / room) });
-        draw();
-      },
       scrollTrigger: {
         trigger: section,
         start: "bottom bottom",
         end: "bottom top",
         scrub: true,
         invalidateOnRefresh: true,
+        onToggle: (self) => toFoot(self.isActive),
       },
     },
   );
@@ -657,6 +678,7 @@ export function buildSpecs(rig: SceneRig, section: HTMLElement) {
     timeline.kill();
     stay.scrollTrigger?.kill();
     stay.kill();
+    foot?.kill();
     for (const clock of clocks) clock.kill();
     opened.kill();
     reserve.inert = false;
@@ -676,7 +698,6 @@ export function buildSpecs(rig: SceneRig, section: HTMLElement) {
         counter,
         ...names,
         closing,
-        heading,
         block,
         ...parts,
         ...views.flatMap((view) => [

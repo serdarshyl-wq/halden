@@ -93,8 +93,6 @@ export type SpecsState = {
   sheet: number;
   // Phones: the bracelet laid flat, after the title.
   lay: number;
-  // Phones: how far (px) the stage has left upwards past the pin.
-  risen: number;
   // Phones: the reservation's room for the watch (px down the stage).
   room: [number, number];
   turn: number;

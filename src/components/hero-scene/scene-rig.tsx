@@ -1,4 +1,4 @@
-import { useFrame, useThree } from "@react-three/fiber";
+import { type Dpr, useFrame, useThree } from "@react-three/fiber";
 import gsap from "gsap";
 import { useLayoutEffect, useRef } from "react";
 import {
@@ -19,7 +19,7 @@ import { type GLTF, GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { BRACELET, type FlyKey } from "@/config/bracelet";
 import { FINISHES } from "@/config/finishes";
-import { HERO_ASSETS, LIFT } from "@/config/hero";
+import { CANVAS_DPR, HERO_ASSETS, LIFT, TOUCH } from "@/config/hero";
 import {
   BACK_SHOT,
   MOVEMENT,
@@ -31,6 +31,8 @@ import { SPECS } from "@/config/specs";
 import { TIME, watchPoint } from "@/config/time";
 import { reached, useIntro } from "@/lib/intro-store";
 import { type CaseBox, type SceneRig, setSceneRig } from "@/lib/scene-rig";
+
+const phone = matchMedia("(width < 48rem)");
 import { boxInWatch } from "./bounds";
 import { blendViews, createBracelet, type View } from "./bracelet";
 import { sampleCurve } from "./curve";
@@ -318,7 +320,6 @@ async function createRig(
   const tone: SceneRig["tone"] = [1, 1, 1, 1, 1];
 
   // Phones take their own back shot, read as the frame is drawn.
-  const phone = matchMedia("(width < 48rem)");
   const [bx, by, bz] = watchPoint(BACK_SHOT.at);
   const mix = (from: number, to: number, t: number) => from + (to - from) * t;
   const clamp = (t: number) => Math.min(Math.max(t, 0), 1);
@@ -404,7 +405,6 @@ async function createRig(
       ortho: 0,
       sheet: 0,
       lay: 0,
-      risen: 0,
       room: [0, 0],
       turn: 0,
       reserve: 0,
@@ -822,12 +822,10 @@ async function createRig(
 
       // Compared, the case down out of the header (or up off the names)
       // into its room.
-      // Phones: the reservation's case into the middle of its room, which
-      // leaves with the stage past the pin.
+      // Phones: the reservation's case into the middle of its room.
       if (phone.matches && sp.reserve > 0) {
         const [top, bottom] = sp.room;
-        const shift =
-          ((top + bottom) / 2 - sp.risen - (box[1] + box[3]) / 2) * sp.reserve;
+        const shift = ((top + bottom) / 2 - (box[1] + box[3]) / 2) * sp.reserve;
         framing.y += shift / smallViewport.height;
         frame(camera, width, height);
         camera.updateMatrixWorld();
@@ -928,7 +926,7 @@ async function createRig(
 
 // Inside the canvas: offers the rig to the sections once the roll is open,
 // and runs the balance's loop.
-export function Rig() {
+export function Rig({ onDpr }: { onDpr: (dpr: Dpr) => void }) {
   const gl = useThree((s) => s.gl);
   const scene = useThree((s) => s.scene);
   const camera = useThree((s) => s.camera as PerspectiveCamera);
@@ -937,6 +935,8 @@ export function Rig() {
   const gltf = useGltf(HERO_ASSETS.watch);
   const size = useRef(canvas);
   const ticker = useRef<((delta: number) => void) | null>(null);
+  const state = useRef<SceneRig | null>(null);
+  const sharp = useRef(false);
   const opened = useIntro((s) => reached(s.stage, "opened"));
 
   useLayoutEffect(() => {
@@ -953,17 +953,26 @@ export function Rig() {
       built = rig;
       if (!live) return rig.dispose();
       ticker.current = rig.tick;
+      state.current = rig.rig;
       setSceneRig(rig.rig);
     });
     return () => {
       live = false;
       ticker.current = null;
+      state.current = null;
       built?.dispose();
       setSceneRig(null);
     };
   }, [opened, gltf, gl, scene, camera, invalidate]);
 
-  useFrame((_, delta) => ticker.current?.(delta));
+  useFrame((_, delta) => {
+    ticker.current?.(delta);
+    // Phones: the reservation's small watch drawn sharper.
+    const now = TOUCH && phone.matches && !!state.current?.specs.reserve;
+    if (now === sharp.current) return;
+    sharp.current = now;
+    onDpr(now ? [CANVAS_DPR, SPECS.reserve.phone.dpr] : CANVAS_DPR);
+  });
 
   return null;
 }

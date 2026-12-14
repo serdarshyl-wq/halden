@@ -102,7 +102,8 @@ export const SPECS = {
     block: 0.8,
     pending: 1.2,
     sweep: 2,
-    phone: { reach: 1.8 },
+    // Phones: the canvas's pixel ratio there, at most (the watch sits small).
+    phone: { reach: 1.8, dpr: 2.5 },
   },
 
   // On a view, its dimensions draw in turn (s): the extension lines out of

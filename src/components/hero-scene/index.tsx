@@ -2,7 +2,7 @@
 
 import "./tone-mapping";
 import "./fog";
-import { Canvas, useFrame, useThree } from "@react-three/fiber";
+import { Canvas, type Dpr, useFrame, useThree } from "@react-three/fiber";
 import {
   Suspense,
   useCallback,
@@ -94,6 +94,7 @@ export default function HeroScene() {
   const bytesDone = useIntro((s) => s.bytesDone);
   // Above the pedestal's front layer while the roll rises in front of it.
   const [seated, setSeated] = useState(false);
+  const [dpr, setDpr] = useState<Dpr>(CANVAS_DPR);
   const onSeated = useCallback(() => {
     setSeated(true);
     advanceStage("seated");
@@ -103,7 +104,7 @@ export default function HeroScene() {
     <div className={`absolute inset-0 ${seated ? "" : "z-10"}`}>
       <Canvas
         camera={camera}
-        dpr={CANVAS_DPR}
+        dpr={dpr}
         frameloop="demand"
         gl={{ toneMapping: CustomToneMapping }}
       >
@@ -119,7 +120,7 @@ export default function HeroScene() {
                 <Watch />
               </Roll>
             </group>
-            <Rig />
+            <Rig onDpr={setDpr} />
             <Ready />
           </Suspense>
         )}

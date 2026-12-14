@@ -51,8 +51,9 @@
     @apply contents;
   }
 
+  /* Held to the screen: past the pin its lines leave through its top. */
   .specs-closing {
-    @apply absolute inset-x-0 top-[calc(var(--head)+clamp(1.5rem,4svh,2.5rem))] mb-0 px-(--edge) text-center;
+    @apply fixed inset-x-0 top-[calc(var(--head)+clamp(1.5rem,4svh,2.5rem))] mb-0 px-(--edge) text-center;
   }
 
   .specs-closing h3 {
