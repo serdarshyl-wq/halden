@@ -327,13 +327,13 @@ async function createRig(
   // camera on the bracelet last.
   const fly = BRACELET.keys;
   const flyTimes = [0, ...fly.map((key) => key.at), 1];
-  const toView = (key: Omit<FlyKey, "at">) => [
+  const toView = (key: Omit<FlyKey, "at">, y = 0) => [
     ...key.aim,
     ...new Vector3(...key.from).normalize().toArray(),
     key.distance,
     ...key.up,
     0,
-    0,
+    y,
     key.fov,
   ];
   const flyValues: View[] = [[], ...fly.map(toView), flat.onBracelet(0, [])];
@@ -342,6 +342,10 @@ async function createRig(
   const { close } = BRACELET;
   const side = toView({ ...close.side, aim: [0, 0, 0] });
   const front = toView(close.front);
+  const phoneFront = toView(
+    { ...close.front, distance: BRACELET.phone.front.distance },
+    BRACELET.phone.front.y,
+  );
   const turnEase = gsap.parseEase("sine.inOut");
   const view: View = [];
   const fog = scene.fog as Fog;
@@ -672,7 +676,8 @@ async function createRig(
           // Held to the clasp, turning to its side as the bracelet closes;
           // then to the front.
           flat.onClasp(share(close.wrap), side, view);
-          if (facing > 0) blendViews(view, front, facing, view);
+          if (facing > 0)
+            blendViews(view, phone.matches ? phoneFront : front, facing, view);
         } else if (b.arrive > 0) flat.arriving(b.arrive, b.travel, view);
         else if (b.fly >= 1) flat.onBracelet(b.travel, view);
         else {

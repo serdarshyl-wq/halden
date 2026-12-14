@@ -268,19 +268,21 @@ export function BraceletSection() {
               </span>
             </span>{" "}
             <span data-beat="light" className="opacity-0">
-              {content.closing.rows.flatMap((row, i) =>
-                row.map((words, side) => (
-                  <Fragment key={words}>
-                    {" "}
-                    <span
-                      data-lines
-                      className={`${CLOSING_SIDE[side]} ${CLOSING_ROW[i]} ${tint(words)}`}
-                    >
-                      {words}
-                    </span>
-                  </Fragment>
-                )),
-              )}
+              {content.closing.rows.map((row, i) => (
+                <span key={row.join()} className="bracelet-closing-row">
+                  {row.map((words, side) => (
+                    <Fragment key={words}>
+                      {" "}
+                      <span
+                        data-lines
+                        className={`bracelet-closing-words ${CLOSING_SIDE[side]} ${CLOSING_ROW[i]} ${tint(words)}`}
+                      >
+                        {words}
+                      </span>
+                    </Fragment>
+                  ))}
+                </span>
+              ))}
             </span>
           </p>
         )}

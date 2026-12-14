@@ -59,3 +59,24 @@
     @apply mt-[clamp(1rem,3svh,1.75rem)] items-center gap-1.5 text-[clamp(0.8125rem,3.6vw,0.9375rem)];
   }
 }
+
+/* The closing's rows wrap the watch: the first over it, the second under,
+   each centred, a gap off its bracelet (which reaches 0.725 of the case's
+   width above and below its middle, as BRACELET.phone.front frames it). */
+@media (width < theme(--breakpoint-md)) {
+  .bracelet-closing-row {
+    @apply absolute inset-x-0 px-(--edge) text-center text-[clamp(2.25rem,11vw,3rem)] [--reach:calc(0.725*(var(--case-right)-var(--case-left))+clamp(1rem,3svh,1.75rem))];
+  }
+
+  .bracelet-closing-row:first-child {
+    @apply bottom-[calc(100%-var(--case-y)+var(--reach))];
+  }
+
+  .bracelet-closing-row:last-child {
+    @apply top-[calc(var(--case-y)+var(--reach))];
+  }
+
+  .bracelet-closing-words {
+    @apply static inline-block translate-none;
+  }
+}

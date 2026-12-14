@@ -202,5 +202,9 @@ export const BRACELET = {
   // the horizon: in as the camera lands (shares of the way down), gone
   // before the intro (screens). The stops' last caption leaves `leave`
   // screens before its stop ends, gone as the clasp rises into it.
-  phone: { intro: { at: 0.85, lit: 1, out: 4.35 }, leave: 0.15 },
+  phone: {
+    intro: { at: 0.85, lit: 1, out: 4.35 },
+    leave: 0.15,
+    front: { distance: 560, y: -0.1 },
+  },
 } as const;
