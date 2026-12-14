@@ -19,3 +19,42 @@
     @apply inset-x-0 top-[calc((var(--case-y)+var(--reach)+100%)/2)] text-center;
   }
 }
+
+/* The choice on phones, over the title's whole watch: "Make it graphite."
+   on one line over it where "One watch," stood; the finish's line under
+   it, the names under that and the hint at the foot. */
+@media (width < theme(--breakpoint-md)) {
+  .finishes-pick {
+    @apply absolute inset-x-0 bottom-[calc(100%-var(--case-y)+var(--reach)+clamp(1rem,3svh,1.75rem))] flex justify-center gap-[0.25em] text-[clamp(1.5rem,7.2vw,2rem)];
+  }
+
+  /* Each word keeps its width: the timeline fits the box to the one shown,
+     so the line stays centred; a wider one leaving runs past it. */
+  .finishes-pick-half {
+    @apply static translate-none overflow-x-visible overflow-y-clip;
+  }
+
+  .finishes-pick [data-word] {
+    @apply justify-self-start;
+  }
+
+  .finishes-line {
+    @apply inset-x-0 top-[calc(var(--case-y)+var(--reach)+clamp(1rem,3svh,1.75rem))] px-(--edge) text-center;
+  }
+
+  .finishes-line [data-line] {
+    @apply text-[clamp(1rem,4.4vw,1.125rem)];
+  }
+
+  .finishes-row {
+    @apply inset-x-0 top-auto bottom-[calc(var(--foot)+2.25rem)] flex justify-center;
+  }
+
+  .finishes-row [role="radiogroup"] > span {
+    @apply mx-2.5;
+  }
+
+  .finishes-hint {
+    @apply bottom-(--foot);
+  }
+}

@@ -125,6 +125,8 @@ export function buildFinishes(
   // and the pick either side of the case, level with it, the pick no
   // bigger than fits, the row under it stacked where it would not. The lines run past the case, drawn as the strips'
   // front passes.
+  // Phones keep the row in one line, under the watch.
+  const phone = matchMedia("(width < 48rem)").matches;
   const gap = FINISHES.title.gap * section.clientWidth;
   const edge = FINISHES.pick.edge * section.clientWidth;
   const draw = () => {
@@ -142,7 +144,7 @@ export function buildFinishes(
     );
     px("--pick", Math.min(size, fits));
     px("--pick-edge", edge);
-    const stack = across > left - gap - edge;
+    const stack = !phone && across > left - gap - edge;
     if (stack !== stacked) {
       stacked = stack;
       choices.toggleAttribute("data-stack", stack);
@@ -340,8 +342,19 @@ export function buildFinishes(
     gsap.set([stops[start], choices, lines[start]].filter(Boolean), {
       opacity: 1,
     });
+  // Phones centre the pick on the word shown: its box follows the word.
+  const fit = (word: HTMLElement, duration = 0) =>
+    phone &&
+    gsap.to(rises[1], {
+      width: word.offsetWidth,
+      duration,
+      ease,
+      overwrite: "auto",
+    });
+  fit(words[shown]);
   const roll = (next: number) => {
     if (next === shown) return;
+    fit(words[next], duration);
     const out = words[shown];
     if (Number(gsap.getProperty(out, "yPercent")) >= 100)
       gsap.set(out, { yPercent: 110, overwrite: true });

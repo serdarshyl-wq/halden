@@ -712,11 +712,12 @@ async function createRig(
           eye.far * unit * Math.max(1, distance / BACK_SHOT.distance);
         // Finishes: back from the front for the title, then in as the
         // strips form, the dial `dial` of the canvas high, unless the case
-        // (lugs and all) would overflow its room; chosen, back out.
+        // (lugs and all) would overflow its room; chosen, back out. Phones
+        // keep the title's whole watch, the pick over it, the names under.
         if (f.frame > 0) {
           const { distance: back, near } = FINISHES.camera;
           distance = mix(distance, back * unit, f.frame);
-          if (f.split > 0) {
+          if (f.split > 0 && !phone.matches) {
             const h = smallViewport.height;
             const [top, bottom] = f.room;
             const tan =

@@ -48,15 +48,15 @@ const EDGE = ["left-(--edge-1)", "left-(--edge-2)"];
 // each half rises in from a mask, the last word one of a stack: "yours",
 // or the hovered strip's finish.
 const PICK = {
-  lead: "absolute top-(--case-y) right-[calc(100%-var(--case-left))] -translate-y-1/2 overflow-clip whitespace-nowrap",
-  last: "absolute top-(--case-y) left-(--case-right) -translate-y-1/2 overflow-clip whitespace-nowrap",
+  lead: "finishes-pick-half absolute top-(--case-y) right-[calc(100%-var(--case-left))] -translate-y-1/2 overflow-clip whitespace-nowrap",
+  last: "finishes-pick-half absolute top-(--case-y) left-(--case-right) -translate-y-1/2 overflow-clip whitespace-nowrap",
 };
 const WORD = "col-start-1 row-start-1";
 // Picked, under each half: the finish's line under its name, as wide as
 // the page leaves it; the row of finishes under "Make it", flush with it.
 const UNDER = "absolute top-[calc(var(--case-y)+var(--pick)*0.44+1.25rem)]";
-const LINE_PLACE = `${UNDER} right-(--pick-edge) left-(--case-right) grid`;
-const ROW_PLACE = `${UNDER} right-[calc(100%-var(--case-left))]`;
+const LINE_PLACE = `finishes-line ${UNDER} right-(--pick-edge) left-(--case-right) grid`;
+const ROW_PLACE = `finishes-row ${UNDER} right-[calc(100%-var(--case-left))]`;
 const LINE =
   "col-start-1 row-start-1 text-[1.375rem] leading-[1.35] font-[300] text-pretty text-fg-muted opacity-0";
 
@@ -238,7 +238,7 @@ export function FinishesSection() {
             <div data-picked>
               <p
                 data-pick
-                className={`text-(length:--pick) opacity-0 ${DISPLAY}`}
+                className={`finishes-pick text-(length:--pick) opacity-0 ${DISPLAY}`}
               >
                 <span className={PICK.lead}>
                   <span data-rise className="block">
@@ -279,7 +279,7 @@ export function FinishesSection() {
             </div>
             <ul
               data-hint
-              className="absolute bottom-3 left-1/2 flex -translate-x-1/2 font-mono text-[0.6875rem] font-[450] tracking-[0.2em] whitespace-nowrap text-fg/45 uppercase opacity-0"
+              className="finishes-hint absolute bottom-3 left-1/2 flex -translate-x-1/2 font-mono text-[0.6875rem] font-[450] tracking-[0.2em] whitespace-nowrap text-fg/45 uppercase opacity-0"
             >
               {(tap ? content.hintTouch : content.hint).map((item) => (
                 <li key={item} className={DOT}>
