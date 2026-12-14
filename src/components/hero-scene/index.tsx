@@ -23,7 +23,7 @@ import {
   setIntro,
   useIntro,
 } from "@/lib/intro-store";
-import { createCamera, frame, photo, smallViewport } from "./frame";
+import { canvasBox, createCamera, frame, photo, smallViewport } from "./frame";
 import { Roll, Shadow } from "./roll";
 import { Rig } from "./scene-rig";
 import { Watch } from "./watch";
@@ -47,6 +47,7 @@ function FrameFit() {
     photo.left = box.offsetLeft;
     photo.top = box.offsetTop;
     photo.width = box.offsetWidth;
+    canvasBox.width = width;
     smallViewport.height = hero.clientHeight;
     frame(camera, width, height);
   }, [camera, canvas, width, height]);
