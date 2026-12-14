@@ -12,7 +12,7 @@ import content from "@/content/time.json";
 import { reached, useIntro } from "@/lib/intro-store";
 import { useSceneRig } from "@/lib/scene-rig";
 import { onLayoutResize } from "@/lib/resize";
-import { inTurn } from "@/lib/turns";
+import { whenNear } from "@/lib/turns";
 import { META } from "./meta";
 import { Feature, FEATURE_PLACE } from "./feature";
 import { NAME, NAME_PLACE, NAME_STACK, nameStyle } from "./section-name";
@@ -86,8 +86,9 @@ export function TimeSection() {
   const still = useIntro((s) => s.webgl || s.sceneReady) && !scene;
   const debugging = useSyncExternalStore(noSubscribe, debugParam, () => false);
 
-  // Built once the roll is open and the scene's rig is ready; rebuilt on
-  // resize, since the split lines follow the layout.
+  // Built once the roll is open, the scene's rig is ready and the page nears
+  // it (lib/turns); rebuilt on resize, since the split lines follow the
+  // layout.
   useEffect(() => {
     if (!scene || !opened || !rig) return;
     let cleanup = () => {};
@@ -101,15 +102,18 @@ export function TimeSection() {
       clearTimeout(timer);
       timer = window.setTimeout(build, 200);
     });
-    document.fonts.ready.then(() =>
-      inTurn(() => {
+    let cancel = () => {};
+    document.fonts.ready.then(() => {
+      if (!live) return;
+      cancel = whenNear(section.current!, () => {
         if (!live) return;
         build();
         addEventListener("resize", onResize);
-      }),
-    );
+      });
+    });
     return () => {
       live = false;
+      cancel();
       clearTimeout(timer);
       removeEventListener("resize", onResize);
       cleanup();

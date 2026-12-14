@@ -14,7 +14,7 @@ import content from "@/content/movement.json";
 import { reached, useIntro } from "@/lib/intro-store";
 import { useSceneRig } from "@/lib/scene-rig";
 import { onLayoutResize } from "@/lib/resize";
-import { inTurn } from "@/lib/turns";
+import { whenNear } from "@/lib/turns";
 import { INTRO } from "@/config/intro";
 import { Feature, FEATURE_PLACE } from "./feature";
 import { META } from "./meta";
@@ -158,15 +158,18 @@ export function MovementSection() {
       clearTimeout(timer);
       timer = window.setTimeout(build, 200);
     });
-    document.fonts.ready.then(() =>
-      inTurn(() => {
+    let cancel = () => {};
+    document.fonts.ready.then(() => {
+      if (!live) return;
+      cancel = whenNear(section.current!, () => {
         if (!live) return;
         build();
         addEventListener("resize", onResize);
-      }),
-    );
+      });
+    });
     return () => {
       live = false;
+      cancel();
       clearTimeout(timer);
       removeEventListener("resize", onResize);
       cleanup();

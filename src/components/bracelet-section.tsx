@@ -14,7 +14,7 @@ import { STOPS } from "@/lib/bracelet-plan";
 import { reached, useIntro } from "@/lib/intro-store";
 import { useSceneRig } from "@/lib/scene-rig";
 import { onLayoutResize } from "@/lib/resize";
-import { inTurn } from "@/lib/turns";
+import { whenNear } from "@/lib/turns";
 import { BraceletDebug } from "./bracelet-debug";
 import { buildBracelet } from "./bracelet-timeline";
 import { Feature, FEATURE_PLACE } from "./feature";
@@ -125,15 +125,18 @@ export function BraceletSection() {
       clearTimeout(timer);
       timer = window.setTimeout(build, 200);
     });
-    document.fonts.ready.then(() =>
-      inTurn(() => {
+    let cancel = () => {};
+    document.fonts.ready.then(() => {
+      if (!live) return;
+      cancel = whenNear(section.current!, () => {
         if (!live) return;
         build();
         addEventListener("resize", onResize);
-      }),
-    );
+      });
+    });
     return () => {
       live = false;
+      cancel();
       clearTimeout(timer);
       removeEventListener("resize", onResize);
       cleanup();

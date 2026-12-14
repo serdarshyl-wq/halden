@@ -3,9 +3,11 @@ import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { use, useLayoutEffect, useRef } from "react";
 import {
+  type Camera,
   type DataTexture,
   type Group,
   HalfFloatType,
+  type Material,
   MathUtils,
   type Mesh,
   type MeshPhysicalMaterial,
@@ -16,6 +18,7 @@ import {
   PMREMGenerator,
   PlaneGeometry,
   Quaternion,
+  Scene,
   ShaderMaterial,
   type Texture,
   Vector3,
@@ -103,6 +106,50 @@ export function bracelet(scene: Object3D) {
 const nextFrame = () =>
   new Promise((resolve) => requestAnimationFrame(resolve));
 
+// PMREMGenerator's own parts (three is pinned).
+type PmremParts = {
+  _renderCube: (...args: unknown[]) => void;
+  _equirectMaterial: Material;
+  _ggxMaterial: Material;
+  _integrationMaterial: Material;
+  _boxMesh: Mesh;
+  _cubeCamera: Object3D;
+  _sourceTarget: WebGLRenderTarget;
+};
+
+// The blend's and PMREM's shaders compiled off the main thread before their
+// first draw, which would stall it on the GPU's compile. PMREM makes its
+// own in a dry run that draws nothing, for maps of `map`'s size.
+async function compileEnvShaders(
+  gl: WebGLRenderer,
+  pmrem: PMREMGenerator,
+  quad: Mesh,
+  camera: Camera,
+  map: DataTexture,
+) {
+  const parts = pmrem as unknown as PmremParts;
+  const draw = parts._renderCube;
+  parts._renderCube = () => {};
+  pmrem.fromEquirectangular(map).dispose();
+  parts._renderCube = draw;
+  const box = new Scene();
+  for (const material of [
+    parts._equirectMaterial,
+    parts._ggxMaterial,
+    parts._integrationMaterial,
+  ]) {
+    box.add(new ThreeMesh(parts._boxMesh.geometry, material));
+  }
+  // As they are drawn: into a target.
+  gl.setRenderTarget(parts._sourceTarget);
+  const compiled = [
+    gl.compileAsync(box, parts._cubeCamera.children[0] as Camera),
+    gl.compileAsync(quad, camera),
+  ];
+  gl.setRenderTarget(null);
+  await Promise.all(compiled);
+}
+
 // Each studio layer becomes STUDIO_WEIGHT · studio + DAWN_WEIGHT · dawn, then
 // PMREM. The sapphire gets dawn alone, so the dial never shows a studio panel.
 // One layer per frame: all five at once hold the GPU long enough to stall the
@@ -126,6 +173,7 @@ async function heroEnvs(gl: WebGLRenderer, [dawn, ...studio]: DataTexture[]) {
   });
   const quad = new ThreeMesh(new PlaneGeometry(2, 2), material);
   const camera = new OrthographicCamera(-1, 1, 1, -1, 0, 1);
+  await compileEnvShaders(gl, pmrem, quad, camera, dawn);
 
   const sum = (layer: DataTexture, weight: number) => {
     const target = new WebGLRenderTarget(

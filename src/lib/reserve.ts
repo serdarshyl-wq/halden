@@ -21,9 +21,11 @@ function toReserve(lenis: Lenis | undefined) {
   const arrive = () =>
     requestAnimationFrame(() => email?.focus({ preventScroll: true }));
   if (lenis) {
-    const box = block.getBoundingClientRect();
-    const centred = box.top + scrollY - (innerHeight - box.height) / 2;
-    glide(lenis, stop?.() ?? centred, arrive);
+    const centred = () => {
+      const box = block.getBoundingClientRect();
+      return box.top + scrollY - (innerHeight - box.height) / 2;
+    };
+    glide(lenis, () => stop?.() ?? centred(), arrive);
   } else {
     block.scrollIntoView({ block: "center" });
     arrive();

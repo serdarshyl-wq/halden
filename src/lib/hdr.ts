@@ -18,7 +18,7 @@ type Decoded =
   | { index: number; error: string };
 
 // RGBE maps as textures, in the order given, decoded in a worker; set up as
-// three's HDRLoader sets them.
+// three's HDRLoader sets them, their rows already flipped.
 export function loadHdr(urls: readonly string[]) {
   return new Promise<DataTexture[]>((resolve, reject) => {
     const worker = new Worker(new URL("./hdr.worker.ts", import.meta.url));
@@ -35,7 +35,7 @@ export function loadHdr(urls: readonly string[]) {
       map.colorSpace = LinearSRGBColorSpace;
       map.minFilter = LinearFilter;
       map.magFilter = LinearFilter;
-      map.flipY = true;
+      map.flipY = false;
       map.needsUpdate = true;
       maps[index] = map;
       if (--left === 0) {

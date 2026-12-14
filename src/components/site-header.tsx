@@ -104,13 +104,16 @@ function useActiveSection() {
 // playing through; with reduced motion, there at once. Specs, before a
 // finish is chosen, to where it is chosen.
 function toSection(lenis: Lenis | undefined, link: HTMLAnchorElement) {
-  const choose =
-    link.hash === "#specs" && !getFinish() ? getComparison() : undefined;
-  const section = link.hash && document.querySelector(link.hash);
-  const to =
-    choose ?? (section ? section.getBoundingClientRect().top + scrollY : 0);
+  const to = () => {
+    const choose =
+      link.hash === "#specs" && !getFinish() ? getComparison() : undefined;
+    const section = link.hash && document.querySelector(link.hash);
+    return (
+      choose ?? (section ? section.getBoundingClientRect().top + scrollY : 0)
+    );
+  };
   if (lenis) glide(lenis, to);
-  else scrollTo(0, to);
+  else scrollTo(0, to());
 }
 
 function Links({

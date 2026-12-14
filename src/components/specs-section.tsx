@@ -13,7 +13,7 @@ import { type FinishName, useFinish } from "@/lib/finish-store";
 import { reached, useIntro } from "@/lib/intro-store";
 import { useSceneRig } from "@/lib/scene-rig";
 import { onLayoutResize } from "@/lib/resize";
-import { inTurn } from "@/lib/turns";
+import { whenNear } from "@/lib/turns";
 import { ReserveBlock } from "./reserve-block";
 import { NAME, NAME_PLACE, NAME_STACK, nameStyle } from "./section-name";
 import { SpecsDebug } from "./specs-debug";
@@ -112,15 +112,18 @@ export function SpecsSection() {
       clearTimeout(timer);
       timer = window.setTimeout(build, 200);
     });
-    document.fonts.ready.then(() =>
-      inTurn(() => {
+    let cancel = () => {};
+    document.fonts.ready.then(() => {
+      if (!live) return;
+      cancel = whenNear(section.current!, () => {
         if (!live) return;
         build();
         addEventListener("resize", onResize);
-      }),
-    );
+      });
+    });
     return () => {
       live = false;
+      cancel();
       clearTimeout(timer);
       removeEventListener("resize", onResize);
       cleanup();
