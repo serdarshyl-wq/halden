@@ -1,17 +1,13 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { PHONE } from "@/config/layout";
+import { PHONE, TABLET } from "@/config/layout";
 
 // The modes, as the `phone` and `tablet` variants in globals.css.
 const MODES = [
   ["(width < 48rem)", "Phone", "phone layout"],
   [PHONE, "Tablet portrait", "phone layout"],
-  [
-    "(orientation: landscape) and (width < 80rem)",
-    "Tablet landscape",
-    "desktop layout, fitted",
-  ],
+  [TABLET, "Tablet landscape", "desktop layout, fitted"],
   ["all", "Desktop", "desktop layout"],
 ] as const;
 

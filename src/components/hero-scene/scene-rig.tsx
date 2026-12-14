@@ -17,7 +17,7 @@ import {
 } from "three";
 import { type GLTF, GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
-import { PHONE } from "@/config/layout";
+import { PHONE, TABLET } from "@/config/layout";
 import { BRACELET, type FlyKey } from "@/config/bracelet";
 import { FINISHES } from "@/config/finishes";
 import { CANVAS_DPR, HERO_ASSETS, LIFT, TOUCH } from "@/config/hero";
@@ -32,8 +32,6 @@ import { SPECS } from "@/config/specs";
 import { TIME, watchPoint } from "@/config/time";
 import { reached, useIntro } from "@/lib/intro-store";
 import { type CaseBox, type SceneRig, setSceneRig } from "@/lib/scene-rig";
-
-const phone = matchMedia(PHONE);
 import { boxInWatch } from "./bounds";
 import { blendViews, createBracelet, type View } from "./bracelet";
 import { sampleCurve } from "./curve";
@@ -46,6 +44,9 @@ import { reflectionsOf } from "./reflections";
 import { createStrips } from "./strips";
 import { useGltf } from "./use-gltf";
 import { bracelet, ENV_INTENSITY } from "./watch";
+
+const phone = matchMedia(PHONE);
+const tablet = matchMedia(TABLET);
 
 const HOUR = Math.PI / 6;
 const Y = new Vector3(0, 1, 0);
@@ -761,12 +762,16 @@ async function createRig(
           if (f.split > 0 && !phone.matches) {
             const h = smallViewport.height;
             const [top, bottom] = f.room;
+            const { dial: tall, wide } = FINISHES.compare;
+            const share = tablet.matches
+              ? tall * Math.min(1, size.current.width / wide / h)
+              : tall;
             const tan =
               (Math.tan(MathUtils.degToRad(camera.fov) / 2) * h) /
               frameHeight();
             const close =
               (Math.max(
-                dial / FINISHES.compare.dial,
+                dial / share,
                 (FINISHES.compare.front * radius * h) / (bottom - top),
               ) *
                 unit) /

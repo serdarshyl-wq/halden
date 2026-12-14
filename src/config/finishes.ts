@@ -34,7 +34,9 @@ export const FINISHES = {
   // the screen's height. The case and its lugs (their nearer front drawn
   // `front` times larger) keep `clear` px under the header and over the
   // hint; the edges reach `over` px past them.
-  compare: { dial: 0.6, front: 1.02, clear: 12, over: 24 },
+  // On tablets on their side the dial is `dial` of a 16:9 screen as wide
+  // (the desktop's) when that is less, so the names fit beside it.
+  compare: { dial: 0.6, front: 1.02, clear: 12, over: 24, wide: 16 / 9 },
 
   // The title beat: the label, the title either side of the case (`gap`
   // of the page's width off it), the intro's halves under it; in from
