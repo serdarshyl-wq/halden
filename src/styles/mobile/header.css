@@ -20,6 +20,13 @@
     @apply block;
   }
 
+  /* MENU as an outline pill of the Reserve pill's height and padding, so
+     both ends weigh alike and the H reads as centred; its tracking's trail
+     taken off the right. */
+  .header-menu > button {
+    @apply m-0 flex h-11 items-center rounded-full border border-fg/30 pr-[calc(1.75rem-0.2em)] pl-7 opacity-100;
+  }
+
   .header-reserve {
     @apply [--knob-gap:0px] [--knob:0px];
   }

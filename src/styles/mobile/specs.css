@@ -73,9 +73,14 @@
     @apply px-4 pt-3;
   }
 
-  /* The email over the button, each full width. */
+  /* The email full width over the button, which keeps its own width (it
+     follows the finish's word) and sits in the middle. */
   .specs-block [data-entry] form > div {
     @apply flex-col items-stretch gap-3;
+  }
+
+  .specs-block [data-entry] [type="submit"] {
+    @apply self-center;
   }
 
   .specs-block #reserve-error {
