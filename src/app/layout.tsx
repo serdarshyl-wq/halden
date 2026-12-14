@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import localFont from "next/font/local";
 import type { CSSProperties } from "react";
 import { HORIZON_ROW } from "@/config/hero";
-import { LayoutDebug } from "@/components/layout-debug";
 import { LenisProvider } from "@/providers/lenis-provider";
 import bgBack from "../../public/images/halden_bg_back.webp";
 import "./globals.css";
@@ -56,7 +55,6 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         className={`flex min-h-full flex-col font-primary ${PHOTO}`}
       >
         <LenisProvider>{children}</LenisProvider>
-        {process.env.NODE_ENV === "development" && <LayoutDebug />}
       </body>
     </html>
   );
