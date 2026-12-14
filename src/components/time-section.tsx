@@ -21,6 +21,13 @@ import stillFrame from "../../public/images/time_still.webp";
 
 const LABEL =
   "font-mono text-[0.8125rem] font-[450] tracking-[0.2em] uppercase";
+// The section's name: big, centred, drawn in outline in the page's ink at
+// 0.65, fading out from its letters' middle to their foot (48–82% of the
+// line), where the title starts. The stroke runs under a fill of the page's
+// ground, so only its outer half shows: no lines where the font's shapes
+// overlap.
+const NAME =
+  "leading-none font-[500] tracking-[-0.02em] text-bg uppercase [-webkit-text-stroke:3px_var(--fg)] [paint-order:stroke_fill] [mask-image:linear-gradient(to_bottom,rgb(0_0_0/0.65)_48%,transparent_82%)]";
 const BODY =
   "font-secondary text-[1.0625rem] leading-[1.65] font-[400] text-fg-muted";
 
@@ -28,8 +35,12 @@ const BODY =
 // timeline brings its lines in. Without it (reduced motion, no WebGL) the
 // same text stacks around a still of the watch.
 const PLACE = {
-  // The page's bottom-right corner; the trailing tracking hangs past it.
-  label: "time-label absolute right-10 bottom-9 -mr-[0.2em]",
+  // Under the header's mark, over the watch, which passes in front of it:
+  // 32svh, or as big as keeps its letters' foot (0.823em down, measured)
+  // over the title's top (its two rows, 0.88 each, centred; a row 0.38 of
+  // the settle's width over --em).
+  label:
+    "time-label absolute inset-x-0 top-28 text-center text-[length:min(32svh,calc((50svh-0.88*0.38*(100vw-5rem)/var(--em)-7rem)/0.823))]",
   settle:
     "time-settle absolute inset-x-10 top-1/2 -translate-y-1/2 text-center",
   intro:
@@ -39,7 +50,7 @@ const PLACE = {
     "time-closing absolute top-(--closing-y) left-(--closing-x) -translate-y-1/2",
 };
 const STACK = {
-  label: "mb-8 text-center",
+  label: "mb-8 text-center text-[clamp(4rem,10vw,8rem)]",
   settle: "text-center",
   intro: "mx-auto mt-10 max-w-[46ch] text-center",
   closing: "text-center",
@@ -54,6 +65,8 @@ const SECTION_STYLE = {
   "--time-length": TIME.length,
   "--time-hold": TIME.hold,
 } as CSSProperties;
+// The title's width in ems, for its size and the name's.
+const EM_STYLE = { "--em": TIME.titleEm } as CSSProperties;
 const CLOSING_STYLE = { "--scale": TIME.closing.scale } as CSSProperties;
 
 const REDUCED = "(prefers-reduced-motion: reduce)";
@@ -136,16 +149,14 @@ export function TimeSection() {
         watch passes in front of the title. */}
       <div
         data-beat="settle"
+        style={EM_STYLE}
         className={
           scene
             ? "time-settle-layer pointer-events-none sticky top-0 -z-10 -mb-[100svh] h-svh overflow-hidden opacity-0"
             : "mx-auto mb-28 max-w-4xl"
         }
       >
-        <p
-          data-lines
-          className={`font-mono text-[2.125rem] font-[600] tracking-[0.2em] text-accent-text uppercase ${place("label")}`}
-        >
+        <p data-lines className={`${NAME} ${place("label")}`}>
           {content.label}
         </p>
         <div className={place("settle")}>
@@ -155,7 +166,6 @@ export function TimeSection() {
           <h2
             id="time-title"
             aria-label={content.title}
-            style={{ "--em": TIME.titleEm } as CSSProperties}
             className={`@container leading-[0.88] font-[500] uppercase ${scene ? "time-title [--gap:24cqw]" : "[--gap:4cqw]"}`}
           >
             {titleRows.map((row) => (
