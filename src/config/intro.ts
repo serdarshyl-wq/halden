@@ -74,6 +74,8 @@ export const INTRO = {
     duration: 1.1,
     step: 0.08,
     ease: "cubic-bezier(0.16, 1, 0.3, 1)",
+    // Under its outline the pen fills the H in, from this share of the line.
+    fillFrom: 0.7,
   },
 
   edition: "Edition of 300",
@@ -95,27 +97,54 @@ export const INTRO = {
   zoomFrom: 1.15,
   zoomPeak: 1.25,
 
+  // The scene's set-up after the download, per device set, measured on first
+  // visits (touch: a 4× slower CPU): its seconds, and each step's share of
+  // them, counted once the step is done. In finishing order: the models
+  // parsed, the maps decoded, the studio built, shaders compiled, a frame.
+  prep: {
+    seconds: { desktop: 1.8, touch: 1.7 },
+    steps: {
+      desktop: {
+        roll: 0.18,
+        watch: 0.13,
+        maps: 0.26,
+        envs: 0.12,
+        shaders: 0.3,
+        frame: 0.01,
+      },
+      touch: {
+        roll: 0.34,
+        watch: 0.03,
+        maps: 0.12,
+        envs: 0.16,
+        shaders: 0.32,
+        frame: 0.03,
+      },
+    },
+  },
+
   timing: {
     minDuration: 1.8,
     stallTimeout: 20,
-    // The accent line trails the real progress by about this long (seconds),
-    // and holds at loadingCap until the first frame is drawn.
+    // Each move of the accent line takes this long, leaving at the line's
+    // own speed and coming to rest at the real progress.
     fillLag: 0.6,
-    loadingCap: 0.96,
-    leadEnter: 0.9,
+    // Each word, "Time" on first paint, the rest as the counter passes their
+    // hours.
     words: 0.9,
     roll: 0.5,
     // Least time between two rolls, so a value settles before the next comes.
     // Faster loads skip to the latest value.
     rollGap: 0.18,
-    // Line and counter run to the end, starting at the line's own speed.
-    counterFinish: 1,
+    // Line and counter run to the end, starting at the line's own speed;
+    // then the pen's outline fades over `glow`.
+    counterFinish: 0.6,
     // The glow grows with the line, its opacity line × glowFill (full from
-    // 1/glowFill on), then fades from glowAt.
+    // 1/glowFill on), then flares from glowAt, as the line comes to rest.
     glowFill: 1.2,
-    glowAt: 1,
+    glowAt: 0.4,
     glow: 0.6,
-    revealAt: 1.4,
+    revealAt: 0.8,
     slit: 1.2,
     // The fast open starts this long after revealAt, while the slit is still
     // slowing, so the panels never come to rest between the beats.
@@ -132,9 +161,8 @@ export const INTRO = {
   },
 
   ease: {
-    // CSS, for the first-paint reveal of "Time"; matches words (power3.inOut).
-    leadEnter: "cubic-bezier(0.65, 0, 0.35, 1)",
-    words: "power3.inOut",
+    // CSS (power3.inOut).
+    words: "cubic-bezier(0.65, 0, 0.35, 1)",
     roll: "expo.out",
     glow: "sine.inOut",
     // The slit slows, the open takes over and leaves at full speed as the

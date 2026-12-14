@@ -1,11 +1,13 @@
 import { useSyncExternalStore } from "react";
+import { TOUCH } from "@/config/hero";
+import { INTRO } from "@/config/intro";
 
 // loading → (bytes in, first frame drawn) → revealing → done; error stops it.
 export type IntroPhase = "loading" | "revealing" | "done" | "error";
 
 type State = {
   phase: IntroPhase;
-  // Bytes received / bytes expected, 0–1.
+  // Bytes received and the scene's set-up after them, 0–1.
   progress: number;
   bytesDone: boolean;
   sceneReady: boolean;
@@ -81,21 +83,46 @@ const received = new Map<string, number>();
 const sizes = new Map<string, number>();
 const loadedImages = new Set<string>();
 let expected = 0;
+let startedAt = 0;
 let lastBytesAt = 0;
 // Every blob URL is in place (progress can read 1 a moment before that).
 let filesReady = false;
 
-function report() {
+// This device's set-up, and the share of each step done.
+const SETUP = TOUCH ? "touch" : "desktop";
+type PrepStep = keyof (typeof INTRO.prep.steps)[typeof SETUP];
+const prep = new Map<PrepStep, number>();
+
+function report(patch: Partial<State> = {}) {
   let total = 0;
   for (const bytes of received.values()) total += bytes;
-  lastBytesAt = performance.now();
-  const progress = expected ? Math.min(1, total / expected) : 1;
-  setIntro({ progress, bytesDone: filesReady && progress >= 1 });
+  const loaded = expected ? Math.min(1, total / expected) : 1;
+  // The set-up's share of the line is its time over the whole, the
+  // download's estimated from its pace so far: one pace on any connection.
+  // Without WebGL there is nothing to set up.
+  const setup = state.webgl ? INTRO.prep.seconds[SETUP] * 1000 : 0;
+  const download = loaded ? (lastBytesAt - startedAt) / loaded : Infinity;
+  const share = setup && setup / (download + setup);
+  let set = 0;
+  for (const [step, done] of prep) set += INTRO.prep.steps[SETUP][step] * done;
+  setIntro({
+    ...patch,
+    progress: loaded * (1 - share) + set * share,
+    bytesDone: filesReady && loaded >= 1,
+  });
 }
 
 function count(asset: Asset, bytes: number) {
   received.set(asset.url, Math.min(asset.bytes, bytes));
+  lastBytesAt = performance.now();
   report();
+}
+
+// A set-up step done, or the share of it done; the last is the first frame
+// drawn.
+export function prepared(step: PrepStep, done = 1) {
+  prep.set(step, Math.max(prep.get(step) ?? 0, done));
+  report(step === "frame" ? { sceneReady: true } : {});
 }
 
 async function download(asset: Asset, signal: AbortSignal) {
@@ -126,6 +153,7 @@ export function preload(files: Asset[], images: Asset[], stallTimeout: number) {
     sizes.set(image.url, image.bytes);
     received.set(image.url, loadedImages.has(image.url) ? image.bytes : 0);
   }
+  startedAt = lastBytesAt = performance.now();
   report();
 
   const fail = () => {

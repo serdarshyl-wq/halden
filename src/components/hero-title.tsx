@@ -28,8 +28,8 @@ const STYLE = {
   "--rest-row": title.restY,
   "--lid-row": title.lidY,
   "--melt": title.melt,
-  "--reveal-duration": `${INTRO.timing.leadEnter}s`,
-  "--reveal-ease": INTRO.ease.leadEnter,
+  "--reveal-duration": `${INTRO.timing.words}s`,
+  "--reveal-ease": INTRO.ease.words,
 } as CSSProperties;
 
 // Hero layout by default (and with reduced motion); the intro variant lays
@@ -40,8 +40,9 @@ const PART =
 const REST =
   "top-[calc(var(--rest-y)-0.5em)] origin-right [mask-image:linear-gradient(to_bottom,black_45%,rgb(0_0_0/var(--melt)))] intro:[mask-image:none]";
 
-// A clipping window each word slides into from the left. Padding keeps the
-// cap tops inside the clip; the negative margin keeps the line box.
+// A clipping window for each word, which it leaves by when the hero goes.
+// Padding keeps the cap tops inside the clip; the negative margin keeps the
+// line box.
 const WINDOW =
   "inline-block overflow-hidden py-[0.2em] -my-[0.2em] align-bottom";
 
@@ -54,12 +55,15 @@ const Out = ({ to, children }: { to: Exit; children: string }) => (
   </span>
 );
 
+// Each word shows whole: it fades in and rises within its window's padding,
+// by CSS transition (on the compositor, so a busy main thread never holds it
+// half shown) once the intro sets data-shown.
 function Word({ exit, children }: { exit: Exit; children: string }) {
   return (
     <span className={WINDOW}>
       <span
         data-title-word
-        className="inline-block [transform:translateX(-105%)] motion-reduce:[transform:none]"
+        className="inline-block transition-[opacity,translate] ease-(--reveal-ease) motion-safe:translate-y-1/5 motion-safe:opacity-0 data-shown:translate-y-0 data-shown:opacity-100"
       >
         <Out to={exit}>{children}</Out>
       </span>
@@ -173,7 +177,7 @@ export function HeroTitle() {
         className={`${PART} inset-x-0 top-[calc(var(--lead-y)-0.5em)] mx-auto w-fit origin-center`}
       >
         <span className={WINDOW}>
-          <span className="inline-block animate-slide-in motion-reduce:animate-none">
+          <span className="inline-block animate-rise-in motion-reduce:animate-none">
             <Out to="up">{title.lead}</Out>
           </span>
         </span>

@@ -1,4 +1,5 @@
 import { MARK_BOX, MARK_PATH } from "./mark-path";
+import { type Move, track } from "./track";
 
 // Pen width in path units; the canvas is this many CSS px wider on each side
 // than the mark, so the stroke's outer half is never clipped.
@@ -10,30 +11,9 @@ export type PenSetup = {
   dpr: number;
   // The outline's length in path units.
   length: number;
+  // The share of the line from which the H fills in.
+  fillFrom: number;
 };
-
-// Same shape as the intro line's CSS transitions, so the two stay in step.
-export type PenMove = { value: number; duration: number; ease: string };
-
-// A CSS timing function: "linear" or cubic-bezier(x1, y1, x2, y2).
-function timing(ease: string) {
-  const match = /cubic-bezier\(([^)]+)\)/.exec(ease);
-  if (!match) return (x: number) => x;
-  const [x1, y1, x2, y2] = match[1].split(",").map(Number);
-  const curve = (a: number, b: number, t: number) =>
-    3 * a * t * (1 - t) ** 2 + 3 * b * t * t * (1 - t) + t ** 3;
-  const slope = (a: number, b: number, t: number) =>
-    3 * a * (1 - t) ** 2 + 6 * (b - a) * t * (1 - t) + 3 * (1 - b) * t * t;
-  return (x: number) => {
-    let t = x;
-    for (let i = 0; i < 8; i++) {
-      const s = slope(x1, x2, t);
-      if (Math.abs(s) < 1e-6) break;
-      t = Math.min(1, Math.max(0, t - (curve(x1, x2, t) - x) / s));
-    }
-    return curve(y1, y2, t);
-  };
-}
 
 // Workers without requestAnimationFrame fall back to a 60 Hz timer.
 const nextFrame: (draw: (now: number) => void) => unknown =
@@ -41,9 +21,9 @@ const nextFrame: (draw: (now: number) => void) => unknown =
     ? requestAnimationFrame
     : (draw) => setTimeout(() => draw(performance.now()), 16);
 
-// Draws the outline up to a share of its length. Each move runs from what is
-// shown, as a CSS transition retargets from its current value.
-export function pen({ canvas, dpr, length }: PenSetup) {
+// Draws the outline up to the line's share of its length, and the H filling
+// in under it over the line's last stretch.
+export function pen({ canvas, dpr, length, fillFrom }: PenSetup) {
   const ctx = canvas.getContext("2d") as CanvasRenderingContext2D;
   const path = new Path2D(MARK_PATH);
   const pad = PEN_PAD * dpr;
@@ -59,34 +39,31 @@ export function pen({ canvas, dpr, length }: PenSetup) {
   ctx.lineWidth = WIDTH;
   ctx.lineJoin = "round";
   ctx.strokeStyle = "#fff";
+  ctx.fillStyle = "#fff";
 
-  let shown = 0;
-  let from = 0;
-  let to = 0;
-  let start = 0;
-  let duration = 0;
-  let ease = timing("linear");
+  const line = track();
   let running = false;
 
   const draw = (now: number) => {
-    const k = duration ? Math.min(1, (now - start) / duration) : 1;
-    shown = from + (to - from) * ease(k);
+    const shown = line.at(now);
     ctx.save();
     ctx.resetTransform();
     ctx.clearRect(0, 0, canvas.width, canvas.height);
     ctx.restore();
+    const fill = (shown - fillFrom) / (1 - fillFrom);
+    if (fill > 0) {
+      ctx.globalAlpha = Math.min(1, fill);
+      ctx.fill(path);
+      ctx.globalAlpha = 1;
+    }
     ctx.setLineDash([length * shown, length]);
     ctx.stroke(path);
-    running = k < 1;
+    running = !line.done(now);
     if (running) nextFrame(draw);
   };
 
-  return (move: PenMove) => {
-    from = shown;
-    to = move.value;
-    duration = move.duration * 1000;
-    ease = timing(move.ease);
-    start = performance.now();
+  return (move: Move) => {
+    line.move(move, performance.now());
     if (!running) {
       running = true;
       nextFrame(draw);

@@ -27,7 +27,7 @@ import {
 } from "three";
 import { HERO_ASSETS, LIFT, TOUCH } from "@/config/hero";
 import { loadHdr } from "@/lib/hdr";
-import { reached, useIntro } from "@/lib/intro-store";
+import { prepared, reached, useIntro } from "@/lib/intro-store";
 import { reflectionsOf } from "./reflections";
 import { useGltf } from "./use-gltf";
 
@@ -196,9 +196,11 @@ async function heroEnvs(gl: WebGLRenderer, [dawn, ...studio]: DataTexture[]) {
 
   const layers: [EnvName, Texture][] = [["glass", sum(dawn, 0)]];
   for (const [i, name] of STUDIO.entries()) {
+    prepared("envs", layers.length / (STUDIO.length + 1));
     await nextFrame();
     layers.push([name, sum(studio[i], STUDIO_WEIGHT)]);
   }
+  prepared("envs");
   const envs = Object.fromEntries(layers) as Record<EnvName, Texture>;
 
   pmrem.dispose();
@@ -228,7 +230,12 @@ export function Watch() {
   const gl = useThree((s) => s.gl);
   const invalidate = useThree((s) => s.invalidate);
   const { scene } = useGltf(HERO_ASSETS.watch);
-  const maps = use((decoded ??= loadHdr(HDR_URLS)));
+  const maps = use(
+    (decoded ??= loadHdr(HDR_URLS).then((maps) => {
+      prepared("maps");
+      return maps;
+    })),
+  );
   const envs = use(loadEnvs(gl, maps));
   const anisotropy = gl.capabilities.getMaxAnisotropy();
 

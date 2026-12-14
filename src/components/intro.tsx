@@ -16,6 +16,7 @@ import {
   useIntro,
 } from "@/lib/intro-store";
 import { penTo, stopPen } from "@/lib/mark-pen";
+import { settle, track } from "@/lib/track";
 
 const { labels, hours, counterStep, title, timing: t, ease } = INTRO;
 const SEEN = "halden-intro-seen";
@@ -40,10 +41,6 @@ function timeScales(webgl: boolean, params: URLSearchParams) {
       : 1;
   return { fill, outro: fill * (replay || !webgl ? t.replayScale : 1) };
 }
-
-// Current width of the line, mid-transition included.
-const lineScale = (line: HTMLElement) =>
-  new DOMMatrixReadOnly(getComputedStyle(line).transform).a;
 
 // Files: the scene's for each device set; this device downloads its own.
 export function Intro({
@@ -90,20 +87,26 @@ export function Intro({
     );
 
     // The line moves by CSS transition, on the compositor, so it keeps
-    // gliding while the main thread parses models and compiles shaders.
-    // The glow grows and brightens with it; the header's pen draws the H with
-    // the same moves, off the main thread.
+    // gliding while the main thread parses models and compiles shaders. Each
+    // move leaves at the line's speed and comes to rest at its value: new
+    // progress never jolts it, and a pause settles it. The glow grows and
+    // brightens with it; the header's pen draws and fills the H with the same
+    // moves, off the main thread; `shown` follows them for the counter.
     const fill = line.current!;
     const halo = glow.current!;
-    let stroke = { duration: t.fillLag * scale.fill, ease: "linear" };
-    const fillTo = (value: number) => {
+    const shown = track();
+    const moveTo = (value: number, duration: number, now: number) => {
+      const from = shown.at(now);
+      const ease = settle(shown.speed(now), value - from, duration);
+      const move = { value, duration, ease };
+      shown.move(move, now);
       for (const el of [fill, halo]) {
-        el.style.transitionDuration = `${stroke.duration}s`;
-        el.style.transitionTimingFunction = stroke.ease;
+        el.style.transitionDuration = `${duration}s`;
+        el.style.transitionTimingFunction = ease;
         el.style.transform = `scaleX(${value})`;
       }
       halo.style.opacity = String(value * t.glowFill);
-      penTo({ value, ...stroke });
+      penTo(move);
     };
 
     // The old value leaves through the top of its window, the new one comes
@@ -128,21 +131,19 @@ export function Intro({
       gsap.fromTo(current, { yPercent: 100 }, { ...motion, yPercent: 0 });
     };
 
-    // Each word slides in whole from the left of its window as the counter
-    // passes its hour. x: 0 drops the CSS start offset GSAP would read as px.
-    const words = document.querySelectorAll("[data-title-word]");
-    const reveal = (word: Element) =>
-      gsap.fromTo(
-        word,
-        { x: 0, xPercent: -105 },
-        { xPercent: 0, duration: t.words * scale.fill, ease: ease.words },
-      );
+    // Each word shows whole as the counter passes its hour (hero-title).
+    const words = document.querySelectorAll<HTMLElement>("[data-title-word]");
+    const reveal = (word: HTMLElement) => {
+      word.style.transitionDuration = `${t.words * scale.fill}s`;
+      word.dataset.shown = "";
+    };
 
     let value = 0;
     let rolledAt = -Infinity;
     let opened = 0;
-    const draw = (shown: number, now: number) => {
-      const next = Math.floor((shown * hours) / counterStep) * counterStep;
+    const draw = (now: number) => {
+      const next =
+        Math.floor((shown.at(now) * hours) / counterStep) * counterStep;
       if (next === value || now - rolledAt < t.rollGap * scale.fill * 1000) {
         return;
       }
@@ -155,15 +156,6 @@ export function Intro({
       }
     };
 
-    // Ease-out to the end whose first step matches the line's current speed.
-    const finish = (shown: number, speed: number) => {
-      const duration = t.counterFinish * scale.outro;
-      const slope = shown < 1 ? (speed * duration) / (1 - shown) : 0;
-      const lift = Math.min(1, 0.3 * slope);
-      stroke = { duration, ease: `cubic-bezier(0.3, ${lift}, 0.3, 1)` };
-      fillTo(1);
-    };
-
     const panels = [top.current, bottom.current];
     const zoom = document.querySelectorAll("[data-hero-zoom]");
     const opensAt = t.revealAt + t.openAt;
@@ -174,25 +166,23 @@ export function Intro({
         setIntro({ phase: "done" });
       },
     });
-    // GSAP takes the glow over from its CSS transition for the flare.
+    // GSAP takes the glow's opacity over from its CSS transition for the
+    // flare; its width keeps gliding with the line.
     outro
-      .set(halo, { transition: "none" }, t.glowAt)
+      .set(halo, { transitionProperty: "transform" }, t.glowAt)
       .to(halo, { opacity: 1, duration: t.glow / 2, ease: ease.glow }, t.glowAt)
       .to(
         halo,
         { opacity: 0, duration: t.glow / 2, ease: ease.glow },
         t.glowAt + t.glow / 2,
       )
-      // The drawn H fills as the line glows, and the pen's outline fades.
-      .to(
-        "[data-mark-fill]",
-        { fillOpacity: 1, duration: t.glow, ease: ease.glow },
-        t.glowAt,
-      )
+      // With the line at its end the pen's H is filled: the mark takes it
+      // over and the pen's outline fades.
+      .set("[data-mark-fill]", { fillOpacity: 1 }, t.counterFinish)
       .to(
         "[data-mark-pen]",
         { opacity: 0, duration: t.glow, ease: ease.glow, onComplete: stopPen },
-        t.glowAt,
+        t.counterFinish,
       )
       .call(() => setIntro({ phase: "revealing" }), [], t.revealAt)
       .to(
@@ -242,45 +232,38 @@ export function Intro({
         opensAt,
       );
 
-    // Real progress, never going back: held below the top until the first
-    // frame is drawn, and no faster than minDuration.
+    // Real progress (downloads, then the scene's set-up), never going back,
+    // and no faster than minDuration. Once the first frame is drawn the line
+    // runs to the end and the outro starts with it.
     const start = performance.now();
     const minDuration = t.minDuration * scale.fill;
     let goal = 0;
     let goalAt = 0;
     let finishing = false;
-    let last = { at: start, shown: 0 };
-    let speed = 0;
     let frame = 0;
     const tick = (now: number) => {
       const { progress, bytesDone, sceneReady, phase } = getIntro();
       if (phase === "error" || phase === "done") return;
-      const elapsed = (now - start) / 1000;
-      const shown = lineScale(fill);
-      const dt = Math.max(1e-3, (now - last.at) / 1000);
-      const step = (shown - last.shown) / dt;
-      speed += (step - speed) * 0.2;
-      last = { at: now, shown };
-      draw(shown, now);
-      if (shown >= 1 && value === hours) return;
+      draw(now);
+      if (value === hours && shown.done(now)) return;
 
-      if (!finishing) {
+      const elapsed = (now - start) / 1000;
+      if (!finishing && bytesDone && sceneReady && elapsed >= minDuration) {
+        finishing = true;
+        moveTo(1, t.counterFinish * scale.outro, now);
+        // ?introHold=1 stays in the intro.
+        if (!hold && scale.outro) outro.timeScale(1 / scale.outro).play();
+        else if (!hold) outro.progress(1);
+      } else if (!finishing) {
         const target = Math.min(
-          progress * t.loadingCap,
+          progress,
           minDuration ? elapsed / minDuration : 1,
         );
         // Retarget a few times a second; each restart is a new compositor animation.
         if (target > goal && now - goalAt > 100) {
           goal = target;
           goalAt = now;
-          fillTo(goal);
-        }
-        if (bytesDone && sceneReady && elapsed >= minDuration) {
-          finishing = true;
-          finish(shown, speed);
-          // ?introHold=1 stays in the intro.
-          if (!hold && scale.outro) outro.timeScale(1 / scale.outro).play();
-          else if (!hold) outro.progress(1);
+          moveTo(goal, t.fillLag * scale.fill, now);
         }
       }
       frame = requestAnimationFrame(tick);

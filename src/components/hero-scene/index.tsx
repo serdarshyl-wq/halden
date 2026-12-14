@@ -16,11 +16,11 @@ import {
   DefaultLoadingManager,
   type PerspectiveCamera,
 } from "three";
-import { CANVAS_DPR } from "@/config/hero";
+import { CANVAS_DPR, HERO_ASSETS } from "@/config/hero";
 import {
   advanceStage,
+  prepared,
   resolveAsset,
-  setIntro,
   useIntro,
 } from "@/lib/intro-store";
 import { canvasBox, createCamera, frame, photo, smallViewport } from "./frame";
@@ -28,8 +28,13 @@ import { Roll, Shadow } from "./roll";
 import { Rig } from "./scene-rig";
 import { Watch } from "./watch";
 
-// three's loaders read the bytes the intro already downloaded.
+// three's loaders read the bytes the intro already downloaded. A model's own
+// URL ends once it is parsed (its file's ends under its blob URL).
 DefaultLoadingManager.setURLModifier(resolveAsset);
+DefaultLoadingManager.onProgress = (url) => {
+  if (url === HERO_ASSETS.roll) prepared("roll");
+  if (url === HERO_ASSETS.watch) prepared("watch");
+};
 
 // Enlarges roll and watch about the pedestal centre, so they stay seated and
 // the watch keeps its fit on the pillow.
@@ -57,7 +62,7 @@ function FrameFit() {
 
 // Holds rendering until every shader is compiled off the main thread (a first
 // render would compile them synchronously and freeze the intro), then reports
-// the first drawn frame so the intro may open.
+// the first drawn frame so the intro may finish.
 function Ready() {
   const gl = useThree((s) => s.gl);
   const scene = useThree((s) => s.scene);
@@ -76,9 +81,10 @@ function Ready() {
     gl.compileAsync(scene, camera).then(() => {
       if (!live) return;
       compiled.current = true;
+      prepared("shaders");
       invalidate();
       frame = requestAnimationFrame(() => {
-        frame = requestAnimationFrame(() => setIntro({ sceneReady: true }));
+        frame = requestAnimationFrame(() => prepared("frame"));
       });
     });
     return () => {
