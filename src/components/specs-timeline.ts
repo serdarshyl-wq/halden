@@ -104,6 +104,7 @@ export function buildSpecs(rig: SceneRig, section: HTMLElement) {
   const state: SpecsState = {
     ortho: 0,
     sheet: 0,
+    lay: 0,
     turn: 0,
     reserve: 0,
     points,
@@ -145,20 +146,20 @@ export function buildSpecs(rig: SceneRig, section: HTMLElement) {
       });
     }
   };
+  const boxOf = (el: HTMLElement): Box => {
+    const frame = stage.getBoundingClientRect();
+    const r = el.getBoundingClientRect();
+    return [
+      r.left - frame.left,
+      r.top - frame.top,
+      r.right - frame.left,
+      r.bottom - frame.top,
+    ];
+  };
   const measure = () => {
     const width = stage.clientWidth;
     const height = stage.clientHeight;
     px(stage, "--solid", header.offsetHeight);
-    const frame = stage.getBoundingClientRect();
-    const boxOf = (el: HTMLElement): Box => {
-      const r = el.getBoundingClientRect();
-      return [
-        r.left - frame.left,
-        r.top - frame.top,
-        r.right - frame.left,
-        r.bottom - frame.top,
-      ];
-    };
     const regions = [...lists, reserve, label].map(boxOf);
     sizes = halves.map((half) => [half.offsetWidth, half.offsetHeight]);
     const step = (SPECS.crosses.pitch * width) / SPECS.crosses.width;
@@ -193,6 +194,7 @@ export function buildSpecs(rig: SceneRig, section: HTMLElement) {
         };
       }),
     );
+    stood = NaN;
     conceal(showing, true);
   };
 
@@ -411,6 +413,9 @@ export function buildSpecs(rig: SceneRig, section: HTMLElement) {
   const away = SPECS.title.gap * section.clientWidth;
   const aside = FINISHES.title.gap * section.clientWidth;
   let titled = false;
+  // Phones: the title over and under the still case, read once it stands.
+  const phone = matchMedia("(width < 48rem)").matches;
+  let stood = NaN;
   let parting = false;
   const draw = () => {
     const [left, top, right, bottom] = rig.update();
@@ -426,7 +431,16 @@ export function buildSpecs(rig: SceneRig, section: HTMLElement) {
       px(finishesStage, "--case-right", right + aside);
       px(finishesStage, "--case-y", y);
     }
-    if (titled) {
+    if (titled && phone) {
+      if (Math.round(y) !== stood) {
+        stood = Math.round(y);
+        const boxes = halves.map(boxOf);
+        for (const cross of crosses) {
+          const under = boxes.some((box) => within(box, cross.x, cross.y));
+          cross.under = under ? cross.under | TITLE : cross.under & ~TITLE;
+        }
+      }
+    } else if (titled) {
       const [[leadW, leadH], [lastW, lastH]] = sizes;
       const lead: Box = [
         left - away - leadW,
@@ -528,6 +542,17 @@ export function buildSpecs(rig: SceneRig, section: HTMLElement) {
       { sheet: 1, duration: SPECS.sheet.length, ease: SPECS.sheet.ease },
       SPECS.sheet.at,
     );
+  // Phones lay the bracelet flat once the title over and under it has
+  // gone, by the first view.
+  if (phone) {
+    const gone = words.out + words.leave;
+    timeline.fromTo(
+      state,
+      { lay: 0 },
+      { lay: 1, duration: pace.at - gone, ease: SPECS.sheet.ease },
+      gone,
+    );
+  }
   // The turns, each into the next view's angle.
   pace.angle.slice(1).forEach((angle, i) => {
     timeline.fromTo(

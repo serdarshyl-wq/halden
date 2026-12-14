@@ -24,9 +24,9 @@ const LABEL =
 const TITLE =
   "text-(length:--title) leading-[0.88] font-[500] tracking-[-0.02em] uppercase";
 const PLACE = {
-  label: "absolute right-10 bottom-9 -mr-[0.2em]",
-  lead: "absolute top-(--case-y) right-[calc(100%-var(--case-left))] -translate-y-1/2 whitespace-nowrap",
-  last: "absolute top-(--case-y) left-(--case-right) -translate-y-1/2 whitespace-nowrap",
+  label: "specs-label absolute right-10 bottom-9 -mr-[0.2em]",
+  lead: "specs-title-lead absolute top-(--case-y) right-[calc(100%-var(--case-left))] -translate-y-1/2 whitespace-nowrap",
+  last: "specs-title-last absolute top-(--case-y) left-(--case-right) -translate-y-1/2 whitespace-nowrap",
 };
 
 // The sheet: faint crosses behind the watch (under the canvas), placed by
@@ -138,7 +138,7 @@ export function SpecsSection() {
       style={SECTION_STYLE}
       className={`relative [--title:clamp(3.5rem,4.4vw,6.5rem)] ${
         scene
-          ? "-mt-[calc((var(--finishes-hold)+1)*100svh)] h-[calc((var(--specs-length)+1)*100svh)]"
+          ? "specs-scene -mt-[calc((var(--finishes-hold)+1)*100svh)] h-[calc((var(--specs-length)+1)*100svh)]"
           : "bg-bg px-10 py-32 text-fg"
       }`}
     >

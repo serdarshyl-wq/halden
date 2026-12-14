@@ -91,6 +91,8 @@ export type FinishesState = {
 export type SpecsState = {
   ortho: number;
   sheet: number;
+  // Phones: the bracelet laid flat, after the title.
+  lay: number;
   turn: number;
   reserve: number;
   points: number[][];

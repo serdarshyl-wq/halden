@@ -400,7 +400,15 @@ async function createRig(
       turn: 0,
       close: 0,
     },
-    specs: { ortho: 0, sheet: 0, turn: 0, reserve: 0, points: [], marks: [] },
+    specs: {
+      ortho: 0,
+      sheet: 0,
+      lay: 0,
+      turn: 0,
+      reserve: 0,
+      points: [],
+      marks: [],
+    },
     edges: [0, 0],
     rim: [0, 0],
     front: 0,
@@ -529,11 +537,12 @@ async function createRig(
       }
       // Left alone until the section opens it, so the hero's lift keeps
       // its own pose; flat on the bracelet's way down, and again as the
-      // Specs camera goes orthographic.
+      // Specs camera goes orthographic (on phones, where the title sits over
+      // and under the watch, once it has left).
       const opened = mix(
         mix(mix(m.open * MOVEMENT.open, 1, b.flat), 0, b.wrap),
         1,
-        sp.ortho,
+        phone.matches ? Math.min(sp.ortho, sp.lay) : sp.ortho,
       );
       if (opened !== open) {
         open = opened;

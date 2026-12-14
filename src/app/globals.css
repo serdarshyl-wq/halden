@@ -9,6 +9,7 @@
 @import "../styles/mobile/movement.css";
 @import "../styles/mobile/bracelet.css";
 @import "../styles/mobile/finishes.css";
+@import "../styles/mobile/specs.css";
 
 @theme {
   --color-white: #ffffff;

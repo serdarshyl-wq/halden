@@ -1,0 +1,20 @@
+/* Specs' opening on phones, as Finishes': the label under the header, the
+   title over and under the watch, its bracelet still round (it lays flat
+   as the title leaves). */
+@media (width < theme(--breakpoint-md)) {
+  .specs-scene {
+    @apply [--reach:24svh] [--title:clamp(1.75rem,10vw,2.75rem)];
+  }
+
+  .specs-label {
+    @apply inset-x-0 top-[calc(var(--head)+clamp(1.5rem,4svh,2.5rem))] bottom-auto mr-0 pl-[0.2em] text-center text-[clamp(1rem,4.6vw,1.25rem)];
+  }
+
+  .specs-title-lead {
+    @apply inset-x-0 top-auto bottom-[calc(100%-var(--case-y)+var(--reach)+clamp(1rem,3svh,1.75rem))] translate-y-0 text-center;
+  }
+
+  .specs-title-last {
+    @apply inset-x-0 top-[calc((var(--case-y)+var(--reach)+100%)/2)] text-center;
+  }
+}
