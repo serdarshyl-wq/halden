@@ -19,6 +19,9 @@ const STYLE = {
   "--title-margin": title.margin,
   "--hero-scale": title.heroScale,
   "--rest-width": `${title.restEm * title.heroScale}em`,
+  "--rest-em": title.restEm,
+  "--roll-half": title.rollHalf,
+  "--roll-gap": title.rollGap,
   // Rows as shares of the photo's height; classes place them on the photo.
   "--intro-row": title.introY,
   "--lead-row": title.leadY,

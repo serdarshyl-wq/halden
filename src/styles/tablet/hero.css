@@ -1,7 +1,13 @@
 /* Hero on tablets on their side: the photo as tall as the screen at least,
-   as on a 16:9 desktop, its sides cropped. */
+   as on a 16:9 desktop, its sides cropped. The title no bigger than keeps
+   the desktop's room between its second line and the roll, which the wider
+   photo makes bigger. */
 @variant tablet {
   body {
     @apply [--photo-w:max(100vw,calc(100svh/var(--photo-ratio)))];
+  }
+
+  .hero-title {
+    @apply [--title-size:min(calc((100vw-2*var(--title-margin))/var(--title-line)),calc((50vw-var(--title-margin)-var(--roll-half)*var(--photo-w))/(var(--rest-em)*var(--hero-scale)+var(--roll-gap))))];
   }
 }

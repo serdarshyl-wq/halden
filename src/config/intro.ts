@@ -31,6 +31,12 @@ export const INTRO = {
     // The hero words are this share of the intro size; the intro size is
     // what renders, so nothing is ever scaled up.
     heroScale: 0.92,
+    // The open roll's half width, a share of the photo's width, and the room
+    // (em) between the second line and it on a 16:9 desktop (both measured):
+    // where the photo is cropped wider (tablets on their side) the title
+    // shrinks to keep that room.
+    rollHalf: 0.0792,
+    rollGap: 0.559,
     // Vertical centres as a share of the hero image height: the intro line,
     // then the hero's "Time" (dark sky, clear of the open lid) and its second
     // line (under the bright horizon band, beside the roll).
