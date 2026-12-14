@@ -34,12 +34,9 @@ function cssEase(name: string, fallback: string) {
   return `linear(${stops.join(", ")})`;
 }
 
-// Time scales: 1 normal, ?introSlow=1 slower, reduced motion 0. Replay and
-// no-WebGL shorten only the outro; the line always fills at its own pace.
+// Time scales: 1 normal, ?introSlow=1 slower. Replay and no-WebGL shorten
+// only the outro; the line always fills at its own pace.
 function timeScales(webgl: boolean, params: URLSearchParams) {
-  if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
-    return { fill: 0, outro: 0 };
-  }
   const [navigation] = performance.getEntriesByType(
     "navigation",
   ) as PerformanceNavigationTiming[];
@@ -79,6 +76,12 @@ export function Intro({
   }, [lenis, phase, opened]);
 
   useEffect(() => {
+    // Reduced motion: no intro and no scene to load; the page shows as it
+    // is, the watch in stills.
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      setIntro({ sceneReady: true, pace: 0, stage: "opened", phase: "done" });
+      return;
+    }
     history.scrollRestoration = "manual";
     scrollTo(0, 0);
 
@@ -302,7 +305,7 @@ export function Intro({
   return (
     <div
       data-intro
-      className="pointer-events-none fixed inset-0 z-40 font-mono text-[0.6875rem] font-[450] tracking-[0.24em] text-white/50 uppercase"
+      className="pointer-events-none fixed inset-0 z-40 font-mono motion-reduce:hidden text-[0.6875rem] font-[450] tracking-[0.24em] text-white/50 uppercase"
     >
       {/* Panels overlap by 1px under the line so no seam shows. */}
       <div

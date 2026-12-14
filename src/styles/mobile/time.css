@@ -43,7 +43,7 @@
   }
 
   .time-feature .feature-title {
-    @apply static text-[clamp(2rem,10.5vw,2.875rem)];
+    @apply mb-0 text-[clamp(2rem,10.5vw,2.875rem)];
   }
 
   .time-feature .feature-line {

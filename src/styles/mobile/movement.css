@@ -64,7 +64,7 @@
   }
 
   .movement-stop .feature-title {
-    @apply top-[calc(var(--head)+clamp(1.5rem,4svh,2.5rem))] text-[clamp(2rem,10.5vw,2.875rem)];
+    @apply absolute top-[calc(var(--head)+clamp(1.5rem,4svh,2.5rem))] text-[clamp(2rem,10.5vw,2.875rem)];
   }
 
   .movement-stop .feature-line {

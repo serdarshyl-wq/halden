@@ -40,6 +40,9 @@ const PHOTO =
 // The photos stay opaque and darken under their own veils: the fore strip is
 // an opaque copy of the back's foot, and fading both would show its edge.
 const VEIL = "absolute inset-0 bg-ink opacity-(--fade)";
+// The scene's frame, as it leaves the watch in the hero (taken from it): the
+// photo's width and box, so it sits on the photos as the scene does.
+const STILL = { src: "/images/parts/hero.webp", width: 3840, height: 2680 };
 // Where the photo starts below the page's top its sky fades in from the
 // page colour over --photo-fade (0 by default).
 const FADE_IN =
@@ -61,6 +64,8 @@ const MASK =
 // the scene goes on under it (the frame is composed in the small one).
 export function Hero() {
   const webgl = useIntro((s) => s.webgl);
+  // No scene (reduced motion, no WebGL): the watch in a still.
+  const still = useIntro((s) => s.sceneReady && !s.webgl);
   const pinned = useIntro((s) => s.webgl && s.phase === "done");
 
   return (
@@ -86,7 +91,19 @@ export function Hero() {
           />
           <div className={VEIL} />
         </div>
-        {webgl && <HeroScene />}
+        {webgl ? (
+          <HeroScene />
+        ) : (
+          still && (
+            <Image
+              {...STILL}
+              alt="Halden One, open on its roll"
+              sizes="(orientation: portrait) 400vw, 100vw"
+              fetchPriority="high"
+              className="absolute top-(--photo-top) left-[calc((100vw-var(--photo-w))/2)] h-auto w-(--photo-w) max-w-none"
+            />
+          )
+        )}
         <div data-hero-zoom className={`${PHOTO} ${ZOOM}`}>
           <div className="absolute inset-x-0 bottom-0">
             <Image

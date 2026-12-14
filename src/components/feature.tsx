@@ -5,11 +5,11 @@ import { META } from "./meta";
 // word by word as its beat plays), the meta.
 const GAP = "mt-14";
 
-// A column left of the watch, its title in the top-left and the text
-// centred on the page's height; without the scene, over its last frame.
+// A column left of the watch, centred on the page's height, the title two
+// steps above the line; without the scene, over its last frame.
 const BLOCK =
   "absolute inset-y-0 left-[8vw] flex w-[min(40rem,38vw)] flex-col justify-center";
-const TITLE_PLACE = "absolute top-[15svh]";
+const TITLE_PLACE = "mb-14";
 
 // In a scene, meta lines that would not fit on one line stack (read from
 // the layout when a section's timeline is built).
