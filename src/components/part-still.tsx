@@ -13,19 +13,18 @@ const FIT = {
   center: "object-cover",
   whole: "object-contain",
 };
+type Fit = keyof typeof FIT;
 
-// A part's last frame in the scene, taken from it, under the part's text
-// where the scene leaves it (reduced motion, no WebGL). Its ground is the
-// page's, so only the watch shows; where the frame cut it, it fades into
-// the page.
-export function PartStill({
+function Frame({
   name,
   alt,
-  fit = "right",
+  fit,
+  hidden,
 }: {
   name: string;
   alt: string;
-  fit?: keyof typeof FIT;
+  fit: Fit;
+  hidden: boolean;
 }) {
   const at = `/images/parts/${name}`;
   const { srcSet: tallSet } = getImageProps({
@@ -41,7 +40,7 @@ export function PartStill({
     sizes: "100vw",
   });
   return (
-    <picture className="absolute inset-0 -z-10">
+    <picture className={`absolute inset-0 -z-10 ${hidden ? "opacity-0" : ""}`}>
       <source media={PHONE} srcSet={tallSet} />
       <img
         {...props}
@@ -50,4 +49,31 @@ export function PartStill({
       />
     </picture>
   );
+}
+
+// A part's last frame in the scene, taken from it, under the part's text
+// where the scene leaves it (reduced motion, no WebGL). Its ground is the
+// page's, so only the watch shows; where the frame cut it, it fades into
+// the page. Of a `set` (its finishes) the rest load unseen under it, so a
+// finish chosen turns it at once, with the page's theme.
+export function PartStill({
+  name,
+  set = [name],
+  alt,
+  fit = "right",
+}: {
+  name: string;
+  set?: string[];
+  alt: string;
+  fit?: Fit;
+}) {
+  return set.map((each) => (
+    <Frame
+      key={each}
+      name={each}
+      alt={each === name ? alt : ""}
+      fit={fit}
+      hidden={each !== name}
+    />
+  ));
 }

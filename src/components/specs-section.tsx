@@ -55,6 +55,9 @@ const LIST_PLACE = [
 // Without the scene, each view a screen of its own over the scene's last
 // frame of it (in the finish chosen), its name where the counter stands.
 const STILL = "specs-still relative isolate mt-28 h-svh overflow-hidden";
+// A part's still in each finish, by the finish.
+const stills = (part: string) =>
+  FINISHES.strips.order.map((name) => `specs-${part}-${name.toLowerCase()}`);
 const COUNTER = `specs-counter absolute top-28 left-10 text-[0.75rem] font-[450] tracking-[0.2em] text-fg-muted ${MONO}`;
 
 // The reservation's title block bottom right, as on a drawing sheet.
@@ -290,6 +293,7 @@ export function SpecsSection() {
             {still && (
               <PartStill
                 name={`specs-${view.name.toLowerCase()}-${finish.toLowerCase()}`}
+                set={stills(view.name.toLowerCase())}
                 alt={`Halden One, ${view.name.toLowerCase()} view, in ${finish.toLowerCase()}`}
                 fit="center"
               />
@@ -330,6 +334,7 @@ export function SpecsSection() {
             {still && (
               <PartStill
                 name={`specs-reserve-${finish.toLowerCase()}`}
+                set={stills("reserve")}
                 alt={`Halden One in ${finish.toLowerCase()}`}
                 fit="center"
               />

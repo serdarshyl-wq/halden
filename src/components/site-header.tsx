@@ -10,7 +10,7 @@ import {
   useState,
 } from "react";
 import { INTRO } from "@/config/intro";
-import { getComparison, getFinish } from "@/lib/finish-store";
+import { getComparison, getFinish, useFinish } from "@/lib/finish-store";
 import { reached, useIntro } from "@/lib/intro-store";
 import { useReserveLink } from "@/lib/reserve";
 import { glide, useScrollLink } from "@/lib/scroll-link";
@@ -74,9 +74,12 @@ const layout = (seated: boolean) => (seated ? "hero" : "intro");
 // The section under the top of the viewport, by its id (the later one
 // where pinned sections overlap), and its own theme: a light section sets
 // one when the page does not scrub it, a part's screen over its still
-// (data-still) has its own (its --theme, 1 light).
+// (data-still) has its own (its --theme, 1 light). Read again when a
+// finish is chosen: it turns the theme where it is chosen (Specs).
 function useActiveSection() {
   const [active, setActive] = useState<{ id: string; theme?: string }>();
+  const finish = useFinish();
+  const read = useRef(() => {});
 
   useEffect(() => {
     const sections = [...LEFT, ...RIGHT]
@@ -84,26 +87,31 @@ function useActiveSection() {
       .filter((section) => section !== null);
     const stills = [...document.querySelectorAll<HTMLElement>("[data-still]")];
     const inView = new Set<Element>();
+    read.current = () => {
+      const section = sections.findLast((s) => inView.has(s));
+      const still = stills.find((s) => inView.has(s));
+      const theme = still
+        ? getComputedStyle(still).getPropertyValue("--theme").trim() === "1"
+          ? "light"
+          : undefined
+        : section?.dataset.theme;
+      setActive(section && { id: section.id, theme });
+    };
     const observer = new IntersectionObserver(
       (entries) => {
         for (const entry of entries) {
           if (entry.isIntersecting) inView.add(entry.target);
           else inView.delete(entry.target);
         }
-        const section = sections.findLast((s) => inView.has(s));
-        const still = stills.find((s) => inView.has(s));
-        const theme = still
-          ? getComputedStyle(still).getPropertyValue("--theme").trim() === "1"
-            ? "light"
-            : undefined
-          : section?.dataset.theme;
-        setActive(section && { id: section.id, theme });
+        read.current();
       },
       { rootMargin: "0px 0px -99% 0px" },
     );
     for (const part of [...sections, ...stills]) observer.observe(part);
     return () => observer.disconnect();
   }, []);
+
+  useEffect(() => read.current(), [finish]);
 
   return active;
 }
