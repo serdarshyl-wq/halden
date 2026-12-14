@@ -6,6 +6,10 @@
     @apply [--title:clamp(2.25rem,5vw,4rem)];
   }
 
+  .movement-label {
+    @apply text-[clamp(1.25rem,1.77vw,2.125rem)];
+  }
+
   .movement-intro-line {
     @apply text-[clamp(1.25rem,2.3vw,2rem)];
   }
