@@ -1,18 +1,18 @@
 /* Time on phones: the text stands over the watch (the shots aim low:
-   TIME.phone). The settle beat stacks under the header: the label, the
-   title's two rows split on the watch's axis, the intro. */
+   TIME.phone). The settle beat stacks under the header: the title's two
+   rows split on the watch's axis, the intro. The name behind the
+   bracelet, its faded foot (0.82em) on the case's top. */
 @variant phone {
   .time-settle-layer {
     @apply flex flex-col items-center pt-[calc(var(--head)+clamp(1.5rem,4svh,2.5rem))];
   }
 
-  /* Its trailing tracking balanced, so the letters sit centred. */
   .time-label {
-    @apply static mr-0 pl-[0.2em] text-[clamp(1rem,4.6vw,1.25rem)];
+    @apply top-[calc(var(--case-top)-0.82em)];
   }
 
   .time-settle {
-    @apply static mt-[clamp(1rem,2.5svh,1.5rem)] w-full translate-none px-(--edge);
+    @apply static w-full translate-none px-(--edge);
   }
 
   .time-title {

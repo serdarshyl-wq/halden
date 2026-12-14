@@ -454,6 +454,7 @@ export function buildSpecs(rig: SceneRig, section: HTMLElement) {
     if (titled && phone) {
       if (Math.round(y) !== stood) {
         stood = Math.round(y);
+        px(nameLayer, "--case-y", y);
         const boxes = halves.map(boxOf);
         for (const cross of crosses) {
           const under = boxes.some((box) => within(box, cross.x, cross.y));

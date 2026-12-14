@@ -157,7 +157,14 @@ export function buildBracelet(rig: SceneRig, section: HTMLElement) {
   // read; gone `gap` before the first stop's caption.
   // Phones read the title with the label, from the landing.
   const phone = matchMedia(PHONE).matches;
-  intro.querySelector("h2")!.toggleAttribute("data-lines", phone);
+  const heading = intro.querySelector("h2")!;
+  heading.toggleAttribute("data-lines", phone);
+  // Phones set the name under the title, its lines as many as the width
+  // makes.
+  if (phone) {
+    const foot = intro.offsetTop + heading.offsetTop + heading.offsetHeight;
+    name.style.setProperty("--title-foot", `${foot}px`);
+  }
   const opening = phone ? BRACELET.phone.intro : BRACELET.intro;
   const start = share([opening.at, 1]).at;
   const lit = share([opening.lit, 1]).at;
@@ -228,6 +235,7 @@ export function buildBracelet(rig: SceneRig, section: HTMLElement) {
     rig.sweep(0, 0);
     for (const split of splits) split.revert();
     gsap.set(pageVeil, { clearProps: "opacity" });
+    name.style.removeProperty("--title-foot");
     gsap.set([...halves, stats, intro, name, sides, choose, light, ...words], {
       clearProps: "transform,opacity",
     });

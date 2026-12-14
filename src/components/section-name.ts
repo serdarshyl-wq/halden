@@ -14,7 +14,7 @@ export const NAME =
 // two rows, 0.88 each, centred; a row 0.38 of 100vw - 5rem over its ems),
 // or as fits the word (--name-em wide) in 90vw.
 export const NAME_PLACE =
-  "absolute inset-x-0 top-28 text-center text-[length:min(32svh,calc((50svh-0.88*0.38*(100vw-5rem)/var(--title-em)-7rem)/0.823),calc(90vw/var(--name-em)))]";
+  "section-name absolute inset-x-0 top-28 text-center text-[length:min(32svh,calc((50svh-0.88*0.38*(100vw-5rem)/var(--title-em)-7rem)/0.823),calc(90vw/var(--name-em)))]";
 
 // Each name's width in ems, measured.
 const NAME_EM = {

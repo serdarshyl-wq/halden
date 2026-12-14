@@ -93,6 +93,8 @@ export function buildMovement(rig: SceneRig, section: HTMLElement) {
   ];
   const gap = MOVEMENT.title.gap * section.clientWidth;
   const closingGap = TIME.closing.gap * section.clientWidth;
+  // Phones: the name's foot on the case's top, where the bracelet meets it.
+  let caseTop = NaN;
   const draw = () => {
     // Time's leaving text has gone before its colour would turn (the root
     // holds dark mid-turn).
@@ -105,6 +107,10 @@ export function buildMovement(rig: SceneRig, section: HTMLElement) {
     }
     closing.style.setProperty("--closing-x", `${right + closingGap}px`);
     closing.style.setProperty("--closing-y", `${(top + bottom) / 2}px`);
+    if (phone && Math.round(top) !== caseTop) {
+      caseTop = Math.round(top);
+      name.style.setProperty("--case-top", `${caseTop}px`);
+    }
     const along = state.path > 0 && state.path < path.length;
     const inside = timeline.progress() > 0 && timeline.progress() < 1;
     // On phones what stands over the ink veil reads light.
@@ -443,6 +449,7 @@ export function buildMovement(rig: SceneRig, section: HTMLElement) {
     trigger.kill();
     timeline.kill();
     for (const split of splits) split.revert();
+    name.style.removeProperty("--case-top");
     gsap.set(
       [
         name,

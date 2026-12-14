@@ -101,6 +101,9 @@ export function buildTime(
   // The closing sentence follows the case: `gap` right of it, level with it.
   const closing = query<HTMLElement>(stage, "[data-closing]");
   const gap = TIME.closing.gap * stage.clientWidth;
+  // Phones: the name's foot on the case's top, where the bracelet meets it.
+  const label = query<HTMLElement>(section, ".time-label");
+  let caseTop = NaN;
 
   const draw = () => {
     backdrop.style.setProperty("--sink", String(state.sink));
@@ -111,6 +114,10 @@ export function buildTime(
     const [, top, right, bottom] = rig.update();
     closing.style.setProperty("--closing-x", `${right + gap}px`);
     closing.style.setProperty("--closing-y", `${(top + bottom) / 2}px`);
+    if (phone && Math.round(top) !== caseTop) {
+      caseTop = Math.round(top);
+      label.style.setProperty("--case-top", `${caseTop}px`);
+    }
 
     for (const stat of stats) {
       const value = String(Math.round(stat.count.value));
@@ -342,5 +349,6 @@ export function buildTime(
     trigger.kill();
     timeline.kill();
     for (const split of splits) split.revert();
+    label.style.removeProperty("--case-top");
   };
 }

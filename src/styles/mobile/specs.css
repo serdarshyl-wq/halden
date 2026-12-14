@@ -1,13 +1,14 @@
-/* Specs' opening on phones, as Finishes': the label under the header, the
-   title over and under the watch, its bracelet still round (it lays flat
-   as the title leaves). */
+/* Specs' opening on phones, as Finishes': the title over and under the
+   watch, its bracelet still round (it lays flat as the title leaves); the
+   name under "Measured", from the bracelet's top down to the lugs, behind
+   it. */
 @variant phone {
   .specs-scene {
     @apply [--reach:24svh] [--title:clamp(1.75rem,10vw,2.75rem)];
   }
 
   .specs-label {
-    @apply top-[calc(var(--head)+clamp(1.5rem,4svh,2.5rem))] text-[clamp(1rem,4.6vw,1.25rem)];
+    @apply top-[calc(var(--case-y)-var(--reach))];
   }
 
   .specs-title-lead {

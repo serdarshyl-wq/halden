@@ -6,16 +6,17 @@
    half's meta on a row of its own below. */
 @variant phone {
   .movement-opening {
-    @apply absolute inset-0 flex flex-col items-center pt-[calc(var(--head)+clamp(1.5rem,4svh,2.5rem)+clamp(1rem,4.6vw,1.25rem))];
+    @apply absolute inset-0 flex flex-col items-center pt-[calc(var(--head)+clamp(1.5rem,4svh,2.5rem))];
   }
 
-  /* The label, on its own layer, where it stood over the title. */
+  /* The name, on its own layer, behind the bracelet, its faded foot
+     (0.82em) on the case's top. */
   .movement-label {
-    @apply top-[calc(var(--head)+clamp(1.5rem,4svh,2.5rem))] text-[clamp(1rem,4.6vw,1.25rem)];
+    @apply top-[calc(var(--case-top)-0.82em)];
   }
 
   .movement-title {
-    @apply mt-[clamp(1rem,2.5svh,1.5rem)] text-[clamp(1.75rem,10vw,2.75rem)] whitespace-nowrap;
+    @apply text-[clamp(1.75rem,10vw,2.75rem)] whitespace-nowrap;
   }
 
   .movement-title-part {

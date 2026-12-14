@@ -1,14 +1,16 @@
-/* Finishes' opening on phones: the label under the header, the title
-   wrapping the watch, "One watch," over it, a gap off its bracelet, "three
-   lights." in the middle of the room under it. At the title's 600 mm the
+/* Finishes' opening on phones: the title wrapping the watch, "One
+   watch," over it, a gap off its bracelet, the name over that (one line,
+   0.88 tall), "three lights." in the middle of the room under it. At the title's 600 mm the
    bracelet reaches 24svh above and below the case's middle. */
 @variant phone {
   .finishes-scene {
     @apply [--reach:24svh] [--title:clamp(1.75rem,10vw,2.75rem)];
   }
 
+  /* Its letters' top (0.142em down its line, measured) half a rem under
+     the header at most: short screens take it smaller. */
   .finishes-label {
-    @apply top-[calc(var(--head)+clamp(1.5rem,4svh,2.5rem))] text-[clamp(1rem,4.6vw,1.25rem)];
+    @apply top-auto bottom-(--name-foot) text-[length:min(calc(90vw/var(--name-em)),16svh,calc((100svh-var(--name-foot)-var(--head)-0.5rem)/0.858))] [--name-foot:calc(100svh-var(--case-y)+var(--reach)+clamp(1rem,3svh,1.75rem)+0.88*var(--title)+clamp(0.5rem,1.5svh,1rem))];
   }
 
   .finishes-title-lead {

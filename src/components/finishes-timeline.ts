@@ -156,6 +156,7 @@ export function buildFinishes(
     px("--case-left", left - gap);
     px("--case-right", right + gap);
     px("--case-y", (top + bottom) / 2);
+    if (phone) name.style.setProperty("--case-y", `${(top + bottom) / 2}px`);
     const fits = Math.min(
       (left - gap - edge) / longest[0],
       (width - right - gap - edge) / longest[1],

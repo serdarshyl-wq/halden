@@ -1,0 +1,7 @@
+/* Sections' names on phones: across 90% of the width, or 16svh where
+   that is less (upright tablets). Each section places its own. */
+@variant phone {
+  .section-name {
+    @apply text-[length:min(calc(90vw/var(--name-em)),16svh)];
+  }
+}
