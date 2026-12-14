@@ -18,3 +18,24 @@
     @apply inset-x-0 top-[calc((var(--case-y)+var(--reach)+100%)/2)] text-center;
   }
 }
+
+/* The views on phones: the counter under the header, the watch up (config
+   sheet.phone), each list full width at the foot, the bracelet melting into
+   the ground over it. */
+@media (width < theme(--breakpoint-md)) {
+  .specs-counter {
+    @apply inset-x-0 top-[calc(var(--head)+clamp(1rem,2.5svh,1.5rem))] justify-center;
+  }
+
+  .specs-list {
+    @apply inset-x-(--edge) top-auto bottom-(--foot) w-auto translate-y-0;
+  }
+
+  .specs-list [data-row] {
+    @apply gap-4 py-[clamp(0.5rem,1.4svh,0.75rem)] text-[clamp(0.6875rem,3vw,0.75rem)];
+  }
+
+  .specs-melt {
+    @apply block;
+  }
+}

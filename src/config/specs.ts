@@ -54,8 +54,16 @@ export const SPECS = {
   title: { at: 0.5, lit: 1.2, out: 1.6, leave: 0.35, shift: 6, gap: 0.03 },
 
   // Then the sheet: the case's diameter `size` of the canvas height, its
-  // centre `y` of it down.
-  sheet: { at: 1.6, length: 0.8, size: 0.45, y: 0.03, ease: "sine.inOut" },
+  // centre `y` of it down. Phones (under 48rem): `size` of its width, the
+  // watch up between the counter and the list at the foot.
+  sheet: {
+    at: 1.6,
+    length: 0.8,
+    size: 0.45,
+    y: 0.03,
+    ease: "sine.inOut",
+    phone: { size: 0.55, y: -0.22 },
+  },
 
   // FRONT, SIDE, BACK from `at`, `step` apart: each held, then the turn to
   // the next over its last `turn`. The watch turned `angle` degrees about

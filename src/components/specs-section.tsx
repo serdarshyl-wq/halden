@@ -39,11 +39,15 @@ const CROSSES =
 const VEIL =
   "absolute inset-x-0 top-0 h-[calc(var(--solid)+var(--fade))] bg-bg opacity-0 [mask-image:linear-gradient(to_bottom,black_var(--solid),rgb(0_0_0/0.84)_calc(var(--solid)+var(--fade)*0.25),rgb(0_0_0/0.5)_calc(var(--solid)+var(--fade)*0.5),rgb(0_0_0/0.16)_calc(var(--solid)+var(--fade)*0.75),transparent)]";
 
+// Phones: the same over the list at the foot (its top `--rest` px up).
+const MELT =
+  "specs-melt absolute inset-x-0 bottom-0 hidden h-[calc(var(--rest)+var(--fade))] bg-bg opacity-0 [mask-image:linear-gradient(to_top,black_var(--rest),rgb(0_0_0/0.84)_calc(var(--rest)+var(--fade)*0.25),rgb(0_0_0/0.5)_calc(var(--rest)+var(--fade)*0.5),rgb(0_0_0/0.16)_calc(var(--rest)+var(--fade)*0.75),transparent)]";
+
 const MONO = "font-mono uppercase";
 // Each view's list beside the watch, level with the sheet's centre: FRONT
 // and BACK right of it, SIDE left.
 const LIST =
-  "absolute top-[calc(50%+var(--sheet-y)*100%)] w-[min(27rem,25vw)] -translate-y-1/2";
+  "specs-list absolute top-[calc(50%+var(--sheet-y)*100%)] w-[min(27rem,25vw)] -translate-y-1/2";
 const LIST_PLACE = [
   `${LIST} right-[6vw]`,
   `${LIST} left-[6vw]`,
@@ -160,7 +164,12 @@ export function SpecsSection() {
             : "mx-auto max-w-3xl"
         }
       >
-        {scene && <div data-veil aria-hidden className={VEIL} />}
+        {scene && (
+          <>
+            <div data-veil aria-hidden className={VEIL} />
+            <div data-melt aria-hidden className={MELT} />
+          </>
+        )}
         <div data-beat="title" className={scene ? "opacity-0" : ""}>
           <p
             data-lines
@@ -196,7 +205,7 @@ export function SpecsSection() {
             <p
               data-counter
               aria-hidden
-              className={`absolute top-28 left-10 grid overflow-clip text-[0.75rem] font-[450] tracking-[0.2em] text-fg-muted opacity-0 ${MONO}`}
+              className={`specs-counter absolute top-28 left-10 grid overflow-clip text-[0.75rem] font-[450] tracking-[0.2em] text-fg-muted opacity-0 ${MONO}`}
             >
               {views.map((view, i) => (
                 <span key={view.name} className="col-start-1 row-start-1">

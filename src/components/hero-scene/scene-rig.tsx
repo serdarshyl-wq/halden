@@ -756,15 +756,22 @@ async function createRig(
           const tan =
             from * (Math.tan(MathUtils.degToRad(fov) / 2) / from) ** sp.ortho;
           const full = frameHeight();
-          const { reserve } = SPECS;
-          const share = mix(SPECS.sheet.size, reserve.size, sp.reserve);
+          const { reserve, sheet: drawn } = SPECS;
+          const across = phone.matches
+            ? (drawn.phone.size * size.current.width) / h
+            : drawn.size;
+          const share = mix(across, reserve.size, sp.reserve);
           const sheet = ((flank * full) / (share * h)) * unit;
           const half = mix(distance * from, sheet, sp.sheet);
           camera.fov = MathUtils.radToDeg(2 * Math.atan(tan));
           distance = half / tan;
           camera.near = distance - depth * unit;
           camera.far = distance + depth * unit;
-          framing.y = mix(framing.y, SPECS.sheet.y, sp.sheet);
+          framing.y = mix(
+            framing.y,
+            phone.matches ? drawn.phone.y : drawn.y,
+            sp.sheet,
+          );
           framing.x = mix(framing.x, reserve.x, sp.reserve);
         }
         if (b.land > 0) {
