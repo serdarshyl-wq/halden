@@ -5,16 +5,11 @@ import { META } from "./meta";
 // word by word as its beat plays), the meta.
 const GAP = "mt-14";
 
-// In a scene: a column left of the watch, its title in the top-left and
-// the text centred on the page's height. Without one, stacked.
-export const FEATURE_PLACE = {
-  scene: {
-    block:
-      "absolute inset-y-0 left-[8vw] flex w-[min(40rem,38vw)] flex-col justify-center",
-    title: "absolute top-[15svh]",
-  },
-  stack: { block: "mx-auto w-full max-w-[46ch]", title: "" },
-};
+// A column left of the watch, its title in the top-left and the text
+// centred on the page's height; without the scene, over its last frame.
+const BLOCK =
+  "absolute inset-y-0 left-[8vw] flex w-[min(40rem,38vw)] flex-col justify-center";
+const TITLE_PLACE = "absolute top-[15svh]";
 
 // In a scene, meta lines that would not fit on one line stack (read from
 // the layout when a section's timeline is built).
@@ -27,29 +22,27 @@ export function fitMeta(root: ParentNode) {
 
 export type FeatureCopy = { title: string; line: string; meta: string[] };
 
-// A feature's block. In a scene its title sits at `place.title`; the meta
+// A feature's block. In a scene the meta
 // stacks (data-stack, set from the layout) when it would not fit a line.
 // From `metaBreak` on, a meta item starts a line of its own (and every item
 // below 1600px).
 export function Feature({
   feature,
-  place,
   scene,
   metaBreak,
   children,
 }: {
   feature: FeatureCopy;
-  place: { block: string; title: string };
   scene: boolean;
   metaBreak?: number;
   children?: ReactNode;
 }) {
   const breaks = metaBreak !== undefined;
   return (
-    <div className={`feature-block ${place.block}`}>
+    <div className={`feature-block ${BLOCK}`}>
       <h3
         data-lines
-        className={`feature-title w-fit text-[clamp(4rem,6.25vw,7.5rem)] leading-[0.92] font-[500] tracking-[-0.02em] whitespace-nowrap uppercase ${place.title}`}
+        className={`feature-title w-fit text-[clamp(4rem,6.25vw,7.5rem)] leading-[0.92] font-[500] tracking-[-0.02em] whitespace-nowrap uppercase ${TITLE_PLACE}`}
       >
         {feature.title}
       </h3>

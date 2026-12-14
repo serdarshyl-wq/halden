@@ -73,7 +73,8 @@ const layout = (seated: boolean) => (seated ? "hero" : "intro");
 
 // The section under the top of the viewport, by its id (the later one
 // where pinned sections overlap), and its own theme: a light section sets
-// one when the page does not scrub it.
+// one when the page does not scrub it, a part's screen over its still
+// (data-still) has its own (its --theme, 1 light).
 function useActiveSection() {
   const [active, setActive] = useState<{ id: string; theme?: string }>();
 
@@ -81,6 +82,7 @@ function useActiveSection() {
     const sections = [...LEFT, ...RIGHT]
       .map(({ href }) => document.getElementById(href.slice(1)))
       .filter((section) => section !== null);
+    const stills = [...document.querySelectorAll<HTMLElement>("[data-still]")];
     const inView = new Set<Element>();
     const observer = new IntersectionObserver(
       (entries) => {
@@ -89,11 +91,17 @@ function useActiveSection() {
           else inView.delete(entry.target);
         }
         const section = sections.findLast((s) => inView.has(s));
-        setActive(section && { id: section.id, theme: section.dataset.theme });
+        const still = stills.find((s) => inView.has(s));
+        const theme = still
+          ? getComputedStyle(still).getPropertyValue("--theme").trim() === "1"
+            ? "light"
+            : undefined
+          : section?.dataset.theme;
+        setActive(section && { id: section.id, theme });
       },
       { rootMargin: "0px 0px -99% 0px" },
     );
-    for (const section of sections) observer.observe(section);
+    for (const part of [...sections, ...stills]) observer.observe(part);
     return () => observer.disconnect();
   }, []);
 

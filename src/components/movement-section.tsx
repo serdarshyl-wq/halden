@@ -16,8 +16,9 @@ import { useSceneRig } from "@/lib/scene-rig";
 import { onLayoutResize } from "@/lib/resize";
 import { whenNear } from "@/lib/turns";
 import { INTRO } from "@/config/intro";
-import { Feature, FEATURE_PLACE } from "./feature";
+import { Feature } from "./feature";
 import { META } from "./meta";
+import { PartStill } from "./part-still";
 import { NAME, NAME_PLACE, NAME_STACK, nameStyle } from "./section-name";
 import { MovementDebug } from "./movement-debug";
 import { buildMovement } from "./movement-timeline";
@@ -36,14 +37,14 @@ const LINE =
 // In the pinned scene the title beat waits unseen in its place: the title
 // split either side of the case, level with it (set from its projection).
 // Without the scene (reduced motion, no WebGL) the text stacks on a light
-// page.
+// page, each stop a screen of its own over the scene's last frame of it.
 const PLACE = {
   title: "movement-title",
   lead: "absolute top-(--case-y) right-[calc(100%-var(--case-left))] -translate-y-1/2 whitespace-nowrap",
   last: "absolute top-(--case-y) left-(--case-right) -translate-y-1/2 whitespace-nowrap",
 };
 const STACK = {
-  title: "text-center",
+  title: "text-center phone:text-[clamp(1.75rem,10vw,2.75rem)]",
   lead: "",
   last: "",
 };
@@ -56,6 +57,16 @@ const HALF = {
 };
 const HALF_TOP = "absolute top-[calc(var(--case-y)+var(--title)*0.44+2.5rem)]";
 const DOT = "not-first:before:mx-3 not-first:before:content-['·']";
+
+// Ink over the movement from the left, fading out by the middle of the
+// page, behind the stops' text where it reads light.
+const VEIL =
+  "absolute inset-y-0 left-0 w-[62vw] bg-[radial-gradient(ellipse_100%_75%_at_0%_50%,color-mix(in_oklab,var(--color-ink)_82%,transparent),color-mix(in_oklab,var(--color-ink)_45%,transparent)_45%,transparent_100%)]";
+
+// What the stops' text stands over at a stop's end (path tones: 1 paper,
+// 0 the movement).
+const toneAt = (at: number) =>
+  MOVEMENT.path.keys.findLast((key) => key.at <= at)!.tone[4];
 
 // The closing, Time's closing voice.
 const CLOSING =
@@ -188,16 +199,14 @@ export function MovementSection() {
       className={`relative [--title:clamp(4rem,5vw,7.5rem)] ${
         scene
           ? "-mt-[calc((var(--time-hold)+1)*100svh)] h-[calc((var(--movement-length)+var(--movement-hold)+1)*100svh)]"
-          : "bg-bg px-10 py-32 text-fg"
+          : "bg-bg py-32 text-fg"
       }`}
     >
       {/* Over Time's stage, which stays pinned under it while its closing
         leaves. */}
       <div
         className={
-          scene
-            ? "pointer-events-none sticky top-0 h-svh overflow-hidden"
-            : "mx-auto max-w-4xl"
+          scene ? "pointer-events-none sticky top-0 h-svh overflow-hidden" : ""
         }
       >
         {/* Phones: the page over the bracelet behind the opening's text. */}
@@ -210,7 +219,9 @@ export function MovementSection() {
         )}
         <div
           data-beat="title"
-          className={scene ? "movement-opening opacity-0" : ""}
+          className={
+            scene ? "movement-opening opacity-0" : "mx-auto max-w-4xl px-10"
+          }
         >
           {!scene && (
             <p
@@ -235,14 +246,27 @@ export function MovementSection() {
           </h2>
           {/* The intro as one sentence; in the scene read only, its halves
             drawn either side of the case. */}
-          <p className={scene ? "sr-only" : `${LINE} mt-10 text-center`}>
+          <p
+            className={
+              scene
+                ? "sr-only"
+                : `${LINE} mt-10 text-center phone:text-[clamp(1.5rem,6.4vw,1.875rem)]`
+            }
+          >
             <Lines lines={intro} />
           </p>
           <ul
-            className={scene ? "sr-only" : `mt-8 flex justify-center ${META}`}
+            className={
+              scene
+                ? "sr-only"
+                : `mt-8 flex flex-wrap justify-center gap-y-2 phone:flex-col phone:items-center ${META}`
+            }
           >
             {introMeta.map((item) => (
-              <li key={item} className={DOT}>
+              <li
+                key={item}
+                className={`whitespace-nowrap ${DOT} phone:before:hidden`}
+              >
                 {item}
               </li>
             ))}
@@ -274,7 +298,7 @@ export function MovementSection() {
         </div>
         {/* Without the scene: the calibre close up, wound full. */}
         {still && (
-          <figure className="mx-auto mt-20 max-w-5xl">
+          <figure className="mx-auto mt-20 max-w-5xl px-10">
             <Image
               src={stillFrame}
               alt="Halden One, calibre H-01 close up through the sapphire caseback"
@@ -291,37 +315,55 @@ export function MovementSection() {
           <div
             data-veil
             aria-hidden
-            className="movement-stop-veil absolute inset-y-0 left-0 w-[62vw] bg-[radial-gradient(ellipse_100%_75%_at_0%_50%,color-mix(in_oklab,var(--color-ink)_82%,transparent),color-mix(in_oklab,var(--color-ink)_45%,transparent)_45%,transparent_100%)] opacity-0"
+            className={`movement-stop-veil ${VEIL} opacity-0`}
           />
         )}
 
-        {/* The stops' text, its colour set by what lies behind it. */}
+        {/* The stops' text, its colour set by what lies behind it. Without
+          the scene, light over the movement; the screen's own theme is what
+          lies at its top (the page, or on phones the shade), for the header. */}
         {content.features.map((feature, i) => {
           const stop = MOVEMENT.stops[i];
+          const light = !toneAt(stop.to);
+          const text = (
+            <Feature feature={feature} scene={scene}>
+              {stop.name === "balance" && scene && (
+                <div data-meta className="movement-slow mt-12">
+                  <SlowControl label={content.slow} held={content.slowed} />
+                </div>
+              )}
+            </Feature>
+          );
           return (
             <div
               key={stop.name}
               data-stop={stop.name}
               data-tone
-              className={scene ? "movement-stop text-fg opacity-0" : "mt-28"}
+              data-still={!scene || undefined}
+              className={`movement-stop text-fg ${scene ? "opacity-0" : `movement-still relative isolate mt-28 h-svh overflow-hidden phone:[--theme:0]`}`}
             >
-              <Feature
-                feature={feature}
-                place={FEATURE_PLACE[scene ? "scene" : "stack"]}
-                scene={scene}
-              >
-                {stop.name === "balance" && scene && (
-                  <div data-meta className="movement-slow mt-12">
-                    <SlowControl label={content.slow} held={content.slowed} />
-                  </div>
-                )}
-              </Feature>
+              {still && (
+                <PartStill
+                  name={`movement-${stop.name}`}
+                  alt={`Halden One, ${feature.title.toLowerCase()}`}
+                />
+              )}
+              {still && light && (
+                <div aria-hidden className={`${VEIL} -z-[5] phone:hidden`} />
+              )}
+              {scene || !light ? (
+                text
+              ) : (
+                <div data-tone className="contents text-fg [--theme:0]">
+                  {text}
+                </div>
+              )}
             </div>
           );
         })}
 
         {/* The closing either side of the case, the stats along the foot. */}
-        <div data-beat="close" className={scene ? "opacity-0" : "mt-28"}>
+        <div data-beat="close" className={scene ? "opacity-0" : "mt-28 px-10"}>
           <p
             data-closing
             className={`${CLOSING} ${scene ? "movement-closing" : "text-center"}`}

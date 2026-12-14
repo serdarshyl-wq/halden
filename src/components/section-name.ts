@@ -29,5 +29,7 @@ export const nameStyle = (section: keyof typeof NAME_EM) =>
     "--title-em": TIME.titleEm,
     "--name-em": NAME_EM[section],
   }) as CSSProperties;
-// Without the scene, over the section's stacked text.
-export const NAME_STACK = "mb-8 text-center text-[clamp(4rem,10vw,8rem)]";
+// Without the scene, over the section's stacked text, at most as wide as
+// its column (100vw less 5rem of padding).
+export const NAME_STACK =
+  "mb-8 text-center text-[length:min(clamp(4rem,10vw,8rem),calc((100vw-5rem)/var(--name-em)))]";

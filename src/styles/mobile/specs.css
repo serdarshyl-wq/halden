@@ -65,29 +65,64 @@
     @apply absolute inset-x-(--edge) bottom-(--foot);
   }
 
-  .specs-block [data-row] {
+  [data-block] [data-row] {
     @apply min-h-9 gap-4 px-4 py-2 text-[clamp(0.6875rem,3vw,0.75rem)];
   }
 
-  .specs-block [data-entry] {
+  [data-block] [data-entry] {
     @apply px-4 pt-3;
   }
 
   /* The email full width over the button, which keeps its own width (it
      follows the finish's word) and sits in the middle. */
-  .specs-block [data-entry] form > div {
+  [data-block] [data-entry] form > div {
     @apply flex-col items-stretch gap-3;
   }
 
-  .specs-block [data-entry] [type="submit"] {
+  [data-block] [data-entry] [type="submit"] {
     @apply self-center;
   }
 
-  .specs-block #reserve-error {
+  [data-block] #reserve-error {
     @apply min-h-7;
   }
 
-  .specs-block [data-note] {
+  [data-block] [data-note] {
     @apply px-4 py-2.5;
+  }
+}
+
+/* Without the scene on phones: over each list the bracelet melts into the
+   ground, as in the scene; the reservation's closing under the header,
+   its block at the foot. */
+@variant phone {
+  .specs-still .specs-counter {
+    @apply text-center;
+  }
+
+  /* The scene's veil: the ground under the header, fading over --fade. */
+  .specs-still,
+  .specs-reserve-still {
+    @apply before:absolute before:inset-x-0 before:top-0 before:-z-[5] before:h-[calc(var(--head)+var(--fade))] before:bg-[linear-gradient(to_bottom,var(--bg)_var(--head),transparent)] before:content-[''];
+  }
+
+  .specs-still .specs-list {
+    @apply before:absolute before:inset-x-[calc(-1*var(--edge))] before:-top-[calc(clamp(1rem,3svh,1.75rem)+var(--fade))] before:-bottom-[100svh] before:-z-[5] before:bg-[linear-gradient(to_bottom,transparent,var(--bg)_var(--fade))] before:content-[''];
+  }
+
+  .specs-reserve-still {
+    @apply items-stretch justify-between gap-10 px-(--edge) pt-[calc(var(--head)+clamp(1.5rem,4svh,2.5rem))] pb-(--foot);
+  }
+
+  .specs-reserve-still > [data-reserve] {
+    @apply contents;
+  }
+
+  .specs-reserve-still [data-beat="reserve"] {
+    @apply mb-0 text-center;
+  }
+
+  .specs-reserve-still h3 {
+    @apply text-[clamp(1.75rem,8.4vw,2.625rem)];
   }
 }

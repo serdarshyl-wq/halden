@@ -14,6 +14,7 @@ import { reached, useIntro } from "@/lib/intro-store";
 import { useSceneRig } from "@/lib/scene-rig";
 import { onLayoutResize } from "@/lib/resize";
 import { whenNear } from "@/lib/turns";
+import { PartStill } from "./part-still";
 import { ReserveBlock } from "./reserve-block";
 import { NAME, NAME_PLACE, NAME_STACK, nameStyle } from "./section-name";
 import { SpecsDebug } from "./specs-debug";
@@ -51,6 +52,11 @@ const LIST_PLACE = [
   `${LIST} left-[6vw]`,
   `${LIST} right-[6vw]`,
 ];
+// Without the scene, each view a screen of its own over the scene's last
+// frame of it (in the finish chosen), its name where the counter stands.
+const STILL = "specs-still relative isolate mt-28 h-svh overflow-hidden";
+const COUNTER = `specs-counter absolute top-28 left-10 text-[0.75rem] font-[450] tracking-[0.2em] text-fg-muted ${MONO}`;
+
 // The reservation's title block bottom right, as on a drawing sheet.
 const RESERVE_PLACE =
   "specs-reserve pointer-events-auto absolute right-[6vw] bottom-14 w-[min(36rem,32vw)]";
@@ -91,6 +97,8 @@ export function SpecsSection() {
     () => false,
   );
   const scene = webgl && motion;
+  // Known once the intro has checked for WebGL; the server leaves it out.
+  const still = useIntro((s) => s.webgl || s.sceneReady) && !scene;
   const finish = useFinish() ?? FINISHES.choice.default;
   const debug = useSyncExternalStore(
     noChange,
@@ -144,7 +152,7 @@ export function SpecsSection() {
       className={`relative [--title:clamp(3.5rem,4.4vw,6.5rem)] ${
         scene
           ? "specs-scene -mt-[calc((var(--finishes-hold)+1)*100svh)] h-[calc((var(--specs-length)+1)*100svh)]"
-          : "bg-bg px-10 py-32 text-fg"
+          : "bg-bg py-32 text-fg"
       }`}
     >
       {scene && (
@@ -163,7 +171,7 @@ export function SpecsSection() {
         className={
           scene
             ? "pointer-events-none sticky top-0 -mt-[100svh] h-svh overflow-hidden"
-            : "mx-auto max-w-3xl"
+            : ""
         }
       >
         {scene && (
@@ -172,7 +180,10 @@ export function SpecsSection() {
             <div data-melt data-tone aria-hidden className={MELT} />
           </>
         )}
-        <div data-beat="title" className={scene ? "opacity-0" : ""}>
+        <div
+          data-beat="title"
+          className={scene ? "opacity-0" : "mx-auto max-w-3xl px-10"}
+        >
           {!scene && (
             <p
               data-lines
@@ -184,7 +195,11 @@ export function SpecsSection() {
           )}
           <h2
             id="specs-title"
-            className={scene ? TITLE : `${TITLE} text-center`}
+            className={
+              scene
+                ? TITLE
+                : `${TITLE} text-center phone:text-[clamp(1.75rem,10vw,2.75rem)]`
+            }
           >
             <span
               data-lines
@@ -269,18 +284,26 @@ export function SpecsSection() {
           <div
             key={view.name}
             data-view
-            className={scene ? LIST_PLACE[v] : "mt-20"}
+            data-still={!scene || undefined}
+            className={scene ? LIST_PLACE[v] : STILL}
           >
-            <h3
-              className={
-                scene
-                  ? "sr-only"
-                  : `mb-4 text-[0.75rem] tracking-[0.2em] text-fg-muted ${MONO}`
-              }
-            >
+            {still && (
+              <PartStill
+                name={`specs-${view.name.toLowerCase()}-${finish.toLowerCase()}`}
+                alt={`Halden One, ${view.name.toLowerCase()} view, in ${finish.toLowerCase()}`}
+                fit="center"
+              />
+            )}
+            <h3 className={scene ? "sr-only" : COUNTER}>
               {view.name}
+              {!scene && (
+                <span aria-hidden>
+                  {" "}
+                  — {v + 1}/{views.length}
+                </span>
+              )}
             </h3>
-            <dl>
+            <dl className={scene ? "" : LIST_PLACE[v]}>
               {view.rows.map((row) => (
                 <div
                   key={row.label}
@@ -297,10 +320,26 @@ export function SpecsSection() {
           </div>
         ))}
 
-        <ReserveBlock
-          scene={scene}
-          className={scene ? RESERVE_PLACE : "mt-28"}
-        />
+        {scene ? (
+          <ReserveBlock scene className={RESERVE_PLACE} />
+        ) : (
+          <div
+            data-still
+            className="specs-reserve-still relative isolate mt-28 flex min-h-svh flex-col items-end justify-end pb-14"
+          >
+            {still && (
+              <PartStill
+                name={`specs-reserve-${finish.toLowerCase()}`}
+                alt={`Halden One in ${finish.toLowerCase()}`}
+                fit="center"
+              />
+            )}
+            <ReserveBlock
+              scene={false}
+              className="mr-[6vw] w-[min(36rem,32vw)]"
+            />
+          </div>
+        )}
 
         {scene && debug && <SpecsDebug />}
       </div>

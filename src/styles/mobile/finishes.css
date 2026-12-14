@@ -77,3 +77,33 @@
     @apply bottom-[calc(var(--foot)/2)];
   }
 }
+
+/* Without the scene on phones, as the pick leaves each finish: "Make it
+   graphite." on one line over the watch, the line and meta under it. The
+   case's middle as a share of the frame, read from the scene. */
+@variant phone {
+  .finishes-still {
+    @apply [--case-y:52.6%] [--under:calc(var(--case-y)+24svh+clamp(1rem,3svh,1.75rem))];
+  }
+
+  .finishes-still h3 {
+    @apply absolute inset-x-0 bottom-[calc(100%-var(--case-y)+24svh+clamp(1rem,3svh,1.75rem))] flex justify-center gap-[0.25em] text-[clamp(1.5rem,7.2vw,2rem)];
+  }
+
+  .finishes-still-lead,
+  .finishes-still-name {
+    @apply static translate-none;
+  }
+
+  .finishes-still-text {
+    @apply inset-x-0 top-(--under) px-(--edge) text-center;
+  }
+
+  .finishes-still-text p {
+    @apply text-[clamp(1rem,4.4vw,1.125rem)];
+  }
+
+  .finishes-still-text ul {
+    @apply mt-4 items-center gap-1.5;
+  }
+}

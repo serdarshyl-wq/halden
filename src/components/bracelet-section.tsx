@@ -17,7 +17,8 @@ import { onLayoutResize } from "@/lib/resize";
 import { whenNear } from "@/lib/turns";
 import { BraceletDebug } from "./bracelet-debug";
 import { buildBracelet } from "./bracelet-timeline";
-import { Feature, FEATURE_PLACE } from "./feature";
+import type { FeatureCopy } from "./feature";
+import { PartStill } from "./part-still";
 import { META } from "./meta";
 import { NAME, NAME_PLACE, NAME_STACK, nameStyle } from "./section-name";
 import { STATS_PLACE, Stats } from "./stats";
@@ -84,6 +85,30 @@ const onMotionChange = (change: () => void) => {
   return () => query.removeEventListener("change", change);
 };
 
+// Each stop's last frame in the scene, in the features' order.
+const STILLS = ["links", "taper", "clasp", "fit"];
+
+// A stop's caption: its mono title, the line, the meta.
+function Caption({ feature }: { feature: FeatureCopy }) {
+  return (
+    <>
+      <h3 data-lines className={`bracelet-stop-title ${CAPTION_TITLE}`}>
+        {feature.title}
+      </h3>
+      <p data-lines data-words className={`bracelet-stop-line ${CAPTION_LINE}`}>
+        {feature.line}
+      </p>
+      <ul className={`bracelet-stop-meta mt-6 flex flex-col gap-2 ${META}`}>
+        {feature.meta.map((item) => (
+          <li key={item} data-meta>
+            {item}
+          </li>
+        ))}
+      </ul>
+    </>
+  );
+}
+
 // Set lines, a space apart in the text.
 function Lines({ lines }: { lines: string[] }) {
   return lines.map((line, i) => (
@@ -105,6 +130,8 @@ export function BraceletSection() {
     () => false,
   );
   const scene = webgl && motion;
+  // Known once the intro has checked for WebGL; the server leaves it out.
+  const still = useIntro((s) => s.webgl || s.sceneReady) && !scene;
   const debug = useSyncExternalStore(
     noChange,
     () => new URLSearchParams(location.search).get("debug") === "bracelet",
@@ -153,22 +180,22 @@ export function BraceletSection() {
       className={`relative ${
         scene
           ? "-mt-[calc((var(--movement-hold)+1)*100svh)] h-[calc((var(--bracelet-length)+var(--bracelet-hold)+1)*100svh)]"
-          : "bg-bg px-10 py-32 text-fg"
+          : "bg-bg py-32 text-fg"
       }`}
     >
       {/* Over Movement's stage, pinned under it while its closing leaves. */}
       <div
         className={
-          scene
-            ? "pointer-events-none sticky top-0 h-svh overflow-hidden"
-            : "mx-auto max-w-4xl"
+          scene ? "pointer-events-none sticky top-0 h-svh overflow-hidden" : ""
         }
       >
         {/* The title is the scene's words on the ground; here, read only
           (on phones, on screen with the label). */}
         <div
           data-beat="intro"
-          className={scene ? "bracelet-opening opacity-0" : ""}
+          className={
+            scene ? "bracelet-opening opacity-0" : "mx-auto max-w-4xl px-10"
+          }
         >
           {!scene && (
             <p
@@ -182,19 +209,34 @@ export function BraceletSection() {
           <h2
             id="bracelet-title"
             className={
-              scene ? `bracelet-title sr-only ${TITLE}` : `${TITLE} text-center`
+              scene
+                ? `bracelet-title sr-only ${TITLE}`
+                : `${TITLE} text-center phone:text-[clamp(1.75rem,10vw,2.75rem)]`
             }
           >
             <Lines lines={content.title} />
           </h2>
-          <p className={scene ? "sr-only" : `${LINE} mt-10 text-center`}>
+          <p
+            className={
+              scene
+                ? "sr-only"
+                : `${LINE} mt-10 text-center phone:text-[clamp(1.5rem,6.4vw,1.875rem)]`
+            }
+          >
             <Lines lines={intro} />
           </p>
           <ul
-            className={scene ? "sr-only" : `mt-8 flex justify-center ${META}`}
+            className={
+              scene
+                ? "sr-only"
+                : `mt-8 flex flex-wrap justify-center gap-y-2 phone:flex-col phone:items-center ${META}`
+            }
           >
             {introMeta.map((item) => (
-              <li key={item} className={DOT}>
+              <li
+                key={item}
+                className={`whitespace-nowrap ${DOT} phone:before:hidden`}
+              >
                 {item}
               </li>
             ))}
@@ -231,35 +273,38 @@ export function BraceletSection() {
           </div>
         )}
 
-        {/* Along the bracelet, each feature's caption at its stop. */}
-        {scene &&
-          content.features.map((feature, i) => (
+        {/* Along the bracelet, each feature's caption at its stop; without
+          the scene, each a screen of its own over the scene's last frame of
+          it. */}
+        {content.features.map((feature, i) => {
+          const caption = `bracelet-stop ${CAPTION[sideOf(i)]} w-max max-w-[min(30rem,26vw)]`;
+          return scene ? (
             <div
               key={feature.title}
               data-stop={i}
-              className={`bracelet-stop ${CAPTION[sideOf(i)]} w-max max-w-[min(30rem,26vw)] opacity-0`}
+              className={`${caption} opacity-0`}
             >
-              <h3 data-lines className={`bracelet-stop-title ${CAPTION_TITLE}`}>
-                {feature.title}
-              </h3>
-              <p
-                data-lines
-                data-words
-                className={`bracelet-stop-line ${CAPTION_LINE}`}
-              >
-                {feature.line}
-              </p>
-              <ul
-                className={`bracelet-stop-meta mt-6 flex flex-col gap-2 ${META}`}
-              >
-                {feature.meta.map((item) => (
-                  <li key={item} data-meta>
-                    {item}
-                  </li>
-                ))}
-              </ul>
+              <Caption feature={feature} />
             </div>
-          ))}
+          ) : (
+            <div
+              key={feature.title}
+              data-still
+              className="relative isolate mt-28 h-svh overflow-hidden"
+            >
+              {still && (
+                <PartStill
+                  name={`bracelet-${STILLS[i]}`}
+                  fit="center"
+                  alt={`Halden One, ${feature.title.toLowerCase()}`}
+                />
+              )}
+              <div className={caption}>
+                <Caption feature={feature} />
+              </div>
+            </div>
+          );
+        })}
 
         {scene && (
           <p
@@ -294,17 +339,7 @@ export function BraceletSection() {
 
         {/* The figures: in the scene for now read only, until the measures
           come in. */}
-        <div className={scene ? "sr-only" : ""}>
-          {!scene &&
-            content.features.map((feature) => (
-              <div key={feature.title} className="mt-28">
-                <Feature
-                  feature={feature}
-                  place={FEATURE_PLACE.stack}
-                  scene={false}
-                />
-              </div>
-            ))}
+        <div className={scene ? "sr-only" : "mx-auto max-w-4xl px-10"}>
           {!scene && (
             <>
               <p className={`${CLOSING} mt-28 text-center`}>
@@ -320,7 +355,10 @@ export function BraceletSection() {
               </p>
             </>
           )}
-          <Stats stats={content.stats} className={STATS_PLACE.stack} />
+          <Stats
+            stats={content.stats}
+            className={`closing-stats ${STATS_PLACE.stack}`}
+          />
         </div>
 
         {scene && debug && <BraceletDebug />}

@@ -15,10 +15,11 @@ import { reached, useIntro } from "@/lib/intro-store";
 import { useSceneRig } from "@/lib/scene-rig";
 import { onLayoutResize } from "@/lib/resize";
 import { whenNear } from "@/lib/turns";
-import { Feature, FEATURE_PLACE } from "./feature";
 import { FinishesDebug } from "./finishes-debug";
 import { FinishesRow } from "./finishes-row";
 import { buildFinishes } from "./finishes-timeline";
+import { META } from "./meta";
+import { PartStill } from "./part-still";
 import { NAME, NAME_PLACE, NAME_STACK, nameStyle } from "./section-name";
 import { STATS_PLACE, Stats } from "./stats";
 
@@ -57,6 +58,16 @@ const LINE_PLACE = `finishes-line ${UNDER} right-(--pick-edge) left-(--case-righ
 const ROW_PLACE = `finishes-row ${UNDER} right-[calc(100%-var(--case-left))]`;
 const LINE =
   "col-start-1 row-start-1 text-[1.375rem] leading-[1.35] font-[300] text-pretty text-fg-muted opacity-0";
+
+// Without the scene, each finish a screen of its own as the pick leaves
+// it, its page's theme: "Make it" left of the case and the name right of
+// it, level with its middle, the line and meta under the name. The case's
+// box and the pick's size as shares of the frame, read from the scene.
+const STILL = {
+  lead: "finishes-still-lead absolute top-1/2 right-[76.7vw] -translate-y-1/2 whitespace-nowrap",
+  name: "finishes-still-name absolute top-1/2 left-[78.7vw] -translate-y-1/2 whitespace-nowrap",
+  text: "finishes-still-text absolute top-[calc(50%+var(--pick)*0.44+1.25rem)] right-[4vw] left-[78.7vw]",
+};
 
 // The choice: a strip of the watch each, between its edges.
 const STRIP = [
@@ -119,6 +130,8 @@ export function FinishesSection() {
     () => false,
   );
   const scene = webgl && motion;
+  // Known once the intro has checked for WebGL; the server leaves it out.
+  const still = useIntro((s) => s.webgl || s.sceneReady) && !scene;
   const tap = useSyncExternalStore(
     onTapChange,
     () => matchMedia(TAP).matches,
@@ -172,7 +185,7 @@ export function FinishesSection() {
       className={`relative [--title:clamp(3.5rem,4.4vw,6.5rem)] ${
         scene
           ? "finishes-scene -mt-[calc((var(--bracelet-hold)+1)*100svh)] h-[calc((var(--finishes-length)+var(--finishes-hold)+1)*100svh)]"
-          : "bg-bg px-10 py-32 text-fg"
+          : "bg-bg py-32 text-fg"
       }`}
     >
       {/* Over the Bracelet's stage, pinned under it while its closing
@@ -182,7 +195,7 @@ export function FinishesSection() {
         className={
           scene
             ? "pointer-events-none sticky top-0 h-svh overflow-hidden text-fg [--draw:0]"
-            : "mx-auto max-w-4xl"
+            : ""
         }
       >
         {/* Compared, the bracelet melts into the page under the header. */}
@@ -202,7 +215,10 @@ export function FinishesSection() {
             />
           ))}
 
-        <div data-beat="title" className={scene ? "opacity-0" : ""}>
+        <div
+          data-beat="title"
+          className={scene ? "opacity-0" : "mx-auto max-w-4xl px-10"}
+        >
           {!scene && (
             <p
               data-lines
@@ -214,7 +230,11 @@ export function FinishesSection() {
           )}
           <h2
             id="finishes-title"
-            className={scene ? TITLE : `${TITLE} text-center`}
+            className={
+              scene
+                ? TITLE
+                : `${TITLE} text-center phone:text-[clamp(1.75rem,10vw,2.75rem)]`
+            }
           >
             <span
               data-lines
@@ -310,20 +330,44 @@ export function FinishesSection() {
             </div>
           </>
         ) : (
-          content.features.map((feature) => (
-            <div key={feature.title} className="mt-28">
-              <Feature
-                feature={feature}
-                place={FEATURE_PLACE.stack}
-                scene={false}
-              />
+          content.features.map((feature, i) => (
+            <div
+              key={feature.title}
+              data-tone
+              data-still
+              className={`finishes-still relative isolate mt-28 h-svh overflow-hidden text-fg [--pick:3.43vw] ${FINISHES.choice.themes[FINISHES.strips.order[i]] ? "" : "bg-bg [--theme:0]"}`}
+            >
+              {still && (
+                <PartStill
+                  name={`finishes-${FINISHES.strips.order[i].toLowerCase()}`}
+                  alt={`Halden One in ${feature.title.toLowerCase()}`}
+                  fit="whole"
+                />
+              )}
+              <h3 className={`text-(length:--pick) ${DISPLAY}`}>
+                <span className={STILL.lead}>{content.pick[0]}</span>{" "}
+                <span className={STILL.name}>{feature.title}.</span>
+              </h3>
+              <div className={STILL.text}>
+                <p className="text-[1.375rem] leading-[1.35] font-[300] text-pretty text-fg-muted">
+                  {feature.line}
+                </p>
+                <ul className={`mt-5 flex flex-col gap-2 ${META}`}>
+                  {feature.meta.map((item) => (
+                    <li key={item}>{item}</li>
+                  ))}
+                </ul>
+              </div>
             </div>
           ))
         )}
 
         {/* The stats along the foot, then the closing either side of the
           case. */}
-        <div data-close className={scene ? "opacity-0" : "mt-28"}>
+        <div
+          data-close
+          className={scene ? "opacity-0" : "mx-auto mt-28 max-w-4xl px-10"}
+        >
           <Stats
             stats={content.stats}
             className={`closing-stats finishes-stats ${STATS_PLACE[scene ? "scene" : "stack"]}`}

@@ -14,7 +14,8 @@ import { useSceneRig } from "@/lib/scene-rig";
 import { onLayoutResize } from "@/lib/resize";
 import { whenNear } from "@/lib/turns";
 import { META } from "./meta";
-import { Feature, FEATURE_PLACE } from "./feature";
+import { Feature } from "./feature";
+import { PartStill } from "./part-still";
 import { NAME, NAME_PLACE, NAME_STACK, nameStyle } from "./section-name";
 import { STATS_PLACE, Stats } from "./stats";
 import { buildTime } from "./time-timeline";
@@ -27,7 +28,9 @@ const BODY =
 
 // In the pinned scene each beat's block waits unseen in its place; the
 // timeline brings its lines in. Without it (reduced motion, no WebGL) the
-// same text stacks around a still of the watch.
+// same text stacks: the title over a still of the watch, then each part a
+// screen of its own, its text where the scene leaves it over the scene's
+// last frame.
 const PLACE = {
   label: `time-label ${NAME_PLACE}`,
   settle:
@@ -42,7 +45,7 @@ const STACK = {
   label: NAME_STACK,
   settle: "text-center",
   intro: "mx-auto mt-10 max-w-[46ch] text-center",
-  closing: "text-center",
+  closing: "text-center phone:text-[clamp(1.75rem,9vw,2.625rem)]",
 };
 
 // The dial's watch reaches into the column: its meta breaks from this item.
@@ -133,7 +136,7 @@ export function TimeSection() {
       className={
         scene
           ? "relative h-[calc((var(--time-length)+var(--time-hold)+1)*100svh)]"
-          : "relative px-10 py-32"
+          : "relative py-32"
       }
     >
       {/* Its own pinned layer under the page (and the hero's canvas), so the
@@ -143,7 +146,7 @@ export function TimeSection() {
         className={
           scene
             ? "time-settle-layer pointer-events-none sticky top-0 -z-10 -mb-[100svh] h-svh overflow-hidden opacity-0"
-            : "mx-auto mb-28 max-w-4xl"
+            : "mx-auto mb-28 max-w-4xl px-10"
         }
       >
         <p
@@ -191,7 +194,7 @@ export function TimeSection() {
         className={
           scene
             ? "pointer-events-none sticky top-0 h-svh overflow-hidden"
-            : "mx-auto flex max-w-4xl flex-col gap-28"
+            : "flex flex-col gap-28"
         }
       >
         {still && (
@@ -213,11 +216,17 @@ export function TimeSection() {
           <div
             key={name}
             data-beat={name}
-            className={`time-feature time-${name} ${hidden}`}
+            data-still={!scene || undefined}
+            className={`time-feature time-${name} ${scene ? hidden : "relative isolate h-svh overflow-hidden"}`}
           >
+            {still && (
+              <PartStill
+                name={`time-${name}`}
+                alt={`Halden One, ${feature.title.toLowerCase()}`}
+              />
+            )}
             <Feature
               feature={feature}
-              place={FEATURE_PLACE[scene ? "scene" : "stack"]}
               scene={scene}
               metaBreak={META_BREAK[name]}
             >
@@ -230,7 +239,7 @@ export function TimeSection() {
           </div>
         ))}
 
-        <div data-beat="close" className={hidden}>
+        <div data-beat="close" className={scene ? hidden : "px-10"}>
           <p
             data-closing
             style={CLOSING_STYLE}

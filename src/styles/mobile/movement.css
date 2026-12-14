@@ -89,6 +89,25 @@
   .movement-stop-veil {
     @apply fixed bottom-auto h-lvh w-full bg-[linear-gradient(to_bottom,var(--shade)_var(--veil-top),transparent_calc(var(--veil-top)+4rem),transparent_calc(var(--veil-bottom)-4rem),var(--shade)_var(--veil-bottom))] [--shade:color-mix(in_oklab,var(--color-ink)_82%,transparent)];
   }
+
+  /* Without the scene the same ink, hung from the text itself: from the
+     top to the title's foot and from the line's top to the foot. */
+  .movement-still {
+    @apply [--shade:color-mix(in_oklab,var(--color-ink)_82%,transparent)];
+  }
+
+  .movement-still .feature-title,
+  .movement-still .feature-line {
+    @apply before:absolute before:left-[calc(-1*var(--edge))] before:-z-[5] before:w-screen before:content-[''];
+  }
+
+  .movement-still .feature-title {
+    @apply before:-top-[100svh] before:-bottom-16 before:bg-[linear-gradient(to_bottom,var(--shade)_calc(100%-4rem),transparent)];
+  }
+
+  .movement-still .feature-line {
+    @apply relative before:-top-16 before:-bottom-[100svh] before:bg-[linear-gradient(to_bottom,transparent,var(--shade)_4rem)];
+  }
 }
 
 /* The closing, the opening turned over again: its two lines centred under
