@@ -7,7 +7,7 @@
   }
 
   .specs-label {
-    @apply inset-x-0 top-[calc(var(--head)+clamp(1.5rem,4svh,2.5rem))] bottom-auto mr-0 pl-[0.2em] text-center text-[clamp(1rem,4.6vw,1.25rem)];
+    @apply top-[calc(var(--head)+clamp(1.5rem,4svh,2.5rem))] text-[clamp(1rem,4.6vw,1.25rem)];
   }
 
   .specs-title-lead {

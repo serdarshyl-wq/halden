@@ -44,7 +44,11 @@ export function buildFinishes(
   const header = document.querySelector<HTMLElement>("header")!;
   const stage = section.firstElementChild as HTMLElement;
   const title = stage.querySelector<HTMLElement>("[data-beat='title']")!;
-  const leaving = [...stage.querySelectorAll<HTMLElement>("[data-leave]")];
+  const name = section.querySelector<HTMLElement>("[data-beat='name']")!;
+  const leaving = [
+    ...stage.querySelectorAll<HTMLElement>("[data-leave]"),
+    ...name.querySelectorAll<HTMLElement>("[data-leave]"),
+  ];
   const picked = stage.querySelector<HTMLElement>("[data-picked]")!;
   const pick = stage.querySelector<HTMLElement>("[data-pick]")!;
   const halves = [...pick.children] as HTMLElement[];
@@ -90,6 +94,7 @@ export function buildFinishes(
   const look = { theme: tap ? choice.themes[order[start]] : 1 };
   const toned = [
     stage,
+    name,
     document.querySelector<HTMLElement>("#bracelet [data-closing]")!,
   ];
   // And Specs' reservation while it is on screen (its parts that show
@@ -281,7 +286,11 @@ export function buildFinishes(
   // Placed before the split: the title on the case.
   measure();
   draw();
-  const splits = beat(timeline, title, FINISHES.title.at, FINISHES.title.lit);
+  const { at, lit } = FINISHES.title;
+  const splits = [
+    ...beat(timeline, title, at, lit),
+    ...beat(timeline, name, at, lit),
+  ];
 
   // Chosen, the closing: the pick out to either side as the watch goes
   // back to the title's size, its sway out; the stats one by one, counting
@@ -593,6 +602,7 @@ export function buildFinishes(
         ...sides,
         closing,
         title,
+        name,
         ...leaving,
         picked,
         ...halves,

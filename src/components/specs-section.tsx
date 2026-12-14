@@ -15,16 +15,14 @@ import { useSceneRig } from "@/lib/scene-rig";
 import { onLayoutResize } from "@/lib/resize";
 import { inTurn } from "@/lib/turns";
 import { ReserveBlock } from "./reserve-block";
+import { NAME, NAME_PLACE, NAME_STACK, nameStyle } from "./section-name";
 import { SpecsDebug } from "./specs-debug";
 import { buildSpecs } from "./specs-timeline";
 
-// Finishes' voices: the label, the title either side of the case.
-const LABEL =
-  "font-mono text-[2.125rem] font-[600] tracking-[0.2em] text-accent-text uppercase";
+// Finishes' voices: the title either side of the case.
 const TITLE =
   "text-(length:--title) leading-[0.88] font-[500] tracking-[-0.02em] uppercase";
 const PLACE = {
-  label: "specs-label absolute right-10 bottom-9 -mr-[0.2em]",
   lead: "specs-title-lead absolute top-(--case-y) right-[calc(100%-var(--case-left))] -translate-y-1/2 whitespace-nowrap",
   last: "specs-title-last absolute top-(--case-y) left-(--case-right) -translate-y-1/2 whitespace-nowrap",
 };
@@ -172,13 +170,15 @@ export function SpecsSection() {
           </>
         )}
         <div data-beat="title" className={scene ? "opacity-0" : ""}>
-          <p
-            data-lines
-            data-leave="0"
-            className={`${LABEL} ${scene ? PLACE.label : "mb-8 text-center"}`}
-          >
-            {content.label}
-          </p>
+          {!scene && (
+            <p
+              data-lines
+              style={nameStyle("specs")}
+              className={`${NAME} ${NAME_STACK}`}
+            >
+              {content.label}
+            </p>
+          )}
           <h2
             id="specs-title"
             className={scene ? TITLE : `${TITLE} text-center`}
@@ -301,6 +301,24 @@ export function SpecsSection() {
 
         {scene && debug && <SpecsDebug />}
       </div>
+      {/* The name, on its own pinned layer under the page (and the hero's
+        canvas), so the watch passes in front of it; with the title. */}
+      {scene && (
+        <div
+          data-beat="name"
+          data-tone
+          className="pointer-events-none sticky top-0 -z-10 -mt-[100svh] h-svh overflow-hidden opacity-0"
+        >
+          <p
+            data-lines
+            data-leave="0"
+            style={nameStyle("specs")}
+            className={`specs-label ${NAME} ${NAME_PLACE}`}
+          >
+            {content.label}
+          </p>
+        </div>
+      )}
     </section>
   );
 }

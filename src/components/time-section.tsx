@@ -15,7 +15,7 @@ import { onLayoutResize } from "@/lib/resize";
 import { inTurn } from "@/lib/turns";
 import { META } from "./meta";
 import { Feature, FEATURE_PLACE } from "./feature";
-import { NAME, NAME_PLACE, NAME_STACK, NAME_STYLE } from "./section-name";
+import { NAME, NAME_PLACE, NAME_STACK, nameStyle } from "./section-name";
 import { STATS_PLACE, Stats } from "./stats";
 import { buildTime } from "./time-timeline";
 import stillFrame from "../../public/images/time_still.webp";
@@ -144,7 +144,7 @@ export function TimeSection() {
       >
         <p
           data-lines
-          style={NAME_STYLE}
+          style={nameStyle("time")}
           className={`${NAME} ${place("label")}`}
         >
           {content.label}

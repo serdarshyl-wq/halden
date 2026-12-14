@@ -19,12 +19,11 @@ import { Feature, FEATURE_PLACE } from "./feature";
 import { FinishesDebug } from "./finishes-debug";
 import { FinishesRow } from "./finishes-row";
 import { buildFinishes } from "./finishes-timeline";
+import { NAME, NAME_PLACE, NAME_STACK, nameStyle } from "./section-name";
 import { STATS_PLACE, Stats } from "./stats";
 
-// Movement's voices: the label, the title (a size down, --title on the
+// Movement's voices: the title (a size down, --title on the
 // section, so its longer half fits beside the case).
-const LABEL =
-  "font-mono text-[2.125rem] font-[600] tracking-[0.2em] text-accent-text uppercase";
 const DISPLAY = "leading-[0.88] font-[500] tracking-[-0.02em] uppercase";
 const TITLE = `text-(length:--title) ${DISPLAY}`;
 const DOT = "not-first:before:mx-3 not-first:before:content-['·']";
@@ -36,7 +35,6 @@ const CLOSING =
 // level with it; it leaves outwards (`data-leave`) as the strips form.
 // The closing takes its place.
 const PLACE = {
-  label: "finishes-label absolute right-10 bottom-9 -mr-[0.2em]",
   lead: "absolute top-(--case-y) right-[calc(100%-var(--case-left))] -translate-y-1/2 whitespace-nowrap",
   last: "absolute top-(--case-y) left-(--case-right) -translate-y-1/2 whitespace-nowrap",
 };
@@ -202,13 +200,15 @@ export function FinishesSection() {
           ))}
 
         <div data-beat="title" className={scene ? "opacity-0" : ""}>
-          <p
-            data-lines
-            data-leave="0"
-            className={`${LABEL} ${scene ? PLACE.label : "mb-8 text-center"}`}
-          >
-            {content.label}
-          </p>
+          {!scene && (
+            <p
+              data-lines
+              style={nameStyle("finishes")}
+              className={`${NAME} ${NAME_STACK}`}
+            >
+              {content.label}
+            </p>
+          )}
           <h2
             id="finishes-title"
             className={scene ? TITLE : `${TITLE} text-center`}
@@ -349,6 +349,24 @@ export function FinishesSection() {
 
         {scene && debug && <FinishesDebug />}
       </div>
+      {/* The name, on its own pinned layer under the page (and the hero's
+        canvas), so the watch passes in front of it; with the title. */}
+      {scene && (
+        <div
+          data-beat="name"
+          data-tone
+          className="pointer-events-none sticky top-0 -z-10 -mt-[100svh] h-svh overflow-hidden opacity-0"
+        >
+          <p
+            data-lines
+            data-leave="0"
+            style={nameStyle("finishes")}
+            className={`finishes-label ${NAME} ${NAME_PLACE}`}
+          >
+            {content.label}
+          </p>
+        </div>
+      )}
     </section>
   );
 }

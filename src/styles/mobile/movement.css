@@ -6,11 +6,12 @@
    half's meta on a row of its own below. */
 @variant phone {
   .movement-opening {
-    @apply absolute inset-0 flex flex-col items-center pt-[calc(var(--head)+clamp(1.5rem,4svh,2.5rem))];
+    @apply absolute inset-0 flex flex-col items-center pt-[calc(var(--head)+clamp(1.5rem,4svh,2.5rem)+clamp(1rem,4.6vw,1.25rem))];
   }
 
+  /* The label, on its own layer, where it stood over the title. */
   .movement-label {
-    @apply static mr-0 pl-[0.2em] text-[clamp(1rem,4.6vw,1.25rem)];
+    @apply top-[calc(var(--head)+clamp(1.5rem,4svh,2.5rem))] text-[clamp(1rem,4.6vw,1.25rem)];
   }
 
   .movement-title {

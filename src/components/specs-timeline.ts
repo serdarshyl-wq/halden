@@ -47,7 +47,8 @@ export function buildSpecs(rig: SceneRig, section: HTMLElement) {
   const veil = stage.querySelector<HTMLElement>("[data-veil]")!;
   const melt = stage.querySelector<HTMLElement>("[data-melt]")!;
   const title = stage.querySelector<HTMLElement>("[data-beat='title']")!;
-  const leaving = [...title.querySelectorAll<HTMLElement>("[data-leave]")];
+  const nameLayer = section.querySelector<HTMLElement>("[data-beat='name']")!;
+  const leaving = [...section.querySelectorAll<HTMLElement>("[data-leave]")];
   const counter = stage.querySelector<HTMLElement>("[data-counter]")!;
   const names = [...counter.children] as HTMLElement[];
   const lists = [...stage.querySelectorAll<HTMLElement>("[data-view]")];
@@ -616,7 +617,11 @@ export function buildSpecs(rig: SceneRig, section: HTMLElement) {
     stop.at + stop.rise,
     stop.at + stop.lit,
   );
-  const splits = [...beat(timeline, title, words.at, words.lit), ...closed];
+  const splits = [
+    ...beat(timeline, title, words.at, words.lit),
+    ...beat(timeline, nameLayer, words.at, words.lit),
+    ...closed,
+  ];
 
   // Phones: as the page's foot comes, the closing's lines out of their
   // masks upwards; on the way back, up into them from below. On their own
@@ -695,6 +700,7 @@ export function buildSpecs(rig: SceneRig, section: HTMLElement) {
         melt,
         ...crosses.map((cross) => cross.path),
         title,
+        nameLayer,
         ...leaving,
         counter,
         ...names,

@@ -18,17 +18,16 @@ import { inTurn } from "@/lib/turns";
 import { INTRO } from "@/config/intro";
 import { Feature, FEATURE_PLACE } from "./feature";
 import { META } from "./meta";
+import { NAME, NAME_PLACE, NAME_STACK, nameStyle } from "./section-name";
 import { MovementDebug } from "./movement-debug";
 import { buildMovement } from "./movement-timeline";
 import { SlowControl } from "./slow-control";
 import { STATS_PLACE, Stats } from "./stats";
 import stillFrame from "../../public/images/movement_macro.webp";
 
-// Time's voices: the opening's label and title, a feature's line (lit word
-// by word as the scroll goes on) and meta for the intro. The title a size
-// down (--title, on the section): its lead has to fit left of the case.
-const LABEL =
-  "font-mono text-[2.125rem] font-[600] tracking-[0.2em] text-accent-text uppercase";
+// Time's voices: the opening's title, a feature's line (lit word by word as
+// the scroll goes on) and meta for the intro. The title a size down
+// (--title, on the section): its lead has to fit left of the case.
 const TITLE =
   "text-(length:--title) leading-[0.88] font-[500] tracking-[-0.02em] uppercase";
 const LINE =
@@ -39,13 +38,11 @@ const LINE =
 // Without the scene (reduced motion, no WebGL) the text stacks on a light
 // page.
 const PLACE = {
-  label: "movement-label absolute right-10 bottom-9 -mr-[0.2em]",
   title: "movement-title",
   lead: "absolute top-(--case-y) right-[calc(100%-var(--case-left))] -translate-y-1/2 whitespace-nowrap",
   last: "absolute top-(--case-y) left-(--case-right) -translate-y-1/2 whitespace-nowrap",
 };
 const STACK = {
-  label: "mb-8 text-center",
   title: "text-center",
   lead: "",
   last: "",
@@ -212,9 +209,15 @@ export function MovementSection() {
           data-beat="title"
           className={scene ? "movement-opening opacity-0" : ""}
         >
-          <p data-lines className={`${LABEL} ${place("label")}`}>
-            {content.label}
-          </p>
+          {!scene && (
+            <p
+              data-lines
+              style={nameStyle("movement")}
+              className={`${NAME} ${NAME_STACK}`}
+            >
+              {content.label}
+            </p>
+          )}
           <h2
             id="movement-title"
             data-lines
@@ -346,6 +349,22 @@ export function MovementSection() {
         {scene && <Counter scene />}
         {scene && debug && <MovementDebug />}
       </div>
+      {/* The name, on its own pinned layer under the page (and the hero's
+        canvas), so the watch passes in front of it; with the opening. */}
+      {scene && (
+        <div
+          data-beat="name"
+          className="pointer-events-none sticky top-0 -z-10 -mt-[100svh] h-svh overflow-hidden opacity-0"
+        >
+          <p
+            data-lines
+            style={nameStyle("movement")}
+            className={`movement-label ${NAME} ${NAME_PLACE}`}
+          >
+            {content.label}
+          </p>
+        </div>
+      )}
     </section>
   );
 }

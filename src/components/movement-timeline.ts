@@ -26,6 +26,7 @@ export function buildMovement(rig: SceneRig, section: HTMLElement) {
   const closing = time.querySelector<HTMLElement>("[data-closing]")!;
   const stats = time.querySelector<HTMLElement>("[data-stats]")!;
   const title = section.querySelector<HTMLElement>("[data-beat='title']")!;
+  const name = section.querySelector<HTMLElement>("[data-beat='name']")!;
   const stage = title.parentElement!;
   const stops = [...section.querySelectorAll<HTMLElement>("[data-stop]")];
   const close = section.querySelector<HTMLElement>("[data-beat='close']")!;
@@ -223,11 +224,14 @@ export function buildMovement(rig: SceneRig, section: HTMLElement) {
     gsap.set(veil, stopReach(stops[0]));
   }
 
-  // The title beat: label, title and intro rise out of their masks in turn,
+  // The title beat: name, title and intro rise out of their masks in turn,
   // as Time's opening does; the title's parts as one. The intro then lights
   // word by word, as a feature's line, left half then right, and both
   // metas rise in together.
-  const splits = [...title.querySelectorAll("[data-lines]")].map((el) => {
+  const splits = [
+    ...name.querySelectorAll("[data-lines]"),
+    ...title.querySelectorAll("[data-lines]"),
+  ].map((el) => {
     const parts = el.querySelectorAll("[data-part]");
     return SplitText.create(parts.length ? parts : el, {
       type: el.hasAttribute("data-words") ? "lines,words" : "lines",
@@ -236,7 +240,7 @@ export function buildMovement(rig: SceneRig, section: HTMLElement) {
   });
   const meta = title.querySelectorAll("[data-meta]");
   const { at, lit } = MOVEMENT.title;
-  timeline.set(title, { opacity: 1 }, at);
+  timeline.set([name, title], { opacity: 1 }, at);
   splits.forEach((split, i) => {
     const rise = at + i * screens(text.step);
     timeline.fromTo(
@@ -299,7 +303,7 @@ export function buildMovement(rig: SceneRig, section: HTMLElement) {
       },
       leave,
     )
-    .set(title, { opacity: 0 }, leave + MOVEMENT.title.out);
+    .set([name, title], { opacity: 0 }, leave + MOVEMENT.title.out);
   if (phone) {
     timeline
       .to(paged, { level: 1, duration: screens(text.in), ease: text.ease }, at)
@@ -441,6 +445,7 @@ export function buildMovement(rig: SceneRig, section: HTMLElement) {
     for (const split of splits) split.revert();
     gsap.set(
       [
+        name,
         closing,
         stats,
         ...meta,

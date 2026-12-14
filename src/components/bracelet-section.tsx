@@ -19,7 +19,7 @@ import { BraceletDebug } from "./bracelet-debug";
 import { buildBracelet } from "./bracelet-timeline";
 import { Feature, FEATURE_PLACE } from "./feature";
 import { META } from "./meta";
-import { NAME, NAME_PLACE, NAME_STACK, NAME_STYLE } from "./section-name";
+import { NAME, NAME_PLACE, NAME_STACK, nameStyle } from "./section-name";
 import { STATS_PLACE, Stats } from "./stats";
 
 // Movement's voices: title, a feature's line and meta.
@@ -170,7 +170,7 @@ export function BraceletSection() {
           {!scene && (
             <p
               data-lines
-              style={NAME_STYLE}
+              style={nameStyle("bracelet")}
               className={`${NAME} ${NAME_STACK}`}
             >
               {content.label}
@@ -331,7 +331,7 @@ export function BraceletSection() {
         >
           <p
             data-lines
-            style={NAME_STYLE}
+            style={nameStyle("bracelet")}
             className={`bracelet-label ${NAME} ${NAME_PLACE}`}
           >
             {content.label}
