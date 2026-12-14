@@ -1,13 +1,14 @@
 /* Bracelet's opening on phones: the ground beside the bracelet is out of
-   their frame, so the title reads on screen, the label over it, centred on
-   the paper over the horizon as Movement's opening (BRACELET.phone). */
+   their frame, so the title reads on screen, the label (on its own layer)
+   over it, centred on the paper over the horizon as Movement's opening
+   (BRACELET.phone). */
 @variant phone {
   .bracelet-opening {
-    @apply absolute inset-x-0 top-0 flex flex-col items-center pt-[calc(var(--head)+clamp(1.5rem,4svh,2.5rem))];
+    @apply absolute inset-x-0 top-0 flex flex-col items-center pt-[calc(var(--head)+clamp(1.5rem,4svh,2.5rem)+clamp(1rem,4.6vw,1.25rem)+clamp(1rem,2.5svh,1.5rem))];
   }
 
   .bracelet-label {
-    @apply static mr-0 mb-[clamp(1rem,2.5svh,1.5rem)] pl-[0.2em] text-[clamp(1rem,4.6vw,1.25rem)];
+    @apply top-[calc(var(--head)+clamp(1.5rem,4svh,2.5rem))] text-[clamp(1rem,4.6vw,1.25rem)];
   }
 
   .bracelet-title {

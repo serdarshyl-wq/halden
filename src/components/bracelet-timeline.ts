@@ -22,6 +22,7 @@ export function buildBracelet(rig: SceneRig, section: HTMLElement) {
   )!;
   const pageVeil = movement.querySelector<HTMLElement>("[data-page-veil]")!;
   const intro = section.querySelector<HTMLElement>("[data-beat='intro']")!;
+  const name = section.querySelector<HTMLElement>("[data-beat='name']")!;
   const sides = section.querySelector<HTMLElement>("[data-beat='halves']")!;
   const closeLines = section.querySelector<HTMLElement>("[data-closing]")!;
   const choose = closeLines.querySelector<HTMLElement>("[data-beat='choose']")!;
@@ -160,7 +161,10 @@ export function buildBracelet(rig: SceneRig, section: HTMLElement) {
   const opening = phone ? BRACELET.phone.intro : BRACELET.intro;
   const start = share([opening.at, 1]).at;
   const lit = share([opening.lit, 1]).at;
-  const splits = beat(timeline, intro, start, lit, opening.out);
+  const splits = [
+    ...beat(timeline, intro, start, lit, opening.out),
+    ...beat(timeline, name, start, lit, opening.out),
+  ];
   const after = BRACELET.intro.halves;
   const firstCaption =
     travel.at + STOPS[0].dwell[0] * travel.length - BRACELET.stops.enter;
@@ -224,7 +228,7 @@ export function buildBracelet(rig: SceneRig, section: HTMLElement) {
     rig.sweep(0, 0);
     for (const split of splits) split.revert();
     gsap.set(pageVeil, { clearProps: "opacity" });
-    gsap.set([...halves, stats, intro, sides, choose, light, ...words], {
+    gsap.set([...halves, stats, intro, name, sides, choose, light, ...words], {
       clearProps: "transform,opacity",
     });
     gsap.set(stage.querySelectorAll("[data-stop]"), { clearProps: "opacity" });

@@ -19,11 +19,10 @@ import { BraceletDebug } from "./bracelet-debug";
 import { buildBracelet } from "./bracelet-timeline";
 import { Feature, FEATURE_PLACE } from "./feature";
 import { META } from "./meta";
+import { NAME, NAME_PLACE, NAME_STACK, NAME_STYLE } from "./section-name";
 import { STATS_PLACE, Stats } from "./stats";
 
-// Movement's voices: label, title, a feature's line and meta.
-const LABEL =
-  "font-mono text-[2.125rem] font-[600] tracking-[0.2em] text-accent-text uppercase";
+// Movement's voices: title, a feature's line and meta.
 const TITLE =
   "text-[clamp(4rem,5vw,7.5rem)] leading-[0.88] font-[500] tracking-[-0.02em] uppercase";
 const LINE =
@@ -168,12 +167,15 @@ export function BraceletSection() {
           data-beat="intro"
           className={scene ? "bracelet-opening opacity-0" : ""}
         >
-          <p
-            data-lines
-            className={`${LABEL} ${scene ? "bracelet-label absolute right-10 bottom-9 -mr-[0.2em]" : "mb-8 text-center"}`}
-          >
-            {content.label}
-          </p>
+          {!scene && (
+            <p
+              data-lines
+              style={NAME_STYLE}
+              className={`${NAME} ${NAME_STACK}`}
+            >
+              {content.label}
+            </p>
+          )}
           <h2
             id="bracelet-title"
             className={
@@ -320,6 +322,22 @@ export function BraceletSection() {
 
         {scene && debug && <BraceletDebug />}
       </div>
+      {/* The name, on its own pinned layer under the page (and the hero's
+        canvas), so the bracelet passes in front of it; with the opening. */}
+      {scene && (
+        <div
+          data-beat="name"
+          className="pointer-events-none sticky top-0 -z-10 -mt-[100svh] h-svh overflow-hidden opacity-0"
+        >
+          <p
+            data-lines
+            style={NAME_STYLE}
+            className={`bracelet-label ${NAME} ${NAME_PLACE}`}
+          >
+            {content.label}
+          </p>
+        </div>
+      )}
     </section>
   );
 }
