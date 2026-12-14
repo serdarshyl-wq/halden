@@ -22,13 +22,14 @@
 
   /* MENU as an outline pill of the Reserve pill's height and padding, so
      both ends weigh alike and the H reads as centred; its tracking's trail
-     taken off the right. */
+     taken off the right. Both a size down from the page's pills, each still
+     a 44px target. */
   .header-menu > button {
-    @apply m-0 flex h-11 items-center rounded-full border border-fg/30 pr-[calc(1.75rem-0.2em)] pl-7 opacity-100;
+    @apply relative m-0 flex h-9 items-center rounded-full border border-fg/30 pr-[calc(1.25rem-0.2em)] pl-5 text-[0.75rem] opacity-100 after:absolute after:inset-x-0 after:-inset-y-1 after:content-[''];
   }
 
   .header-reserve {
-    @apply [--knob-gap:0px] [--knob:0px];
+    @apply h-9 pr-5 pl-5 text-[0.875rem] [--knob-gap:0px] [--knob:0px] after:absolute after:inset-x-0 after:-inset-y-1 after:content-[''];
   }
 
   .header-reserve .reserve-word {
