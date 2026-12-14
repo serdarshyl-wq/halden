@@ -37,8 +37,8 @@ const CLOSING =
 // The closing takes its place.
 const PLACE = {
   label: "finishes-label absolute right-10 bottom-9 -mr-[0.2em]",
-  lead: "finishes-title-lead absolute top-(--case-y) right-[calc(100%-var(--case-left))] -translate-y-1/2 whitespace-nowrap",
-  last: "finishes-title-last absolute top-(--case-y) left-(--case-right) -translate-y-1/2 whitespace-nowrap",
+  lead: "absolute top-(--case-y) right-[calc(100%-var(--case-left))] -translate-y-1/2 whitespace-nowrap",
+  last: "absolute top-(--case-y) left-(--case-right) -translate-y-1/2 whitespace-nowrap",
 };
 
 // The strips' edges: hairlines past the case, drawn from the top.
@@ -216,14 +216,14 @@ export function FinishesSection() {
             <span
               data-lines
               data-leave="-1"
-              className={scene ? PLACE.lead : "block"}
+              className={scene ? `finishes-title-lead ${PLACE.lead}` : "block"}
             >
               {content.title[0]}
             </span>{" "}
             <span
               data-lines
               data-leave="1"
-              className={scene ? PLACE.last : "block"}
+              className={scene ? `finishes-title-last ${PLACE.last}` : "block"}
             >
               {content.title[1]}
             </span>
@@ -233,8 +233,8 @@ export function FinishesSection() {
 
         {scene ? (
           <>
-            {/* The pick: the sentence, its line, the row; they leave
-              together for the closing. */}
+            {/* The pick: the sentence, its line, the row, the hint; they
+              leave together for the closing. */}
             <div data-picked>
               <p
                 data-pick
@@ -276,17 +276,17 @@ export function FinishesSection() {
                 </div>
               )}
               <FinishesRow scene className={ROW_PLACE} />
+              <ul
+                data-hint
+                className="finishes-hint absolute bottom-3 left-1/2 flex -translate-x-1/2 font-mono text-[0.6875rem] font-[450] tracking-[0.2em] whitespace-nowrap text-fg/45 uppercase opacity-0"
+              >
+                {(tap ? content.hintTouch : content.hint).map((item) => (
+                  <li key={item} className={DOT}>
+                    {item}
+                  </li>
+                ))}
+              </ul>
             </div>
-            <ul
-              data-hint
-              className="finishes-hint absolute bottom-3 left-1/2 flex -translate-x-1/2 font-mono text-[0.6875rem] font-[450] tracking-[0.2em] whitespace-nowrap text-fg/45 uppercase opacity-0"
-            >
-              {(tap ? content.hintTouch : content.hint).map((item) => (
-                <li key={item} className={DOT}>
-                  {item}
-                </li>
-              ))}
-            </ul>
             {/* Each finish's line and meta, read with its choice. */}
             <div data-strips role="radiogroup" aria-label="Finish" inert>
               {content.features.map((feature, i) => (
@@ -323,16 +323,22 @@ export function FinishesSection() {
         <div data-close className={scene ? "opacity-0" : "mt-28"}>
           <Stats
             stats={content.stats}
-            className={STATS_PLACE[scene ? "scene" : "stack"]}
+            className={`closing-stats ${STATS_PLACE[scene ? "scene" : "stack"]}`}
           />
-          <p className={`${CLOSING} ${scene ? "" : "mt-20 text-center"}`}>
+          <p
+            className={`${CLOSING} ${scene ? "finishes-closing" : "mt-20 text-center"}`}
+          >
             {content.closing.map((line, i) => (
               <Fragment key={line}>
                 {i > 0 && " "}
                 <span
                   data-lines
                   data-words
-                  className={scene ? (i ? PLACE.last : PLACE.lead) : "block"}
+                  className={
+                    scene
+                      ? `finishes-closing-line ${i ? PLACE.last : PLACE.lead}`
+                      : "block"
+                  }
                 >
                   {line}
                 </span>
