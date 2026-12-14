@@ -36,9 +36,9 @@ const CLOSING =
 // level with it; it leaves outwards (`data-leave`) as the strips form.
 // The closing takes its place.
 const PLACE = {
-  label: "absolute right-10 bottom-9 -mr-[0.2em]",
-  lead: "absolute top-(--case-y) right-[calc(100%-var(--case-left))] -translate-y-1/2 whitespace-nowrap",
-  last: "absolute top-(--case-y) left-(--case-right) -translate-y-1/2 whitespace-nowrap",
+  label: "finishes-label absolute right-10 bottom-9 -mr-[0.2em]",
+  lead: "finishes-title-lead absolute top-(--case-y) right-[calc(100%-var(--case-left))] -translate-y-1/2 whitespace-nowrap",
+  last: "finishes-title-last absolute top-(--case-y) left-(--case-right) -translate-y-1/2 whitespace-nowrap",
 };
 
 // The strips' edges: hairlines past the case, drawn from the top.
@@ -170,7 +170,7 @@ export function FinishesSection() {
       style={SECTION_STYLE}
       className={`relative [--title:clamp(3.5rem,4.4vw,6.5rem)] ${
         scene
-          ? "-mt-[calc((var(--bracelet-hold)+1)*100svh)] h-[calc((var(--finishes-length)+var(--finishes-hold)+1)*100svh)]"
+          ? "finishes-scene -mt-[calc((var(--bracelet-hold)+1)*100svh)] h-[calc((var(--finishes-length)+var(--finishes-hold)+1)*100svh)]"
           : "bg-bg px-10 py-32 text-fg"
       }`}
     >

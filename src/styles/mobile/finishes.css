@@ -1,0 +1,21 @@
+/* Finishes' opening on phones: the label under the header, the title
+   wrapping the watch, "One watch," over it, a gap off its bracelet, "three
+   lights." in the middle of the room under it. At the title's 600 mm the
+   bracelet reaches 24svh above and below the case's middle. */
+@media (width < theme(--breakpoint-md)) {
+  .finishes-scene {
+    @apply [--reach:24svh] [--title:clamp(1.75rem,10vw,2.75rem)];
+  }
+
+  .finishes-label {
+    @apply inset-x-0 top-[calc(var(--head)+clamp(1.5rem,4svh,2.5rem))] bottom-auto mr-0 pl-[0.2em] text-center text-[clamp(1rem,4.6vw,1.25rem)];
+  }
+
+  .finishes-title-lead {
+    @apply inset-x-0 top-auto bottom-[calc(100%-var(--case-y)+var(--reach)+clamp(1rem,3svh,1.75rem))] translate-y-0 text-center;
+  }
+
+  .finishes-title-last {
+    @apply inset-x-0 top-[calc((var(--case-y)+var(--reach)+100%)/2)] text-center;
+  }
+}
