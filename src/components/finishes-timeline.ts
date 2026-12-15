@@ -68,7 +68,7 @@ export function buildFinishes(
   const stats = [...ending.querySelectorAll<HTMLElement>("[data-stat]")];
   const figures = stats.map((stat) => {
     const el = stat.querySelector<HTMLElement>("[data-count]");
-    return el && { el, value: Number(el.textContent), shown: { value: 0 } };
+    return el && { el, value: Number(el.dataset.text), shown: { value: 0 } };
   });
 
   const { order } = FINISHES.strips;
@@ -337,7 +337,7 @@ export function buildFinishes(
         value: figure.value,
         ...count,
         onUpdate: () => {
-          figure.el.textContent = String(Math.round(figure.shown.value));
+          figure.el.dataset.text = String(Math.round(figure.shown.value));
         },
       },
       start,
@@ -581,7 +581,7 @@ export function buildFinishes(
 
   return () => {
     for (const figure of figures) {
-      if (figure) figure.el.textContent = String(figure.value);
+      if (figure) figure.el.dataset.text = String(figure.value);
     }
     setComparison(null);
     trigger.kill();

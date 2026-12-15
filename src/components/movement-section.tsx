@@ -16,6 +16,7 @@ import { useSceneRig } from "@/lib/scene-rig";
 import { onLayoutResize } from "@/lib/resize";
 import { whenNear } from "@/lib/turns";
 import { INTRO } from "@/config/intro";
+import { DATA_TEXT } from "./data-text";
 import { Feature } from "./feature";
 import { META } from "./meta";
 import { PartStill } from "./part-still";
@@ -123,7 +124,7 @@ function Counter({ scene }: { scene: boolean }) {
           data-number
           className="relative inline-block origin-bottom-left overflow-hidden text-[clamp(3.5rem,5.2vw,6.5rem)] font-normal tracking-[-0.04em] text-fg tabular-nums"
         >
-          <span className="opacity-0">{hours}</span>
+          <span data-text={hours} className={`opacity-0 ${DATA_TEXT}`} />
           <span data-digits className="absolute inset-0">
             {hours}
           </span>

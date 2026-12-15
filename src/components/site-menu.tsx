@@ -9,6 +9,7 @@ import {
   useState,
 } from "react";
 import { PHONE } from "@/config/layout";
+import { DATA_TEXT } from "./data-text";
 
 type Item = { label: string; href: string };
 
@@ -92,10 +93,9 @@ export function MenuToggle({
         </span>
         <span
           aria-hidden
-          className={`${LABEL} translate-y-full group-aria-expanded/toggle:translate-y-0`}
-        >
-          Close
-        </span>
+          data-text="Close"
+          className={`${LABEL} translate-y-full group-aria-expanded/toggle:translate-y-0 ${DATA_TEXT}`}
+        />
       </span>
     </button>
   );

@@ -11,6 +11,7 @@ import {
 } from "react";
 import { MOVEMENT } from "@/config/movement";
 import { useSceneRig } from "@/lib/scene-rig";
+import { DATA_TEXT } from "./data-text";
 
 const KEYS = new Set([" ", "Enter"]);
 const STYLE = { "--slow": `${MOVEMENT.slow.ease}s` } as CSSProperties;
@@ -74,7 +75,7 @@ export function SlowControl({
     return rig.onFrame(() => {
       wheel.current!.style.rotate = `${balance.swing * SWING}deg`;
       const text = `${balance.timeScale.toFixed(2)}×`;
-      if (text !== shown) scale.current!.textContent = shown = text;
+      if (text !== shown) scale.current!.dataset.text = shown = text;
       const now = Math.floor(balance.beat);
       if (now === beat) return;
       beat = now;
@@ -185,17 +186,15 @@ export function SlowControl({
             {label}
           </span>
           <span
-            className={`absolute inset-x-0 top-full block whitespace-nowrap text-accent transition-transform ${EASE} group-data-held:-translate-y-full`}
-          >
-            {heldLabel}
-          </span>
+            data-text={heldLabel}
+            className={`absolute inset-x-0 top-full block whitespace-nowrap text-accent transition-transform ${EASE} group-data-held:-translate-y-full ${DATA_TEXT}`}
+          />
         </span>
         <span
           ref={scale}
-          className={`text-[0.6875rem] tracking-[0.24em] text-fg/45 tabular-nums transition-colors ${EASE} group-data-held:text-accent`}
-        >
-          1.00×
-        </span>
+          data-text="1.00×"
+          className={`text-[0.6875rem] tracking-[0.24em] text-fg/45 tabular-nums transition-colors ${EASE} group-data-held:text-accent ${DATA_TEXT}`}
+        />
       </span>
     </button>
   );

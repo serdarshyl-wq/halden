@@ -432,7 +432,7 @@ export function buildMovement(rig: SceneRig, section: HTMLElement) {
         duration: end.count,
         ease: "power2.out",
         onUpdate: () => {
-          figure.textContent = String(Math.round(shownValue.value));
+          figure.dataset.text = String(Math.round(shownValue.value));
         },
       },
       start,

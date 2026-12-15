@@ -3,6 +3,7 @@
 import Image from "next/image";
 import {
   type CSSProperties,
+  Fragment,
   useEffect,
   useRef,
   useSyncExternalStore,
@@ -166,21 +167,23 @@ export function TimeSection() {
             style={{ "--em": TIME.titleEm } as CSSProperties}
             className={`@container leading-[0.88] font-[500] uppercase ${scene ? "time-title [--gap:24cqw]" : "[--gap:4cqw]"}`}
           >
-            {titleRows.map((row) => (
-              <span
-                key={row}
-                className="grid grid-cols-[1fr_var(--gap)_1fr] text-[calc((100cqw-var(--gap))/2/var(--em))] tracking-[-0.02em] whitespace-nowrap"
-              >
-                {row.split(/ (?=\S+$)/).map((part, i) => (
-                  <span
-                    key={part}
-                    data-lines
-                    className={i ? "col-start-3 text-left" : "text-right"}
-                  >
-                    {part}
-                  </span>
-                ))}
-              </span>
+            {titleRows.map((row, r) => (
+              <Fragment key={row}>
+                {r > 0 && " "}
+                <span className="grid grid-cols-[1fr_var(--gap)_1fr] text-[calc((100cqw-var(--gap))/2/var(--em))] tracking-[-0.02em] whitespace-nowrap">
+                  {row.split(/ (?=\S+$)/).map((part, i) => (
+                    <Fragment key={part}>
+                      {i > 0 && " "}
+                      <span
+                        data-lines
+                        className={i ? "col-start-3 text-left" : "text-right"}
+                      >
+                        {part}
+                      </span>
+                    </Fragment>
+                  ))}
+                </span>
+              </Fragment>
             ))}
           </h2>
         </div>

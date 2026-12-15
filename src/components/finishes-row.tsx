@@ -67,6 +67,7 @@ export function FinishesRow({
               role="radio"
               aria-checked={chosen === name}
               tabIndex={focusable === name ? 0 : -1}
+              aria-label={content.features[i].title}
               aria-describedby={`finish-row-${i}`}
               onClick={() => setFinish(name)}
               className={NAME}
@@ -75,7 +76,7 @@ export function FinishesRow({
                 aria-hidden
                 className={`mr-2.5 size-1.5 rounded-full ${DOT[name]}`}
               />
-              {content.features[i].title}
+              {content.features[i].title}{" "}
               <span id={`finish-row-${i}`} className="sr-only">
                 {content.features[i].line}
               </span>

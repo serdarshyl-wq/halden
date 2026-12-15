@@ -10,6 +10,7 @@ import { useLayoutEffect, useRef, useState } from "react";
 import { FINISHES } from "@/config/finishes";
 import content from "@/content/finishes.json";
 import { useFinish } from "@/lib/finish-store";
+import { DATA_TEXT } from "./data-text";
 
 const EASE = [0.16, 1, 0.3, 1] as const;
 const DURATION = 0.6;
@@ -69,8 +70,7 @@ export function ReserveLabel({ own }: { own: string }) {
   return (
     <>
       <span className="sr-only">{label}</span>
-      <span aria-hidden>
-        {lead}
+      <span aria-hidden data-text={lead} className={DATA_TEXT}>
         {(shown.word || gone) && (
           <span
             ref={mask}
@@ -83,10 +83,9 @@ export function ReserveLabel({ own }: { own: string }) {
                 initial={moved ? { y: "140%" } : false}
                 animate={{ y: 0 }}
                 transition={{ ...transition, delay: still ? 0 : RISE }}
-                className="inline-block"
-              >
-                {shown.word}
-              </motion.span>
+                data-text={shown.word}
+                className={`inline-block ${DATA_TEXT}`}
+              />
             )}
             {gone && (
               <motion.span
@@ -95,10 +94,9 @@ export function ReserveLabel({ own }: { own: string }) {
                 animate={{ y: "-140%" }}
                 transition={transition}
                 onAnimationComplete={() => setGone(null)}
-                className="absolute top-[0.2em] left-0"
-              >
-                {gone.word}
-              </motion.span>
+                data-text={gone.word}
+                className={`absolute top-[0.2em] left-0 ${DATA_TEXT}`}
+              />
             )}
           </span>
         )}

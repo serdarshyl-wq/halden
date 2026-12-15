@@ -40,7 +40,8 @@
     {
       "value": 39,
       "unit": "MM",
-      "label": ""
+      "label": "",
+      "spoken": "diameter"
     },
     {
       "value": 300,

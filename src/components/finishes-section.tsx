@@ -15,6 +15,7 @@ import { reached, useIntro } from "@/lib/intro-store";
 import { useSceneRig } from "@/lib/scene-rig";
 import { onLayoutResize } from "@/lib/resize";
 import { whenNear } from "@/lib/turns";
+import { DATA_TEXT } from "./data-text";
 import { FinishesDebug } from "./finishes-debug";
 import { FinishesRow } from "./finishes-row";
 import { buildFinishes } from "./finishes-timeline";
@@ -278,12 +279,14 @@ export function FinishesSection() {
                         key={feature.title}
                         data-word
                         aria-hidden
-                        className={WORD}
+                        data-text={feature.title}
+                        className={`${WORD} ${DATA_TEXT}`}
                       >
-                        {feature.title}
-                        <span data-stop className="inline-block opacity-0">
-                          .
-                        </span>
+                        <span
+                          data-stop
+                          data-text="."
+                          className={`inline-block opacity-0 ${DATA_TEXT}`}
+                        />
                       </span>
                     ))}
                   </span>

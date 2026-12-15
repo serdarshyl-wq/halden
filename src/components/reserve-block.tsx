@@ -16,6 +16,7 @@ import content from "@/content/specs.json";
 import { type FinishName, setFinish, useFinish } from "@/lib/finish-store";
 import { useSceneRig } from "@/lib/scene-rig";
 import { Button } from "./button";
+import { DATA_TEXT } from "./data-text";
 import { DOT, roveFinishes } from "./finishes-row";
 import { lightPass } from "./light-pass";
 import { ReserveLabel } from "./reserve-label";
@@ -66,10 +67,9 @@ function Rolled({ text, values }: { text: string; values: string[] }) {
           animate={{ y: 0 }}
           exit={{ y: "-110%" }}
           transition={{ duration: still ? 0 : 0.6, ease: EASE }}
-          className="col-start-1 row-start-1 whitespace-nowrap"
-        >
-          {text}
-        </motion.span>
+          data-text={text}
+          className={`col-start-1 row-start-1 whitespace-nowrap ${DATA_TEXT}`}
+        />
       </AnimatePresence>
     </span>
   );

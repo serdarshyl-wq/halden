@@ -29,9 +29,26 @@ const geistMono = localFont({
   display: "swap",
 });
 
+const TITLE = "HALDEN-ONE";
+const DESCRIPTION = "Halden One. Time without the rush. An edition of 300.";
+
+// Shared links show the hero (app/opengraph-image.jpg, its alt beside it).
 export const metadata: Metadata = {
-  title: "HALDEN-ONE",
-  description: "Halden One. Time without the rush. An edition of 300.",
+  metadataBase: new URL("https://halden.temnyy.dev"),
+  title: TITLE,
+  description: DESCRIPTION,
+  openGraph: {
+    type: "website",
+    url: "/",
+    siteName: "Halden",
+    title: TITLE,
+    description: DESCRIPTION,
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: TITLE,
+    description: DESCRIPTION,
+  },
 };
 
 // The hero photo's box, for the hero, the intro's line and the header's H:

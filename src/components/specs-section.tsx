@@ -14,6 +14,7 @@ import { reached, useIntro } from "@/lib/intro-store";
 import { useSceneRig } from "@/lib/scene-rig";
 import { onLayoutResize } from "@/lib/resize";
 import { whenNear } from "@/lib/turns";
+import { DATA_TEXT } from "./data-text";
 import { PartStill } from "./part-still";
 import { ReserveBlock } from "./reserve-block";
 import { NAME, NAME_PLACE, NAME_STACK, nameStyle } from "./section-name";
@@ -230,9 +231,11 @@ export function SpecsSection() {
               className={`specs-counter absolute top-28 left-10 grid overflow-clip text-[0.75rem] font-[450] tracking-[0.2em] text-fg-muted opacity-0 ${MONO}`}
             >
               {views.map((view, i) => (
-                <span key={view.name} className="col-start-1 row-start-1">
-                  {view.name} — {i + 1}/{views.length}
-                </span>
+                <span
+                  key={view.name}
+                  data-text={`${view.name} — ${i + 1}/${views.length}`}
+                  className={`col-start-1 row-start-1 ${DATA_TEXT}`}
+                />
               ))}
             </p>
             {/* Each view's centre lines, out from the centre each way;

@@ -121,7 +121,7 @@ export function buildTime(
 
     for (const stat of stats) {
       const value = String(Math.round(stat.count.value));
-      if (value !== stat.shown) stat.number.textContent = stat.shown = value;
+      if (value !== stat.shown) stat.number.dataset.text = stat.shown = value;
     }
 
     if (debug) {
